@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COIN vs. Google A2A (v1.0.1): Technical Comparison &amp; &quot;COIN-on-A2A&quot; Reframing — MITRE COIN Assessment</title>
-  <meta name="description" content="Head-to-head comparison against Google/Linux Foundation A2A v1.0.1 (lf.a2a.v1) and a concrete architectural reframing into two compact A2A extensions (coin-core/v1 and coin-trust/v1)." />
+  <title>COIN vs. Linux Foundation A2A (v1.0.1): Technical Comparison &amp; &quot;COIN-on-A2A&quot; Reframing — MITRE COIN Assessment</title>
+  <meta name="description" content="Head-to-head comparison against the Linux Foundation Agent2Agent (A2A) v1.0.1 protocol (lf.a2a.v1) and a concrete architectural reframing into two compact A2A extensions (coin-core/v1 and coin-trust/v1)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -90,8 +90,8 @@
           <span class="badge badge-teal">A2A v1.0.1 (lf.a2a.v1)</span>
           <span class="badge badge-slate">coin-core/v1 + coin-trust/v1</span>
         </div>
-        <h1 class="report-banner-title">COIN vs. Google A2A (v1.0.1): Technical Comparison &amp; &quot;COIN-on-A2A&quot; Reframing</h1>
-        <p class="report-banner-sub">Head-to-head comparison against Google/Linux Foundation A2A v1.0.1 (lf.a2a.v1) and a concrete architectural reframing into two compact A2A extensions (coin-core/v1 and coin-trust/v1).</p>
+        <h1 class="report-banner-title">COIN vs. Linux Foundation A2A (v1.0.1): Technical Comparison &amp; &quot;COIN-on-A2A&quot; Reframing</h1>
+        <p class="report-banner-sub">Head-to-head comparison against the Linux Foundation Agent2Agent (A2A) v1.0.1 protocol (lf.a2a.v1) and a concrete architectural reframing into two compact A2A extensions (coin-core/v1 and coin-trust/v1).</p>
         <div class="report-banner-actions">
           <a class="banner-btn primary" href="../explainers/coin-protocol-explainer.html">Open Protocol Explainer</a>
           <a class="banner-btn" href="../explainers/coin-protocol-explainer.pdf">Download Explainer PDF</a>
@@ -142,11 +142,11 @@
       </details>
 
       <article class="article-body">
-<h1>COIN vs. Google A2A: Technical Comparison and a Tight &quot;COIN-on-A2A&quot; Reframing</h1>
+<h1>COIN vs. Linux Foundation A2A: Technical Comparison and a Tight &quot;COIN-on-A2A&quot; Reframing</h1>
 <p><strong>Target Specifications Audited:</strong></p>
 <ul>
 <li><strong>MITRE COIN:</strong> <code>draft-3</code>, repository commit <a href="https://github.com/mitre/COIN/tree/f23404930792a5ea5300f96c4cc20654fdac7d02"><code>f23404930792a5ea5300f96c4cc20654fdac7d02</code></a> (<code>https://github.com/mitre/COIN</code>, 17 Markdown spec pages totaling 6,584 lines + 7 JSON Schema Draft 2020-12 files totaling 4,592 lines = <strong>11,176 lines</strong>, 52 base <code>#coin-*</code> requirement groups in <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/data/requirements.yaml"><code>data/requirements.yaml</code></a> + 9 Prior Authorization <code>#coin-pa-*</code> requirement groups in <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/prior-authorization/index.md"><code>content/prior-authorization/index.md</code></a>). Aligned with the bottom-up audit in <a href="./01-coin-protocol-audit.html"><code>01-coin-protocol-audit.md</code></a>.</li>
-<li><strong>Google / Linux Foundation A2A (Agent2Agent):</strong> <strong><code>v1.0.1</code></strong> (<code>package lf.a2a.v1</code>, released <code>2026-05-28</code>, <code>a2aproject/A2A</code> tag <code>v1.0.1</code>; wire protocol version <code>&quot;1.0&quot;</code> via <code>A2A-Version: 1.0</code> and <code>AgentInterface.protocolVersion: &quot;1.0&quot;</code>). Normative data model source of truth is <code>specification/a2a.proto</code> (811 lines), accompanied by <code>docs/specification.md</code> and <code>docs/topics/extensions.md</code>.</li>
+<li><strong>Linux Foundation Agent2Agent (A2A):</strong> <strong><code>v1.0.1</code></strong> (<code>package lf.a2a.v1</code>, released <code>2026-05-28</code>, <code>a2aproject/A2A</code> tag <code>v1.0.1</code>; wire protocol version <code>&quot;1.0&quot;</code> via <code>A2A-Version: 1.0</code> and <code>AgentInterface.protocolVersion: &quot;1.0&quot;</code>). Normative data model source of truth is <code>specification/a2a.proto</code> (811 lines), accompanied by <code>docs/specification.md</code> and <code>docs/topics/extensions.md</code>.</li>
 <li><strong>Ecosystem Context:</strong> Grounded in Josh Mandel's conversational interoperability architecture notes in <a href="https://joshuamandel.com/blog/posts/fulfilling-the-cures-act-conversational-interop-as-a-successor-technology/"><code>fulfilling-the-cures-act-conversational-interop-as-a-successor-technology/index.md</code></a>, <a href="https://joshuamandel.com/blog/posts/open-data-agents-and-the-next-era-of-prior-authorization-in-cms-0057-f/"><code>open-data-agents-and-the-next-era-of-prior-authorization-in-cms-0057-f/index.md</code></a>, <a href="https://joshuamandel.com/blog/posts/connect-the-dots-for-prior-auth-a2a-mcp/"><code>connect-the-dots-for-prior-auth-a2a-mcp/index.md</code></a>, <a href="https://joshuamandel.com/blog/posts/designing-for-delay-a-liaison-ux-for-prior-auth-and-other-asynchronous-clinical-tasks/"><code>designing-for-delay-a-liaison-ux-for-prior-auth-and-other-asynchronous-clinical-tasks/index.md</code></a>, and <a href="https://joshuamandel.com/blog/posts/conversational-interoperability-takes-shape-a-read-out-from-the-hl7-connectathon/"><code>conversational-interoperability-takes-shape-a-read-out-from-the-hl7-connectathon/index.md</code></a>.</li>
 </ul>
 <blockquote>
@@ -174,7 +174,7 @@
 <tr>
 <th style="text-align:left">Protocol Concern</th>
 <th style="text-align:left">MITRE COIN (<code>draft-3</code>)</th>
-<th style="text-align:left">Google / LF A2A (<code>v1.0.1</code>)</th>
+<th style="text-align:left">Linux Foundation A2A (<code>v1.0.1</code>)</th>
 <th style="text-align:left">Assessment</th>
 </tr>
 </thead>
