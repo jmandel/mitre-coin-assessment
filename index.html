@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MITRE COIN Assessment — Protocol Audit, A2A Reframing, IAL2 Trust &amp; Agent Harness</title>
-<meta name="description" content="Independent technical assessment of MITRE's COIN draft-3 exchange protocol: bottom-up audit, A2A v1.0.1 reframing, NIST SP 800-63-4 IAL2 / CMS-Aligned Network trust framework, deterministic agent harness design, and 2-page visual explainers." />
+<title>MITRE COIN draft-3 — Technical Assessment &amp; Architecture Brief</title>
+<meta name="description" content="A concise 5-minute technical brief on MITRE's COIN draft-3 specification: what clinical-governance primitives to keep, how to layer them onto Linux Foundation Agent2Agent (A2A v1.0.1) and NIST IAL2 / CMS-Aligned trust, and where AI agents plug into a deterministic harness." />
 <style>
   :root {
     --ink: #0f172a;
@@ -50,15 +50,21 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  body {
-    line-height: 1.55;
-    color: var(--ink);
-  }
-
+  body { line-height: 1.55; color: var(--ink); }
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
-  /* Top Navigation */
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    padding: 0 4px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  /* Topbar */
   .topbar {
     position: sticky;
     top: 0;
@@ -69,502 +75,752 @@
     color: #f8fafc;
   }
   .topbar-inner {
-    max-width: 1140px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 11px 24px;
+    padding: 10px 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
   }
   .brand {
     font-family: var(--mono);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.06em;
     color: #ffffff;
     display: flex;
     align-items: center;
     gap: 8px;
-    text-decoration: none;
   }
   .brand:hover { text-decoration: none; color: #7dd3fc; }
   .brand-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 2px;
     background: #38bdf8;
-    display: inline-block;
   }
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-wrap: wrap;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .nav-links a {
     color: #cbd5e1;
-    padding: 5px 10px;
+    padding: 4px 8px;
     border-radius: 5px;
     font-weight: 500;
-    text-decoration: none;
   }
   .nav-links a:hover { background: #1e293b; color: #ffffff; text-decoration: none; }
   .nav-links a.nav-gh {
     border: 1px solid #334155;
     color: #f8fafc;
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11.5px;
     margin-left: 4px;
   }
 
   /* Hero */
   .hero {
-    background: linear-gradient(180deg, #0f172a 0%, #16233b 100%);
+    background: linear-gradient(180deg, #0f172a 0%, #15233d 100%);
     color: #f8fafc;
     border-bottom: 1px solid #1e293b;
-    padding: 46px 24px 40px 24px;
+    padding: 40px 22px 36px 22px;
   }
-  .hero-inner {
-    max-width: 1140px;
-    margin: 0 auto;
-  }
+  .hero-inner { max-width: 1080px; margin: 0 auto; }
   .hero-eyebrow {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: #7dd3fc;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .hero h1 {
-    font-size: clamp(28px, 4vw, 40px);
+    font-size: clamp(26px, 3.6vw, 37px);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-    max-width: 860px;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
     color: #ffffff;
+    max-width: 880px;
   }
   .hero h1 code {
-    font-family: var(--mono);
     font-size: 0.86em;
     color: #7dd3fc;
     background: rgba(56, 189, 248, 0.14);
-    padding: 1px 8px;
-    border-radius: 6px;
     border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 1px 7px;
   }
   .hero-lead {
-    margin-top: 14px;
-    font-size: 16px;
+    margin-top: 12px;
+    font-size: 15.5px;
     line-height: 1.55;
     color: #cbd5e1;
-    max-width: 840px;
+    max-width: 860px;
   }
   .hero-lead strong { color: #ffffff; }
 
-  .hero-actions {
+  /* Keep vs Layer Card inside Hero */
+  .kvl-grid {
     margin-top: 22px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 16px;
-    border-radius: 7px;
-    font-size: 13.5px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.12s, background 0.15s, border-color 0.15s;
-  }
-  .btn:hover { text-decoration: none; transform: translateY(-1px); }
-  .btn-primary { background: #0ea5e9; color: #0f172a; }
-  .btn-primary:hover { background: #38bdf8; }
-  .btn-teal { background: #0d7a5f; color: #ffffff; }
-  .btn-teal:hover { background: #109675; }
-  .btn-ghost {
-    background: rgba(255, 255, 255, 0.06);
-    color: #f8fafc;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-  }
-  .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
-
-  .hero-stats {
-    margin-top: 28px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
   }
-  .hstat {
-    background: rgba(255, 255, 255, 0.05);
+  .kvl-card {
+    border-radius: 9px;
+    padding: 15px 17px;
     border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 8px;
-    padding: 13px 15px;
+    background: rgba(255, 255, 255, 0.05);
   }
-  .hstat-num {
+  .kvl-card.keep { border-top: 3px solid #34d399; }
+  .kvl-card.layer { border-top: 3px solid #38bdf8; }
+  .kvl-head {
     font-family: var(--mono);
-    font-size: 18px;
+    font-size: 11px;
     font-weight: 800;
-    color: #7dd3fc;
-    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 9px;
   }
-  .hstat-lbl {
-    font-size: 12px;
-    font-weight: 700;
-    color: #ffffff;
-    margin-top: 3px;
+  .kvl-card.keep .kvl-head { color: #6ee7b7; }
+  .kvl-card.layer .kvl-head { color: #7dd3fc; }
+  .kvl-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: #e2e8f0;
   }
-  .hstat-sub {
-    font-size: 11.5px;
-    color: #94a3b8;
-    margin-top: 3px;
-    line-height: 1.35;
+  .kvl-list li {
+    position: relative;
+    padding-left: 16px;
+    line-height: 1.4;
+  }
+  .kvl-list li::before {
+    position: absolute;
+    left: 0;
+    font-weight: 800;
+  }
+  .kvl-card.keep li::before { content: "✓"; color: #34d399; }
+  .kvl-card.layer li::before { content: "→"; color: #38bdf8; }
+  .kvl-card code {
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #f8fafc;
+    font-size: 0.85em;
   }
 
-  /* Main Container & Sections */
+  /* Main Body */
   .container {
-    max-width: 1140px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 36px 24px 60px 24px;
+    padding: 36px 22px 54px 22px;
   }
-
-  .section + .section {
-    margin-top: 44px;
-  }
+  .sec { scroll-margin-top: 62px; }
+  .sec + .sec { margin-top: 44px; }
 
   .sec-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
     border-bottom: 2px solid var(--ink);
-    padding-bottom: 8px;
-    margin-bottom: 18px;
+    padding-bottom: 7px;
+    margin-bottom: 16px;
   }
-  .sec-eyebrow {
+  .sec-kicker {
     font-family: var(--mono);
     font-size: 10.5px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--blue);
   }
   .sec-title {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--ink);
     line-height: 1.2;
   }
-  .sec-note {
-    font-size: 13px;
+  .sec-sub {
+    font-size: 12.8px;
     color: var(--muted);
   }
 
-  /* Reading Map Card */
-  .map-card {
+  .card {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 16px 18px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    overflow-x: auto;
   }
-  .map-card svg {
-    display: block;
-    width: 100%;
-    min-width: 700px;
-    height: auto;
-  }
+  .card svg { display: block; width: 100%; height: auto; }
 
-  /* Visual Explainers Grid */
-  .explainer-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-  }
-  .exp-card {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
+  .quiet-bar {
+    margin-top: 12px;
     display: flex;
-    flex-direction: column;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-  }
-  .exp-banner {
-    padding: 16px 20px 14px 20px;
-    color: #ffffff;
-    display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .exp-card.e-proto .exp-banner { background: linear-gradient(135deg, #0f4c81 0%, #1d4ed8 100%); }
-  .exp-card.e-harn  .exp-banner { background: linear-gradient(135deg, #065f46 0%, #0d7a5f 100%); }
-
-  .exp-kicker {
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.85;
-  }
-  .exp-banner h3 {
-    font-size: 18px;
-    font-weight: 800;
-    margin-top: 3px;
-    line-height: 1.2;
-  }
-  .exp-pill {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 3px 8px;
-    border-radius: 99px;
-    white-space: nowrap;
-  }
-  .exp-body {
-    padding: 16px 20px 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    flex: 1;
-  }
-  .exp-desc {
-    font-size: 13.5px;
-    color: var(--ink-2);
-    line-height: 1.48;
-  }
-  .exp-pages {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 10px;
-  }
-  .exp-pg {
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    border-radius: 6px;
-    padding: 9px 11px;
-    font-size: 12px;
-    color: var(--ink-2);
-    line-height: 1.4;
-  }
-  .exp-pg strong {
-    display: block;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    color: var(--ink);
-    margin-bottom: 3px;
-  }
-  .exp-actions {
-    margin-top: auto;
-    padding-top: 6px;
-    display: flex;
-    gap: 8px;
     flex-wrap: wrap;
-  }
-  .btn-sm {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .btn-sm:hover { text-decoration: none; }
-  .btn-sm.solid-blue { background: var(--blue); color: #ffffff; }
-  .btn-sm.solid-blue:hover { background: #155e9d; }
-  .btn-sm.solid-teal { background: var(--teal); color: #ffffff; }
-  .btn-sm.solid-teal:hover { background: #0f9473; }
-  .btn-sm.outline {
-    background: var(--paper);
-    color: var(--ink);
-    border: 1px solid var(--line);
-  }
-  .btn-sm.outline:hover { background: var(--surface); border-color: var(--ink-2); }
-
-  /* Technical Reports 2x2 Grid */
-  .report-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-  .rep-card {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-  }
-  .rep-card.r1 { border-top: 4px solid var(--blue); }
-  .rep-card.r2 { border-top: 4px solid var(--teal); }
-  .rep-card.r3 { border-top: 4px solid var(--amber); }
-  .rep-card.r4 { border-top: 4px solid var(--plum); }
-
-  .rep-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .rep-num {
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 5px;
-    color: #ffffff;
-    flex-shrink: 0;
-  }
-  .r1 .rep-num { background: var(--blue); }
-  .r2 .rep-num { background: var(--teal); }
-  .r3 .rep-num { background: var(--amber); }
-  .r4 .rep-num { background: var(--plum); }
-
-  .rep-top h3 {
-    font-size: 16.5px;
-    font-weight: 800;
-    color: var(--ink);
-    line-height: 1.25;
-  }
-  .rep-summary {
-    font-size: 13.5px;
-    color: var(--ink-2);
-    line-height: 1.48;
-  }
-  .rep-findings {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
     font-size: 12.8px;
     color: var(--ink-2);
     background: var(--surface);
     border: 1px solid var(--line-soft);
-    border-radius: 6px;
-    padding: 10px 12px;
+    border-radius: 7px;
+    padding: 9px 13px;
   }
-  .rep-findings li {
-    position: relative;
-    padding-left: 14px;
-    line-height: 1.4;
-  }
-  .rep-findings li::before {
-    content: "▸";
-    position: absolute;
-    left: 0;
-    font-weight: 800;
-    color: var(--blue);
-  }
-  .r2 .rep-findings li::before { color: var(--teal); }
-  .r3 .rep-findings li::before { color: var(--amber); }
-  .r4 .rep-findings li::before { color: var(--plum); }
+  .quiet-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-  .rep-findings code, .uc-table code {
-    font-family: var(--mono);
-    font-size: 0.88em;
-    background: #ffffff;
-    border: 1px solid var(--line-soft);
-    padding: 0 4px;
-    border-radius: 3px;
-    color: var(--ink);
+  .btn-q {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
   }
-  .rep-links {
-    margin-top: auto;
-    padding-top: 4px;
+  .btn-q:hover { text-decoration: none; }
+  .btn-q.primary { background: var(--blue); color: #ffffff; }
+  .btn-q.primary:hover { background: #145b98; }
+  .btn-q.teal { background: var(--teal); color: #ffffff; }
+  .btn-q.teal:hover { background: #0f9473; }
+  .btn-q.outline { background: #ffffff; color: var(--ink); border: 1px solid var(--line); }
+  .btn-q.outline:hover { background: var(--surface); border-color: var(--ink-2); }
+
+  /* Section 2: At a Glance Grid */
+  .glance-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .facts-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  .fact-box {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-left: 3.5px solid var(--blue);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.38;
+  }
+  .fact-box.f-warn { border-left-color: var(--amber); background: #fffdf7; }
+  .fact-box.f-teal { border-left-color: var(--teal); background: #f5fdf9; }
+  .fact-box strong { color: var(--ink); }
+
+  /* Section 3: Subpath Comparison */
+  .scenario-banner {
+    background: var(--plum-bg);
+    border: 1px solid var(--plum-bd);
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #3b0764;
+    margin-bottom: 14px;
+  }
+  .scenario-banner strong { color: var(--plum); }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .vs-pane {
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .vs-head {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .vs-pane.coin .vs-head { background: var(--amber-bg); color: #78350f; border-bottom: 1px solid var(--amber-bd); }
+  .vs-pane.a2a  .vs-head { background: var(--teal-bg); color: #064e3b; border-bottom: 1px solid var(--teal-bd); }
+  .vs-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .vs-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    font-size: 12.6px;
+    color: var(--ink-2);
+  }
+  .vs-steelman {
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 5px;
+    padding: 6px 9px;
+    color: var(--ink-2);
+  }
+  .vs-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .vs-steps li {
     display: flex;
     gap: 8px;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    line-height: 1.38;
+  }
+  .step-dot {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .vs-pane.coin .step-dot { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .vs-pane.a2a  .step-dot { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+  .vs-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
   }
 
-  /* 4-Use-Case Lens Table */
-  .uc-wrap {
+  /* Section 4: 2-Extension Strip + Interactive 4-Tab Explorer */
+  .ext-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ext-pill {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow-x: auto;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-  }
-  .uc-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    min-width: 760px;
-  }
-  .uc-table th {
-    text-align: left;
-    font-family: var(--mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    background: var(--surface);
-    border-bottom: 1.5px solid var(--line);
-    padding: 11px 14px;
-  }
-  .uc-table td {
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--line-soft);
-    vertical-align: top;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.2px;
     color: var(--ink-2);
-    line-height: 1.45;
   }
-  .uc-table tr:last-child td { border-bottom: none; }
-  .uc-name {
+  .ext-pill.e1 { border-top: 3px solid var(--teal); }
+  .ext-pill.e2 { border-top: 3px solid var(--blue); }
+  .ext-pill.e3 { border-top: 3px solid var(--plum); }
+  .ext-uri {
+    font-family: var(--mono);
+    font-size: 10.5px;
     font-weight: 800;
     color: var(--ink);
     display: block;
     margin-bottom: 3px;
+    word-break: break-all;
   }
-  .uc-actors {
-    font-size: 11.8px;
+
+  .tab-shell {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+  }
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 170px;
+    appearance: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    padding: 11px 14px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { background: #eff6ff; }
+  .tab-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .tab-btn[aria-selected="true"] {
+    background: #ffffff;
+    border-bottom-color: var(--blue);
+  }
+  .tab-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .tab-meta {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
     color: var(--muted);
+    margin-top: 1px;
   }
-  .topo-chip {
+  .tab-btn[aria-selected="true"] .tab-name { color: var(--blue); }
+
+  .tab-panel {
+    display: none;
+    padding: 16px 18px;
+  }
+  .tab-panel.active {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .tp-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.8px;
+    color: var(--ink-2);
+  }
+  .tp-badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tp-chip {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue-bd);
+  }
+  .tp-chip.teal { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-bd); }
+  .tp-chip.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+  .tp-chip.plum { background: var(--plum-bg); color: var(--plum); border-color: var(--plum-bd); }
+
+  .tp-block h4 {
+    font-size: 11.5px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .tp-ial-note {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-bd);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #78350f;
+    line-height: 1.4;
+  }
+
+  .code-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+  }
+  .code-head {
+    background: #1e293b;
+    padding: 6px 11px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #7dd3fc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .code-pre {
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 11.2px;
+    line-height: 1.42;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .ck { color: #93c5fd; }
+  .cs { color: #86efac; }
+  .cy { color: #fde047; }
+  .cc { color: #94a3b8; font-style: italic; }
+  .cp { color: #c4b5fd; }
+
+  /* Section 5: Harness Boundary */
+  .harness-subgrid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+  }
+  .redline-card {
+    background: #fffafa;
+    border: 1px solid #fca5a5;
+    border-top: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+  .redline-card h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+  .rl-ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.2px;
+    color: var(--ink-2);
+  }
+  .rl-ul li {
+    position: relative;
+    padding-left: 18px;
+    line-height: 1.36;
+  }
+  .rl-ul li::before {
+    content: "✕";
+    position: absolute;
+    left: 2px;
+    color: var(--red);
+    font-weight: 800;
+    font-size: 11px;
+  }
+  .rl-ul strong { color: #7f1d1d; }
+
+  /* Section 6: 5 Proposals + Compact Appendix */
+  .prop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prop-item {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 15px;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+  }
+  .prop-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--blue);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .prop-body h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .prop-body p {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  /* Collapsible PR Checklist (<details>) */
+  .pr-details {
+    margin-top: 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .pr-details summary {
+    cursor: pointer;
+    padding: 12px 16px;
+    background: var(--surface);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    user-select: none;
+  }
+  .pr-details summary::-webkit-details-marker { display: none; }
+  .pr-details summary:hover { background: var(--blue-bg); }
+  .pr-sum-left { display: flex; align-items: center; gap: 8px; }
+  .pr-caret {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blue);
+    transition: transform 0.15s;
     display: inline-block;
+  }
+  .pr-details[open] .pr-caret { transform: rotate(90deg); }
+  .pr-sum-tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-bd);
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .pr-body {
+    padding: 14px 16px 16px 16px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pr-subhead {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+  }
+  .pr-table th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--line);
+    padding: 5px 8px;
+  }
+  .pr-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+    color: var(--ink-2);
+    line-height: 1.38;
+  }
+  .pr-table tr:last-child td { border-bottom: none; }
+  .pr-table td:first-child {
+    font-family: var(--mono);
+    font-weight: 800;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  .pr-ol {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.3px;
+    color: var(--ink-2);
+  }
+  .pr-ol li {
+    padding: 6px 9px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+    line-height: 1.4;
+  }
+
+  /* Compact Visual Sheets Strip */
+  .sheets-strip {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .sheet-mini {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 13px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .sheet-mini.s1 { border-left: 4px solid var(--blue); }
+  .sheet-mini.s2 { border-left: 4px solid var(--teal); }
+  .sheet-mini h3 { font-size: 13.8px; font-weight: 800; color: var(--ink); }
+  .sheet-mini p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .app-links {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    margin-bottom: 4px;
   }
-  .tc-b { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
-  .tc-t { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-bd); }
-  .tc-a { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
-  .tc-p { background: var(--plum-bg); color: var(--plum); border: 1px solid var(--plum-bd); }
+  .app-links a {
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--blue);
+  }
+  .app-links a:hover { background: var(--blue-bg); text-decoration: none; }
 
   /* Footer */
   .site-footer {
     background: #0f172a;
     color: #94a3b8;
     border-top: 1px solid #1e293b;
-    padding: 28px 24px;
-    font-size: 13px;
+    padding: 22px 22px;
+    font-size: 12.5px;
   }
   .footer-inner {
-    max-width: 1140px;
+    max-width: 1080px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
   }
   .footer-links {
@@ -572,22 +828,25 @@
     gap: 16px;
     flex-wrap: wrap;
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11.5px;
   }
   .footer-links a { color: #7dd3fc; }
   .footer-links a:hover { color: #ffffff; }
 
   /* Responsive */
-  @media (max-width: 900px) {
-    .hero-stats { grid-template-columns: repeat(2, 1fr); }
-    .explainer-grid, .report-grid { grid-template-columns: 1fr; }
+  @media (max-width: 860px) {
+    .kvl-grid, .glance-grid, .vs-grid, .ext-strip, .tab-panel.active, .harness-subgrid, .sheets-strip {
+      grid-template-columns: 1fr;
+    }
+    .svg-scroll { overflow-x: auto; }
+    .svg-scroll svg { min-width: 660px; }
   }
-  @media (max-width: 600px) {
-    .topbar-inner { padding: 10px 16px; }
-    .hero { padding: 32px 16px 28px 16px; }
-    .container { padding: 26px 16px 44px 16px; }
-    .hero-stats { grid-template-columns: 1fr; }
-    .exp-pages { grid-template-columns: 1fr; }
+  @media (max-width: 560px) {
+    .hero { padding: 28px 16px 26px 16px; }
+    .container { padding: 26px 16px 40px 16px; }
+    .topbar-inner { padding: 9px 16px; }
+    .tab-btn { min-width: 145px; padding: 9px 11px; }
+    .sheet-mini { flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
@@ -597,409 +856,709 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html"><span class="brand-dot"></span>MITRE COIN ASSESSMENT</a>
-    <nav class="nav-links" aria-label="Primary navigation">
-      <a href="#reading-map">Reading Map</a>
-      <a href="#explainers">Visual Explainers</a>
-      <a href="#reports">Reports 01–04</a>
-      <a href="#use-cases">4 Clinical Use Cases</a>
+    <nav class="nav-links" aria-label="Brief sections">
+      <a href="#explain">1. At a Glance</a>
+      <a href="#subpaths">2. Subpaths</a>
+      <a href="#a2a-explorer">3. A2A &amp; Trust</a>
+      <a href="#harness">4. Harness</a>
+      <a href="#proposals">5. Proposals</a>
+      <a href="#sheets">Visual Sheets</a>
       <a class="nav-gh" href="https://github.com/jmandel/mitre-coin-assessment" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
 </header>
 
-<!-- HERO -->
+<!-- SECTION 1: HERO & CORE TAKEAWAY -->
 <section class="hero">
   <div class="hero-inner">
-    <div class="hero-eyebrow">Independent Technical Assessment · MITRE COIN draft-3 (f234049) · A2A v1.0.1 · NIST SP 800-63-4 &amp; CMS-Aligned Networks</div>
-    <h1>MITRE COIN <code>draft-3</code>: Technical Assessment &amp; Architecture Options</h1>
+    <div class="hero-eyebrow">5-Minute Technical Brief · Audited at mitre/COIN@f234049 (draft-3) · Linux Foundation A2A v1.0.1</div>
+    <h1>MITRE COIN <code>draft-3</code>: What to Keep, What to Layer, and How to Ship It</h1>
     <p class="hero-lead">
-      A constructive bottom-up technical review of MITRE's 11,176-line Conversational Interoperability specification—recognizing its <strong>strong clinical-evidence and accountability primitives</strong> (3-valued <code>Criteria</code>, missing-vs.-negative epistemics, PA reciprocal accountability, untrusted-content boundaries, and message-scoped Activity Records), documenting concrete wire and schema findings, and exploring practical architecture options over the Linux Foundation's <strong>Agent2Agent (A2A v1.0.1)</strong> protocol, <strong>NIST SP 800-63-4 IAL2 / CMS-Aligned Networks</strong>, and a deterministic <strong>Agent Harness</strong>.
+      MITRE's 11,176-line Conversational Interoperability specification surfaces several <strong>genuinely strong healthcare governance primitives</strong>—yet bundles them inside a greenfield HTTP protocol that defers authentication, setup routes, and client-only streaming. Keeping COIN's clinical semantics while layering them onto <strong>Linux Foundation Agent2Agent (A2A v1.0.1)</strong>, pluggable healthcare identity, and a deterministic agent harness gives implementers an immediate, interoperable path to ship.
     </p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="explainers/coin-protocol-explainer.html">Open 2-Page Protocol Explainer →</a>
-      <a class="btn btn-teal" href="explainers/agent-harness-explainer.html">Open 2-Page Harness Explainer →</a>
-      <a class="btn btn-ghost" href="reports/01-coin-protocol-audit.html">Read Report 01: Protocol Audit</a>
-    </div>
 
-    <div class="hero-stats">
-      <div class="hstat">
-        <div class="hstat-num">2 HTTP Routes</div>
-        <div class="hstat-lbl">Minimal Wire Surface</div>
-        <div class="hstat-sub"><code>/coin/v1/manifest</code> &amp; <code>/coin/v1/messages</code>; wire auth, setup &amp; federation deferred to deployments.</div>
+    <div class="kvl-grid">
+      <div class="kvl-card keep">
+        <div class="kvl-head">Keep &amp; Champion from COIN draft-3</div>
+        <ul class="kvl-list">
+          <li><strong>3-valued <code>Criteria</code> logic</strong> (<code>satisfied</code> / <code>not-satisfied</code> / <code>unresolved</code>) with readable statements and clinical terminology bindings.</li>
+          <li><strong>Missing ≠ negative epistemics:</strong> explicit <code>coverage</code> and <code>gap_reasons</code> (<code>unknown</code>, <code>withheld</code>, <code>unavailable</code>) so failed EHR reads never look like clinical absence.</li>
+          <li><strong>Dialogue ≠ authoritative PA action:</strong> separating evidence review from formal filing/denial, plus finite deficiency round budgets (<code>#coin-pa-review</code>).</li>
+          <li><strong>Untrusted-content boundary (<code>#coin-safety</code>):</strong> received notes, PDFs, and queries are data—never tool instructions or permission grants.</li>
+          <li><strong>Message-scoped Activity Records:</strong> auditable wire transcripts kept distinct from private internal LLM reasoning traces.</li>
+        </ul>
       </div>
-      <div class="hstat">
-        <div class="hstat-num">9 Schema Findings</div>
-        <div class="hstat-lbl">Prose vs. Strict JSON Schema</div>
-        <div class="hstat-sub">Concrete prose-vs-schema discrepancies plus 5 Exchange Protocol binding <code>SHALL</code>s deferred by <code>http-binding</code>.</div>
-      </div>
-      <div class="hstat">
-        <div class="hstat-num">2 A2A Extensions</div>
-        <div class="hstat-lbl">Thin COIN-on-A2A Reframing</div>
-        <div class="hstat-sub"><code>coin-core/v1</code> + <code>coin-trust/v1</code> on A2A <code>v1.0.1</code>—zero custom HTTP routes.</div>
-      </div>
-      <div class="hstat">
-        <div class="hstat-num">4 Clinical Flows</div>
-        <div class="hstat-lbl">Grounded Across Real Care</div>
-        <div class="hstat-sub">Prior Auth ≠ Trial Matching ≠ Guideline Consult ≠ Cardiology Specialist Consult.</div>
+
+      <div class="kvl-card layer">
+        <div class="kvl-head">Layer on Open Standards Instead</div>
+        <ul class="kvl-list">
+          <li><strong>Linux Foundation A2A (<code>v1.0.1</code>)</strong> for signed discovery (<code>AgentCard</code>), sync/SSE/polling/push transport, task lifecycle, and fluid <code>INPUT_REQUIRED</code> subpaths.</li>
+          <li><strong>Pluggable healthcare identity:</strong> UDAP/TEFCA + CMS National Provider Directory for B2B orgs; NIST SP 800-63-4 IAL2 + Certified Request Issuers + SD-JWT for patient-directed access; zero-PHI rails for public guidelines.</li>
+          <li><strong>Deterministic Agent Harness:</strong> a Trusted Computing Base enforcing auth, patient pinning, 3-valued Criteria math, egress PHI DLP, HITL gates, and JWS disclosure receipts around a bounded LLM agent.</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- MAIN CONTENT -->
 <main class="container">
 
-  <!-- SECTION 1: VISUAL READING MAP -->
-  <section class="section" id="reading-map">
+  <!-- SECTION 2: EXPLAIN — WHAT COIN DRAFT-3 ACTUALLY DEFINES -->
+  <section class="sec" id="explain">
     <div class="sec-head">
       <div>
-        <div class="sec-eyebrow">Start Here · How the 6 Artifacts Connect</div>
-        <h2 class="sec-title">Assessment Architecture &amp; Reading Map</h2>
+        <div class="sec-kicker">01 · Explain</div>
+        <h2 class="sec-title">What COIN <code>draft-3</code> Actually Defines (At a Glance)</h2>
       </div>
-      <span class="sec-note">60-second visual overviews paired with line-cited deep-dive reports</span>
+      <span class="sec-sub">11,176 lines of prose &amp; schemas distilled to 4 layers and 4 key numbers</span>
     </div>
 
-    <div class="map-card">
-      <svg viewBox="0 0 1060 198" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
-        <defs>
-          <marker id="m-bl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/></marker>
-          <marker id="m-tl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d7a5f"/></marker>
-          <marker id="m-pl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#6d28d9"/></marker>
-        </defs>
+    <div class="card">
+      <div class="glance-grid">
+        <div class="svg-scroll">
+          <svg viewBox="0 0 560 228" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+            <!-- Layer 4 -->
+            <rect x="2" y="2" width="556" height="48" rx="6" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+            <rect x="2" y="2" width="106" height="48" rx="6" fill="#6d28d9"/>
+            <text x="55" y="23" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 4</text>
+            <text x="55" y="37" text-anchor="middle" fill="#ede9fe" font-size="9" font-weight="700">Profiles &amp; Caps</text>
+            <text x="118" y="21" fill="#4c1d95" font-size="9.5" font-weight="800">Prior Authorization Profile + Tech-Neutral Capabilities</text>
+            <text x="118" y="36" fill="#334155" font-size="8.4">Workflow roles, PA classes (pa.prepare/decisions/review); deployment binds FHIR/EHR.</text>
 
-        <!-- Stage Labels -->
-        <g font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#64748b">
-          <text x="128" y="14" text-anchor="middle">1. UNDERSTAND MITRE COIN</text>
-          <text x="518" y="14" text-anchor="middle">2. REFRAME TRANSPORT &amp; TRUST</text>
-          <text x="908" y="14" text-anchor="middle">3. PLUG IN AI AGENTS SAFELY</text>
-        </g>
+            <!-- Layer 3 -->
+            <rect x="2" y="58" width="556" height="48" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+            <rect x="2" y="58" width="106" height="48" rx="6" fill="#0d7a5f"/>
+            <text x="55" y="79" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 3</text>
+            <text x="55" y="93" text-anchor="middle" fill="#d1fae5" font-size="9" font-weight="700">16 Artifacts</text>
+            <text x="118" y="75" fill="#065f46" font-size="9.5" font-weight="800">Versioned Structured Payloads Inside SUPPLY.data &amp; Attachments</text>
+            <text x="118" y="88" fill="#334155" font-size="7.8" font-family="JetBrains Mono, monospace">criteria · requirements · evidence · assessment · interpretation · activity-record</text>
+            <text x="118" y="99" fill="#065f46" font-size="7.8" font-family="JetBrains Mono, monospace">audit-history · pa-* (5 kinds) · assurance-* (4 kinds) + domain FHIR / files</text>
 
-        <!-- Column 1: Protocol Explainer (Top) + Report 01 (Bottom) -->
-        <a href="explainers/coin-protocol-explainer.html">
-          <rect x="8" y="24" width="240" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-          <rect x="8" y="24" width="240" height="20" rx="7" fill="#0f4c81"/>
-          <text x="18" y="37.5" fill="#ffffff" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">VISUAL · PROTOCOL EXPLAINER</text>
-          <text x="18" y="56" fill="#0f172a" font-size="11" font-weight="800">See the Forest in 2 Pages</text>
-          <text x="18" y="71" fill="#334155" font-size="9.5">4-layer stack, 5 items, subpath flow,</text>
-          <text x="18" y="84" fill="#334155" font-size="9.5">wire anatomy &amp; open seams heatmap.</text>
-        </a>
+            <!-- Layer 2 -->
+            <rect x="2" y="114" width="556" height="52" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+            <rect x="2" y="114" width="106" height="52" rx="6" fill="#0f4c81"/>
+            <text x="55" y="137" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 2</text>
+            <text x="55" y="151" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Exchange Core</text>
+            <text x="118" y="133" fill="#0f4c81" font-size="9.5" font-weight="800">Pre-Confirmed Context URI + 5 Message Item Types (draft-3)</text>
+            <text x="118" y="148" fill="#334155" font-size="8.5"><tspan font-family="JetBrains Mono, monospace" font-weight="700">REQUEST · SUPPLY · RECEIPT · STATUS · AMEND</tspan> — durable JCS+SHA-256 acceptance &amp; Answer Duties.</text>
+            <text x="118" y="160" fill="#64748b" font-size="7.8">52 base requirement groups + 9 PA groups; strict Draft 2020-12 JSON Schemas.</text>
 
-        <a href="reports/01-coin-protocol-audit.html">
-          <rect x="8" y="114" width="240" height="76" rx="8" fill="#ffffff" stroke="#0f4c81" stroke-width="1.4"/>
-          <text x="18" y="132" fill="#0f4c81" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">REPORT 01 · BOTTOM-UP AUDIT</text>
-          <text x="18" y="148" fill="#0f172a" font-size="11" font-weight="800">COIN draft-3 Wire Reality</text>
-          <text x="18" y="163" fill="#334155" font-size="9.5">9 schema/prose findings, 5 deferred</text>
-          <text x="18" y="177" fill="#334155" font-size="9.5">binding SHALLs &amp; subpath analysis.</text>
-        </a>
+            <!-- Layer 1 -->
+            <rect x="2" y="174" width="556" height="52" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+            <rect x="2" y="174" width="106" height="52" rx="6" fill="#b45309"/>
+            <text x="55" y="197" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 1</text>
+            <text x="55" y="211" text-anchor="middle" fill="#fef3c7" font-size="9" font-weight="700">HTTP Binding</text>
+            <text x="118" y="193" fill="#92400e" font-size="9.5" font-weight="800">Only 2 Routes: GET /coin/v1/manifest &amp; POST /coin/v1/messages</text>
+            <text x="118" y="207" fill="#334155" font-size="8.4">Symmetric server-to-server HTTPS push · 1 custom header (Coin-Assurance-Action) · 1 error code.</text>
+            <text x="118" y="219" fill="#b45309" font-size="8" font-weight="700">Out-of-band / Deferred: wire auth, setup/confirmation routes, streaming/polling, peer URLs.</text>
+          </svg>
+        </div>
 
-        <!-- Vertical link between Explainer & 01 -->
-        <line x1="128" y1="96" x2="128" y2="112" stroke="#0f4c81" stroke-width="1.4" stroke-dasharray="3,2"/>
+        <div class="facts-col">
+          <div class="fact-box">
+            <strong>2 HTTP routes, symmetric push only:</strong> Both participants must run pre-configured HTTPS servers (<code>POST /coin/v1/messages</code>). No polling, SSE streaming, or mobile/browser client-only mode exists.
+          </div>
+          <div class="fact-box f-warn">
+            <strong>5 Exchange Protocol binding <code>SHALL</code>s deferred:</strong> <code>http-binding</code> leaves wire credential verification (<code>#coin-auth</code>), context setup routes (<code>#coin-context</code>), lifecycle declaration authority, audit log positions, and observer marking to deployment config.
+          </div>
+          <div class="fact-box f-warn">
+            <strong>9 concrete schema-vs.-prose discrepancies:</strong> Strict <code>additionalProperties: false</code> schemas currently conflict with normative prose (e.g., hardcoded <code>operation.name</code> enum blocking Profile operations, missing <code>pa-disposition.previous</code> &amp; <code>assurance-action</code> validity).
+          </div>
+          <div class="fact-box f-teal">
+            <strong>Zero ecosystem bindings yet:</strong> Normative prose &amp; schemas contain 0 references to A2A, MCP, OAuth/OIDC, SMART on FHIR, mTLS, IAL2, UDAP, TEFCA, or CMS-Aligned Networks—making standards alignment a clean greenfield win.
+          </div>
+        </div>
+      </div>
 
-        <!-- Arrows Col 1 -> Col 2 -->
-        <path d="M248,144 L298,64 L322,64" fill="none" stroke="#0d7a5f" stroke-width="1.6" marker-end="url(#m-tl)"/>
-        <path d="M248,154 L322,154" fill="none" stroke="#0f4c81" stroke-width="1.6" marker-end="url(#m-bl)"/>
-
-        <!-- Column 2: Report 02 (Top) + Report 03 (Bottom) -->
-        <a href="reports/02-a2a-comparison-and-reframing.html">
-          <rect x="326" y="24" width="384" height="74" rx="8" fill="#ecfdf5" stroke="#0d7a5f" stroke-width="1.5"/>
-          <text x="338" y="42" fill="#065f46" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">REPORT 02 · A2A v1.0.1 REFRAMING</text>
-          <text x="338" y="58" fill="#0f172a" font-size="11.5" font-weight="800">Thin COIN-on-A2A Profile (coin-core/v1)</text>
-          <text x="338" y="73" fill="#334155" font-size="9.5">Replaces bespoke setup, receipts &amp; DAGs with A2A TaskState, INPUT_REQUIRED</text>
-          <text x="338" y="86" fill="#334155" font-size="9.5">&amp; referenceTaskIds—preserving provenance, Criteria &amp; disclosure receipts.</text>
-        </a>
-
-        <a href="reports/03-identity-ial2-cms-framework.html">
-          <rect x="326" y="114" width="384" height="76" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-          <text x="338" y="132" fill="#92400e" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">REPORT 03 · IDENTITY, IAL2 &amp; CMS TRUST</text>
-          <text x="338" y="148" fill="#0f172a" font-size="11.5" font-weight="800">5 Concrete Identity Options (coin-trust/v1)</text>
-          <text x="338" y="163" fill="#334155" font-size="9.5">Separates Topologies A–D; maps NIST SP 800-63-4 IAL2, CMS-Aligned Networks,</text>
-          <text x="338" y="177" fill="#334155" font-size="9.5">UDAP/TEFCA, OID4VP SD-JWT, SMART fallback &amp; 7 problems IAL2 doesn't solve.</text>
-        </a>
-
-        <!-- Vertical alignment connector between 02 & 03 -->
-        <line x1="518" y1="98" x2="518" y2="114" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3,2"/>
-
-        <!-- Arrows Col 2 -> Col 3 -->
-        <path d="M710,64 L744,64 L768,144" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#m-pl)"/>
-        <path d="M710,154 L768,154" fill="none" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#m-pl)"/>
-
-        <!-- Column 3: Harness Explainer (Top) + Report 04 (Bottom) -->
-        <a href="explainers/agent-harness-explainer.html">
-          <rect x="772" y="24" width="280" height="72" rx="8" fill="#ecfdf5" stroke="#0d7a5f" stroke-width="1.6"/>
-          <rect x="772" y="24" width="280" height="20" rx="7" fill="#0d7a5f"/>
-          <text x="782" y="37.5" fill="#ffffff" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">VISUAL · AGENT HARNESS EXPLAINER</text>
-          <text x="782" y="56" fill="#0f172a" font-size="11" font-weight="800">Runtime Blueprint in 2 Pages</text>
-          <text x="782" y="71" fill="#334155" font-size="9.5">6-stage commit gate, stylized TS tools,</text>
-          <text x="782" y="84" fill="#334155" font-size="9.5">8 red lines, 4 traces &amp; open tradeoffs.</text>
-        </a>
-
-        <a href="reports/04-agent-harness-and-tool-binding.html">
-          <rect x="772" y="114" width="280" height="76" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
-          <text x="782" y="132" fill="#5b21b6" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">REPORT 04 · HARNESS &amp; TOOLS</text>
-          <text x="782" y="148" fill="#0f172a" font-size="11" font-weight="800">Harness vs. AI Agent Boundary</text>
-          <text x="782" y="163" fill="#334155" font-size="9.5">Propose→Verify→Sign/Emit, MCP tools,</text>
-          <text x="782" y="177" fill="#334155" font-size="9.5">Egress DLP, HITL gates &amp; 4 full traces.</text>
-        </a>
-
-        <!-- Vertical link between 04 & Harness Explainer -->
-        <line x1="912" y1="114" x2="912" y2="98" stroke="#0d7a5f" stroke-width="1.5" marker-end="url(#m-tl)"/>
-      </svg>
+      <div class="quiet-bar">
+        <span>Want the complete 8-panel visual map of every COIN primitive, wire payload, and open seam?</span>
+        <div class="quiet-actions">
+          <a class="btn-q primary" href="explainers/coin-protocol-explainer.html">Open 2-Page COIN Protocol Sheet →</a>
+          <a class="btn-q outline" href="explainers/coin-protocol-explainer.pdf" download>Download PDF</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- SECTION 2: TWO-PAGE VISUAL EXPLAINERS -->
-  <section class="section" id="explainers">
+  <!-- SECTION 3: SHOW — REQUEST/SUPPLY FRICTION ON CLINICAL SUBPATHS -->
+  <section class="sec" id="subpaths">
     <div class="sec-head">
       <div>
-        <div class="sec-eyebrow">Zero-Dependency Print-Ready Visual Sheets</div>
-        <h2 class="sec-title">Featured Two-Page Visual Explainers</h2>
+        <div class="sec-kicker">02 · Show</div>
+        <h2 class="sec-title">Why <code>REQUEST</code> / <code>SUPPLY</code> Adds Friction on Real Clinical Subpaths</h2>
       </div>
-      <span class="sec-note">Letter landscape (11×8.5 in) · Crisp inline SVG · Ready to read in-browser or download as PDF</span>
+      <span class="sec-sub">Side-by-side comparison on a realistic Cardiology Specialist Consult</span>
     </div>
 
-    <div class="explainer-grid">
-      <!-- Explainer 1 -->
-      <article class="exp-card e-proto">
-        <div class="exp-banner">
-          <div>
-            <div class="exp-kicker">Explainer 01 · Protocol Anatomy</div>
-            <h3>How MITRE COIN (draft-3) Works</h3>
-          </div>
-          <span class="exp-pill">2 Pages · 8 Panels</span>
-        </div>
-        <div class="exp-body">
-          <p class="exp-desc">
-            Cuts through 11,176 lines of specification prose and 7 JSON Schemas so a technical reader can grasp what COIN actually specifies on the wire—and where open seams begin—in 60 seconds.
-          </p>
-          <div class="exp-pages">
-            <div class="exp-pg">
-              <strong>Page 1 · Architecture</strong>
-              4-layer protocol stack, actor/role/referee trust topology + 4-step <code>#coin-auth</code> gate, all 5 item primitives, and 3-channel prose/FHIR/attachment payloads.
-            </div>
-            <div class="exp-pg">
-              <strong>Page 2 · On the Wire</strong>
-              Examplitis + multi-item subpath flow, Answer Duty rigidity vs. escape hatches, annotated JCS+SHA-256 wire anatomy, and Specified vs. Open Seams heatmap.
-            </div>
-          </div>
-          <div class="exp-actions">
-            <a class="btn-sm solid-blue" href="explainers/coin-protocol-explainer.html">Open Web Explainer →</a>
-            <a class="btn-sm outline" href="explainers/coin-protocol-explainer.pdf" download>Download 2-Page PDF</a>
-          </div>
-        </div>
-      </article>
+    <div class="scenario-banner">
+      <strong>Concrete Scenario — Cardiology Specialist Consult:</strong> A PCP agent asks a Cardiology agent about post-PCI antiplatelet therapy → the cardiologist asks back for recent creatinine &amp; bleeding history → an outside echocardiogram is unavailable (HIE 504 timeout) → findings prompt a scope pivot from antiplatelet review to an HFpEF workup.
+    </div>
 
-      <!-- Explainer 2 -->
-      <article class="exp-card e-harn">
-        <div class="exp-banner">
-          <div>
-            <div class="exp-kicker">Explainer 02 · Runtime &amp; Tools</div>
-            <h3>Plugging AI Agents Safely Into COIN-on-A2A</h3>
-          </div>
-          <span class="exp-pill">2 Pages · 6 Panels</span>
+    <div class="vs-grid">
+      <!-- Left: COIN draft-3 -->
+      <div class="vs-pane coin">
+        <div class="vs-head">
+          <span>MITRE COIN <code>draft-3</code> (As Written)</span>
+          <span class="vs-tag">High Turn Ceremony</span>
         </div>
-        <div class="exp-body">
-          <p class="exp-desc">
-            Shows the deterministic Trusted Computing Base around a bounded LLM agent—pairing visual commit-gate architecture with stylized TypeScript tool contracts and concrete clinical traces.
-          </p>
-          <div class="exp-pages">
-            <div class="exp-pg">
-              <strong>Page 1 · Boundary &amp; Tools</strong>
-              6-stage <code>propose → verify → sign/emit</code> gate with 0-token fast-path rail, 4 stylized TypeScript tool-surface cards, and 8 "NEVER EXPOSE TO THE LLM" red lines.
-            </div>
-            <div class="exp-pg">
-              <strong>Page 2 · Traces &amp; Tradeoffs</strong>
-              4 end-to-end clinical tool-call traces (Cardiology, PA, Trials, Guidelines), COIN vs. A2A harness delta, and 7 hard open design questions &amp; benefits vs. costs.
-            </div>
+        <div class="vs-body">
+          <div class="vs-steelman">
+            <strong>Fairness note:</strong> COIN <em>does</em> support per-item role reversal, multi-item turns, unsolicited <code>SUPPLY</code>, and <code>partial</code> answers—it is not naive single-turn RPC.
           </div>
-          <div class="exp-actions">
-            <a class="btn-sm solid-teal" href="explainers/agent-harness-explainer.html">Open Web Explainer →</a>
-            <a class="btn-sm outline" href="explainers/agent-harness-explainer.pdf" download>Download 2-Page PDF</a>
-          </div>
+          <ul class="vs-steps">
+            <li><span class="step-dot">T1</span><span>PCP sends <code>REQUEST #1</code> (post-PCI antiplatelet therapy) → Cardiology must store &amp; return a JCS+SHA-256 <code>RECEIPT</code>, opening <strong>Answer Duty #1</strong> with an active SLA clock.</span></li>
+            <li><span class="step-dot">T2</span><span>Cardiology asks for creatinine &amp; bleeding history via reverse <code>REQUEST #2</code> + <code>STATUS(waiting)</code> → opens <strong>Answer Duty #2</strong> on PCP while <strong>Clock #1 keeps ticking</strong> (<code>#coin-deadlines</code> forbids pausing clocks for clarification).</span></li>
+            <li><span class="step-dot">T3</span><span>PCP returns labs + HIE echo timeout via <code>SUPPLY(partial, unavailable)</code> + closes Duty #2; every non-receipt message triggers another JCS <code>RECEIPT</code> round-trip.</span></li>
+            <li><span class="step-dot">T4</span><span><strong>Scope pivot to HFpEF:</strong> Blocked inside the active context because <code>subject</code>/<code>purpose</code> are immutable—requires an out-of-band setup revision allocating a new <code>context</code> URI confirmed by all participants.</span></li>
+          </ul>
+          <div class="vs-foot">Result: Sharp obligation cliff between untracked prose and full SLA-clocked ticket tracking.</div>
         </div>
-      </article>
+      </div>
+
+      <!-- Right: COIN-on-A2A -->
+      <div class="vs-pane a2a">
+        <div class="vs-head">
+          <span>COIN-on-A2A (<code>v1.0.1</code> + <code>coin-core/v1</code>)</span>
+          <span class="vs-tag">Fluid Dialogue + Crisp Boundaries</span>
+        </div>
+        <div class="vs-body">
+          <div class="vs-steelman">
+            <strong>Design principle:</strong> Keep exploratory turns lightweight inside a Task; attach heavy clinical accountability at committed <code>Artifact</code> and <code>Task</code> boundaries.
+          </div>
+          <ul class="vs-steps">
+            <li><span class="step-dot">T1</span><span>PCP sends A2A <code>SendMessage</code> under <code>contextId</code> with FHIR <code>Part.data</code> + prose <code>Part.text</code> → Cardiology opens <code>Task #1</code> (<code>TASK_STATE_WORKING</code>).</span></li>
+            <li><span class="step-dot">T2</span><span>Cardiology transitions <code>Task #1</code> to <code>TASK_STATE_INPUT_REQUIRED</code> asking for creatinine, bleeding history &amp; echo—<strong>zero extra Answer Duties, zero per-turn receipt round-trips</strong>.</span></li>
+            <li><span class="step-dot">T3</span><span>PCP resumes <code>Task #1</code> carrying labs + structured <code>coin-core/v1</code> epistemic <code>coverage</code> &amp; <code>gap_reasons: ["unavailable"]</code> (preserving COIN's <em>missing ≠ absent</em> guarantee).</span></li>
+            <li><span class="step-dot">T4</span><span><strong>Scope pivot to HFpEF:</strong> Cardiology spawns a linked sibling <code>Task #2</code> (<code>referenceTaskIds: ["task-1"]</code>) under the <strong>same <code>contextId</code></strong>; JWS <code>disclosure-receipt</code> signed once at material completion.</span></li>
+          </ul>
+          <div class="vs-foot">Result: ~50% fewer wire messages and natural embedded subpaths with zero loss of clinical provenance.</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- SECTION 3: FOUR TECHNICAL REPORTS -->
-  <section class="section" id="reports">
+  <!-- SECTION 4: ADVOCATE — 2 A2A EXTENSIONS + INTERACTIVE 4-USE-CASE EXPLORER -->
+  <section class="sec" id="a2a-explorer">
     <div class="sec-head">
       <div>
-        <div class="sec-eyebrow">Line-Cited Technical Deep Dives</div>
-        <h2 class="sec-title">Four Full Assessment Reports</h2>
+        <div class="sec-kicker">03 · Advocate</div>
+        <h2 class="sec-title">Two Thin A2A Extensions + Interactive 4-Use-Case Explorer</h2>
       </div>
-      <span class="sec-note">Every report available as a formatted HTML reader (with rendered diagrams) and clean Markdown</span>
+      <span class="sec-sub">Zero custom HTTP routes · Why identity &amp; A2A mechanics vary across healthcare workflows</span>
     </div>
 
-    <div class="report-grid">
-      <!-- Report 01 -->
-      <article class="rep-card r1">
-        <div class="rep-top">
-          <span class="rep-num">01</span>
-          <h3>MITRE COIN Protocol Bottom-Up Audit</h3>
-        </div>
-        <p class="rep-summary">
-          Full inventory of <code>mitre/COIN@f234049</code> separating machine-checkable wire schemas from behavioral prose, documenting schema/prose discrepancies, and highlighting domain insights worth preserving.
-        </p>
-        <ul class="rep-findings">
-          <li><strong>Wire reality:</strong> Only 2 HTTP routes, symmetric push-only, 1 error code, and <strong>0 mentions</strong> of A2A, MCP, OAuth, SMART, mTLS, IAL2, UDAP, TEFCA, or SSE.</li>
-          <li><strong>Schema/prose findings:</strong> 9 concrete prose-vs-schema discrepancies under <code>additionalProperties: false</code> plus 5 deferred Exchange Protocol binding <code>SHALL</code>s.</li>
-          <li><strong><code>REQUEST</code>/<code>SUPPLY</code> trade-off:</strong> Real escape hatches exist, yet mandatory Answer Duties, non-pausing clocks &amp; pre-confirmed contexts add friction on embedded subpaths.</li>
-        </ul>
-        <div class="rep-links">
-          <a class="btn-sm solid-blue" href="reports/01-coin-protocol-audit.html">Read Web Report →</a>
-          <a class="btn-sm outline" href="reports/01-coin-protocol-audit.md">Raw Markdown (.md)</a>
-        </div>
-      </article>
+    <div class="ext-strip">
+      <div class="ext-pill e1">
+        <span class="ext-uri">coin-core/v1</span>
+        Carries healthcare context (<code>purposeOfUse</code>, <code>subject</code>, <code>dueAt</code>), strict <code>messageId</code> idempotency, <code>Criteria</code>/provenance/coverage artifacts, JWS <code>disclosure-receipt</code>s, and post-completion amendments.
+      </div>
+      <div class="ext-pill e2">
+        <span class="ext-uri">coin-trust/v1</span>
+        Declares trust frameworks, <code>acceptedAssuranceLevels</code>, <code>acceptedIssuers</code> &amp; <code>acceptedRequestIssuers</code>, RFC 8693 <code>act</code> delegation, Referral Permission Tickets, and <code>TASK_STATE_AUTH_REQUIRED</code> challenges.
+      </div>
+      <div class="ext-pill e3">
+        <span class="ext-uri">5 Profile Tightening Rules</span>
+        (1) Strict <code>messageId</code> JCS dedup, (2) durable retention, (3) missing ≠ negative provenance, (4) untrusted-content boundary, (5) explicit <code>decisionAuthority</code> on every clinical artifact.
+      </div>
+    </div>
 
-      <!-- Report 02 -->
-      <article class="rep-card r2">
-        <div class="rep-top">
-          <span class="rep-num">02</span>
-          <h3>COIN vs. A2A v1.0.1 Comparison &amp; Reframing</h3>
-        </div>
-        <p class="rep-summary">
-          Maps COIN against Linux Foundation <strong>A2A v1.0.1</strong> (<code>lf.a2a.v1</code>) and defines a tight, implementable <strong>COIN-on-A2A</strong> profile with ProtoJSON-verified traces.
-        </p>
-        <ul class="rep-findings">
-          <li><strong>Two composable extensions:</strong> <code>coin-core/v1</code> (epistemic provenance, Criteria, JWS disclosure receipts, amendments) + <code>coin-trust/v1</code>—zero custom routes.</li>
-          <li><strong>Fluid subpaths solved:</strong> Exploratory clarifications oscillate in <code>WORKING ↔ INPUT_REQUIRED</code>; mid-stream pivots spawn sibling Tasks under the same <code>contextId</code>.</li>
-          <li><strong>Concrete traces:</strong> Full signed v1.0.1 <code>AgentCard</code> + end-to-end HTTP+JSON wire traces across Prior Auth, Cardiology, Guidelines, and Trial Matching.</li>
-        </ul>
-        <div class="rep-links">
-          <a class="btn-sm solid-teal" href="reports/02-a2a-comparison-and-reframing.html">Read Web Report →</a>
-          <a class="btn-sm outline" href="reports/02-a2a-comparison-and-reframing.md">Raw Markdown (.md)</a>
-        </div>
-      </article>
+    <div class="tab-shell">
+      <div class="tab-bar" role="tablist" aria-label="Healthcare use case explorer">
+        <button class="tab-btn" role="tab" id="tab-pa" aria-selected="true" aria-controls="panel-pa" data-tab="pa">
+          <span class="tab-name">1. Prior Authorization</span>
+          <span class="tab-meta">Topo A→B→D · UDAP / mTLS</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-cardio" aria-selected="false" aria-controls="panel-cardio" data-tab="cardio">
+          <span class="tab-name">2. Cardiology Consult</span>
+          <span class="tab-meta">Topo B+D · Referral Ticket</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-trial" aria-selected="false" aria-controls="panel-trial" data-tab="trial">
+          <span class="tab-name">3. Clinical Trial Matching</span>
+          <span class="tab-meta">Topo A→C→D · IAL2 + SD-JWT</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-guide" aria-selected="false" aria-controls="panel-guide" data-tab="guide">
+          <span class="tab-name">4. Guideline Consultation</span>
+          <span class="tab-meta">Topo A · Strict Zero-PHI</span>
+        </button>
+      </div>
 
-      <!-- Report 03 -->
-      <article class="rep-card r3">
-        <div class="rep-top">
-          <span class="rep-num">03</span>
-          <h3>Identity, NIST IAL2 &amp; CMS-Aligned Trust Framework</h3>
+      <!-- TAB 1: PRIOR AUTHORIZATION -->
+      <div class="tab-panel active" role="tabpanel" id="panel-pa" aria-labelledby="tab-pa">
+        <div class="tp-left">
+          <div class="tp-badge-row">
+            <span class="tp-chip">Provider EHR Liaison ↔ Payer PA Server</span>
+            <span class="tp-chip teal">Purpose: HPAYMT</span>
+          </div>
+          <div class="tp-block">
+            <h4>Trust Topology &amp; Identity Fit</h4>
+            <p>Starts unauthenticated (<strong>Topology A</strong>) to fetch public Layer-2 coverage <code>Criteria</code> via signed <code>AgentCard</code>, then authenticates B2B via <strong>HL7 UDAP <code>hl7-b2b</code> / mTLS + CMS National Provider Directory</strong> (<strong>Topology B</strong>) for PHI evidence exchange.</p>
+          </div>
+          <div class="tp-ial-note">
+            <strong>Why patient IAL2 does NOT apply here:</strong> Prior Auth is an organizational HIPAA payment workflow (<code>HPAYMT</code>). Requiring patient identity-proofing would stall care; what's needed is verifiable org/NPI identity and finite payer-provider accountability.
+          </div>
+          <div class="tp-block">
+            <h4>A2A <code>v1.0.1</code> Turn Mechanics</h4>
+            <p>Public policy lookup runs on a 0-token fast-path; targeted note requests use <code>TASK_STATE_INPUT_REQUIRED</code> capped at 2–3 deficiency rounds; formal PAS/X12 278 filing and any adverse denial stay gated behind HITL (<code>#coin-pa-decisions</code>).</p>
+          </div>
         </div>
-        <p class="rep-summary">
-          Evaluates NIST SP 800-63-4 (IAL2/AAL2/FAL2) and 2025–2026 CMS Health Tech Ecosystem criteria across 4 distinct healthcare trust topologies and 5 concrete architectures.
-        </p>
-        <ul class="rep-findings">
-          <li><strong>7 gaps IAL2 doesn't solve:</strong> Trustworthy Request Issuance, agent delegation (<code>act</code>), RLS patient matching, org/NPD trust, min-necessary, revocation, and open builders.</li>
-          <li><strong>5 concrete options:</strong> Federated <code>cms_smart</code> + Request Issuer, OpenID4VP SD-JWT, HL7 UDAP/TEFCA, A2A <code>TASK_STATE_AUTH_REQUIRED</code> step-up, and SMART/Permission Tickets.</li>
-          <li><strong>No one-size-fits-all:</strong> Walks all 4 clinical scenarios to prove why patient IAL2 belongs in Trial Matching, B2B UDAP in Prior Auth, and zero PHI in Guidelines.</li>
-        </ul>
-        <div class="rep-links">
-          <a class="btn-sm solid-blue" href="reports/03-identity-ial2-cms-framework.html">Read Web Report →</a>
-          <a class="btn-sm outline" href="reports/03-identity-ial2-cms-framework.md">Raw Markdown (.md)</a>
+        <div class="code-box">
+          <div class="code-head"><span>A2A v1.0.1 · SendMessage (Payer INPUT_REQUIRED → Provider Evidence)</span><span>ProtoJSON</span></div>
+          <div class="code-pre">{
+  <span class="ck">"message"</span>: {
+    <span class="ck">"messageId"</span>: <span class="cs">"urn:uuid:prov-msg-note-1"</span>,
+    <span class="ck">"contextId"</span>: <span class="cs">"ctx-pa-examplitis-42"</span>,
+    <span class="ck">"taskId"</span>: <span class="cs">"task-pa-review-01"</span>,
+    <span class="ck">"role"</span>: <span class="cy">"ROLE_USER"</span>,
+    <span class="ck">"parts"</span>: [
+      { <span class="ck">"text"</span>: <span class="cs">"Attached note rev 1 supporting inhaler unsuitability."</span> },
+      { <span class="ck">"mediaType"</span>: <span class="cs">"application/fhir+json"</span>,
+        <span class="ck">"data"</span>: { <span class="ck">"resourceType"</span>: <span class="cs">"DocumentReference"</span>, <span class="ck">"id"</span>: <span class="cs">"note-1"</span> } }
+    ],
+    <span class="ck">"metadata"</span>: {
+      <span class="ck">"https://coin-interop.org/a2a/extensions/coin-core/v1"</span>: {
+        <span class="ck">"purposeOfUse"</span>: <span class="cs">"HPAYMT"</span>,
+        <span class="ck">"decisionAuthority"</span>: <span class="cs">"advisory-finding"</span>,
+        <span class="ck">"coverage"</span>: {
+          <span class="ck">"locations"</span>: [<span class="cs">"EHR-Pulm"</span>],
+          <span class="ck">"gaps"</span>: [<span class="cs">"Outside pharmacy unchecked"</span>]
+        }
+      }
+    }
+  }
+}</div>
         </div>
-      </article>
+      </div>
 
-      <!-- Report 04 -->
-      <article class="rep-card r4">
-        <div class="rep-top">
-          <span class="rep-num">04</span>
-          <h3>Agent Harness Architecture &amp; Tool-Binding Design</h3>
+      <!-- TAB 2: CARDIOLOGY CONSULT -->
+      <div class="tab-panel" role="tabpanel" id="panel-cardio" aria-labelledby="tab-cardio">
+        <div class="tp-left">
+          <div class="tp-badge-row">
+            <span class="tp-chip plum">PCP Liaison ↔ Cardiology Specialist Agent</span>
+            <span class="tp-chip teal">Purpose: TREAT</span>
+          </div>
+          <div class="tp-block">
+            <h4>Trust Topology &amp; Identity Fit</h4>
+            <p>Cross-org Treatment eConsult (<strong>Topology B + D</strong>): authenticates via UDAP <code>hl7-b2b</code> (or Provider IAL2 + CMS NPD <code>udap_to</code>) paired with a case-scoped <strong>14-day Referral Permission Ticket</strong> limiting specialist pullback to cardiac records.</p>
+          </div>
+          <div class="tp-ial-note">
+            <strong>What IAL2 alone doesn't solve:</strong> Even if a solo PCP proves identity at NIST IAL2, IAL2 does not establish active clinical licensure (CMS NPD), supervising delegation (<code>act</code>), or case-scoped chart access (Permission Ticket).
+          </div>
+          <div class="tp-block">
+            <h4>A2A <code>v1.0.1</code> Turn Mechanics</h4>
+            <p>Clarifications (creatinine, bleeding risk, ECG) stay inside <code>TASK_STATE_INPUT_REQUIRED</code>; HIE echo timeout travels as <code>gap_reasons: ["unavailable"]</code>; HFpEF pivot opens a linked sibling <code>Task</code>; Attending Cardiologist + PCP HITL gates protect clinical orders.</p>
+          </div>
         </div>
-        <p class="rep-summary">
-          Defines the deterministic harness vs. AI agent boundary, stylized TypeScript/MCP tool contracts, security red lines, and operational costs for production deployments.
-        </p>
-        <ul class="rep-findings">
-          <li><strong>6-stage commit gate:</strong> Every LLM turn runs behind <code>propose → verify → sign/emit</code> with 0-token deterministic fast-paths and Liaison HITL approval gates.</li>
-          <li><strong>4 typed tool namespaces + 8 red lines:</strong> Confines LLM to <code>ehr.*</code>/<code>policy.*</code>, <code>artifact.*</code>, <code>wire.*</code>, <code>control.*</code>—blocking raw tokens, SSRF, SQL, audit writes &amp; autonomous denials.</li>
-          <li><strong>Honest tradeoffs:</strong> Analyzes 7 hard open design questions (cross-org prompt injection, prose PHI DLP, nondeterminism vs. audit, attrition loops) + real engineering costs.</li>
-        </ul>
-        <div class="rep-links">
-          <a class="btn-sm solid-teal" href="reports/04-agent-harness-and-tool-binding.html">Read Web Report →</a>
-          <a class="btn-sm outline" href="reports/04-agent-harness-and-tool-binding.md">Raw Markdown (.md)</a>
+        <div class="code-box">
+          <div class="code-head"><span>A2A v1.0.1 · Sibling Task Pivot + Referral Permission Ticket</span><span>ProtoJSON</span></div>
+          <div class="code-pre">{
+  <span class="ck">"message"</span>: {
+    <span class="ck">"messageId"</span>: <span class="cs">"urn:uuid:cardio-pivot-hfpef"</span>,
+    <span class="ck">"contextId"</span>: <span class="cs">"ctx-cardio-71"</span>,
+    <span class="ck">"referenceTaskIds"</span>: [<span class="cs">"task-antiplatelet-01"</span>],  <span class="cc">// Pivot w/o new setup ceremony</span>
+    <span class="ck">"role"</span>: <span class="cy">"ROLE_AGENT"</span>,
+    <span class="ck">"parts"</span>: [{ <span class="ck">"text"</span>: <span class="cs">"NT-proBNP 920 + LVH; opening HFpEF workup &amp; repeat TTE plan."</span> }],
+    <span class="ck">"metadata"</span>: {
+      <span class="ck">"https://coin-interop.org/a2a/extensions/coin-core/v1"</span>: {
+        <span class="ck">"purposeOfUse"</span>: <span class="cs">"TREAT"</span>, <span class="ck">"decisionAuthority"</span>: <span class="cs">"preliminary-assessment"</span>,
+        <span class="ck">"escalation"</span>: { <span class="ck">"humanInputRequired"</span>: <span class="cy">true</span>, <span class="ck">"liaisonHint"</span>: <span class="cs">"Cardiologist sign-off"</span> }
+      },
+      <span class="ck">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span>: {
+        <span class="ck">"delegation"</span>: { <span class="ck">"actingOnBehalfOf"</span>: <span class="cs">"npi:1234567890"</span>, <span class="ck">"permissionTicket"</span>: <span class="cs">"tkt-14d-44b1"</span> }
+      }
+    }
+  }
+}</div>
         </div>
-      </article>
+      </div>
+
+      <!-- TAB 3: CLINICAL TRIAL MATCHING -->
+      <div class="tab-panel" role="tabpanel" id="panel-trial" aria-labelledby="tab-trial">
+        <div class="tp-left">
+          <div class="tp-badge-row">
+            <span class="tp-chip teal">Patient Consumer Agent ↔ Trial Sponsor Agent</span>
+            <span class="tp-chip amber">Purpose: PATRQT → HRESCH</span>
+          </div>
+          <div class="tp-block">
+            <h4>Trust Topology &amp; Identity Fit</h4>
+            <p>Starts anonymously (<strong>Topology A</strong>) with de-identified screening predicates. On preliminary match, steps up to <strong>Topology C</strong>: patient uses NIST SP 800-63-4 <strong>IAL2/AAL2 + Certified Request Issuer</strong> (<code>cms_smart</code> or direct SMART fallback) to pull only consented labs, then shares an <strong>SD-JWT</strong> extract with the non-covered sponsor.</p>
+          </div>
+          <div class="tp-ial-note">
+            <strong>Where IAL2 shines—and stops:</strong> IAL2 proves who the patient is to their EHR/CMS-Aligned Network, but does <em>not</em> solve autonomous agent delegation (RFC 8693 <code>act</code>), RLS patient matching, minimum-necessary redaction, or selective disclosure to a non-HIPAA sponsor.
+          </div>
+          <div class="tp-block">
+            <h4>A2A <code>v1.0.1</code> Turn Mechanics</h4>
+            <p>Mobile/browser consumer client works natively over A2A sync/SSE; Trial Agent triggers <code>TASK_STATE_AUTH_REQUIRED</code> with <code>coin-trust/v1</code> challenge; harness DLP catches unconsented meds in prose before signing the redacted SD-JWT.</p>
+          </div>
+        </div>
+        <div class="code-box">
+          <div class="code-head"><span>A2A v1.0.1 · TASK_STATE_AUTH_REQUIRED Step-Up Challenge</span><span>ProtoJSON</span></div>
+          <div class="code-pre">{
+  <span class="ck">"id"</span>: <span class="cs">"task-trial-screen-88"</span>, <span class="ck">"contextId"</span>: <span class="cs">"ctx-t2dm-phase3"</span>,
+  <span class="ck">"status"</span>: {
+    <span class="ck">"state"</span>: <span class="cy">"TASK_STATE_AUTH_REQUIRED"</span>,
+    <span class="ck">"message"</span>: {
+      <span class="ck">"parts"</span>: [{ <span class="ck">"text"</span>: <span class="cs">"Share verified HbA1c &amp; eGFR (no name/MRN required)."</span> }],
+      <span class="ck">"metadata"</span>: {
+        <span class="ck">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span>: {
+          <span class="ck">"authChallenge"</span>: {
+            <span class="ck">"requiredAssurance"</span>: { <span class="ck">"ial"</span>: <span class="cs">"IAL2"</span>, <span class="ck">"aal"</span>: <span class="cs">"AAL2"</span> },
+            <span class="ck">"purposeOfUse"</span>: <span class="cs">"PATRQT"</span>,
+            <span class="ck">"methods"</span>: [<span class="cs">"oid4vp-ial2-sd-jwt"</span>, <span class="cs">"smart-oauth-pkce"</span>],
+            <span class="ck">"expiresAt"</span>: <span class="cs">"2026-11-19T14:30:00Z"</span>
+          }
+        }
+      }
+    }
+  }
+}</div>
+        </div>
+      </div>
+
+      <!-- TAB 4: GUIDELINE CONSULTATION -->
+      <div class="tab-panel" role="tabpanel" id="panel-guide" aria-labelledby="tab-guide">
+        <div class="tp-left">
+          <div class="tp-badge-row">
+            <span class="tp-chip amber">Clinician Agent ↔ Medical Society Guideline Agent</span>
+            <span class="tp-chip">Purpose: PUBLIC (Zero PHI)</span>
+          </div>
+          <div class="tp-block">
+            <h4>Trust Topology &amp; Identity Fit</h4>
+            <p>Pure <strong>Topology A</strong>: a medical society (e.g., 2025 ESC/EACTS PCI Guidelines) is neither a HIPAA Covered Entity nor a BAA partner. Uses open <code>securityRequirements: []</code> or a clinician membership license token—patient identity is strictly excluded.</p>
+          </div>
+          <div class="tp-ial-note">
+            <strong>Why IAL2 &amp; PHI must stay out:</strong> Sending patient identifiers or invoking patient IAL2 for a public guideline lookup introduces unnecessary privacy exposure. The right security control here is a fail-closed <strong>Zero-PHI egress filter</strong> on the clinician's harness.
+          </div>
+          <div class="tp-block">
+            <h4>A2A <code>v1.0.1</code> Turn Mechanics</h4>
+            <p>Multi-turn clinical parameter refinement (<em>"proximal LAD 90% stenosis, LVEF 55%"</em>) stays light via <code>TASK_STATE_INPUT_REQUIRED</code>; society harness grounds every claim in verbatim guideline citations (<code>Class I, Level B</code>) and locks <code>decisionAuthority: "advisory-finding"</code>.</p>
+          </div>
+        </div>
+        <div class="code-box">
+          <div class="code-head"><span>A2A v1.0.1 · De-Identified Guideline Query &amp; Cited Advisory</span><span>ProtoJSON</span></div>
+          <div class="code-pre">{
+  <span class="ck">"message"</span>: {
+    <span class="ck">"messageId"</span>: <span class="cs">"urn:uuid:esc-guideline-q2"</span>,
+    <span class="ck">"contextId"</span>: <span class="cs">"ctx-pci-guideline-09"</span>,
+    <span class="ck">"role"</span>: <span class="cy">"ROLE_USER"</span>,
+    <span class="ck">"parts"</span>: [
+      { <span class="ck">"text"</span>: <span class="cs">"De-identified params: proximal LAD 90% stenosis, LVEF 55%, prior DES."</span> }
+    ],
+    <span class="ck">"metadata"</span>: {
+      <span class="ck">"https://coin-interop.org/a2a/extensions/coin-core/v1"</span>: {
+        <span class="ck">"purposeOfUse"</span>: <span class="cs">"PUBLIC"</span>,
+        <span class="ck">"decisionAuthority"</span>: <span class="cs">"advisory-finding"</span>,
+        <span class="ck">"deidentified"</span>: <span class="cy">true</span>  <span class="cc">// Clinician harness blocks all 18 HIPAA identifiers</span>
+      }
+    }
+  }
+}</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- SECTION 4: 4-USE-CASE LENS STRIP -->
-  <section class="section" id="use-cases">
+  <!-- SECTION 5: SHOW — WHERE AI AGENTS PLUG IN (THE HARNESS BOUNDARY) -->
+  <section class="sec" id="harness">
     <div class="sec-head">
       <div>
-        <div class="sec-eyebrow">Why One Protocol Posture Cannot Fit All Healthcare Conversations</div>
-        <h2 class="sec-title">Four-Use-Case Differentiation Matrix</h2>
+        <div class="sec-kicker">04 · Show</div>
+        <h2 class="sec-title">Where AI Agents Plug In: The Deterministic Harness Boundary</h2>
       </div>
-      <span class="sec-note">Consistent scenarios woven across Reports 01–04 and both Visual Explainers</span>
+      <span class="sec-sub">Never "an LLM wired to an HTTP endpoint" — strict propose → verify → sign/emit gate</span>
     </div>
 
-    <div class="uc-wrap">
-      <table class="uc-table">
-        <thead>
-          <tr>
-            <th style="width: 21%;">Clinical Use Case</th>
-            <th style="width: 22%;">Trust Topology &amp; Identity</th>
-            <th style="width: 28%;">Conversational Subpaths &amp; A2A Fit</th>
-            <th style="width: 29%;">Mandatory Harness Controls</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <span class="uc-name">1. Prior Authorization</span>
-              <span class="uc-actors">Provider EHR Liaison ↔ Payer PA Server</span>
-            </td>
-            <td>
-              <span class="topo-chip tc-b">Topo A → B → D</span><br/>
-              Public Layer-2 discovery → UDAP <code>hl7-b2b</code> / mTLS / CMS NPD (<code>HPAYMT</code>; no patient IAL2).
-            </td>
-            <td>
-              0-token Criteria fetch, then targeted <code>INPUT_REQUIRED</code> evidence exchange + finite deficiency round budget (2–3 rounds).
-            </td>
-            <td>
-              Deterministic 3-valued <code>Criteria</code> math; hard <code>medical-director</code> HITL blocking model-inferred denials; separate Da Vinci PAS / X12 278 filing.
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <span class="uc-name">2. Clinical Trial Matching</span>
-              <span class="uc-actors">Patient Consumer Agent ↔ Trial Sponsor</span>
-            </td>
-            <td>
-              <span class="topo-chip tc-t">Topo A → C → D</span><br/>
-              Anon screen → patient IAL2/AAL2 <code>cms_smart</code> + Request Issuer (or SMART) → <strong>SD-JWT</strong> to non-covered sponsor.
-            </td>
-            <td>
-              Requires mobile/browser client (not supported by symmetric P2P push alone) + mid-flow <code>TASK_STATE_AUTH_REQUIRED</code> step-up.
-            </td>
-            <td>
-              Prose egress DLP catches unconsented meds (e.g., SSRI / 42 CFR Part 2); SD-JWT redacts Name/DOB/MRN; opt-in Permission Ticket for site referral.
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <span class="uc-name">3. Guideline Consultation</span>
-              <span class="uc-actors">Clinician Agent ↔ Medical Society RAG</span>
-            </td>
-            <td>
-              <span class="topo-chip tc-a">Topo A (Zero PHI)</span><br/>
-              Public <code>securityRequirements: []</code> or clinician license token; patient IAL2 &amp; PHI strictly excluded.
-            </td>
-            <td>
-              Rapid multi-turn clinical parameter refinement (e.g., 2025 ESC/EACTS PCI: LAD stenosis %, LVEF) without formal Answer Duty overhead.
-            </td>
-            <td>
-              Fail-closed <strong>Zero-PHI Egress Filter</strong> stripping all 18 HIPAA identifiers; verbatim guideline citation grounding; locked <code>advisory-finding</code>.
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <span class="uc-name">4. Cardiology Specialist Consult</span>
-              <span class="uc-actors">PCP / Hospitalist Liaison ↔ Cardiology Agent</span>
-            </td>
-            <td>
-              <span class="topo-chip tc-p">Topo B + D</span><br/>
-              UDAP / Provider IAL2 + CMS NPD <code>udap_to</code> (<code>TREAT</code>) + case-scoped 14-day Referral Permission Ticket.
-            </td>
-            <td>
-              Fluid diagnostic subpaths (ECG/TTE), epistemic HIE timeout (<code>unavailable</code> ≠ absent), &amp; mid-stream HFpEF pivot via <code>open_sibling_task</code>.
-            </td>
-            <td>
-              Dual clinician HITL: Attending Cardiologist AAL2 sign-off on specialist advice + pended <code>ehr-draft-order</code> (never auto-signed in PCP EHR).
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="card">
+      <div class="svg-scroll">
+        <svg viewBox="0 0 960 156" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+          <defs>
+            <marker id="hb-bl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/></marker>
+            <marker id="hb-pl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#6d28d9"/></marker>
+            <marker id="hb-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b45309"/></marker>
+            <marker id="hb-tl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d7a5f"/></marker>
+            <marker id="hb-rd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b91c1c"/></marker>
+          </defs>
+
+          <!-- Fast-path top rail -->
+          <rect x="116" y="2" width="842" height="22" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="126" y="16" fill="#065f46" font-size="8.2" font-weight="800" font-family="JetBrains Mono, monospace">0-TOKEN FAST-PATH RAIL:</text>
+          <text x="278" y="16" fill="#065f46" font-size="8">Signed AgentCard · Exact messageId retries · Public Criteria lookups · GetTask / Audit exports (zero LLM latency or nondeterminism)</text>
+
+          <!-- Peer -->
+          <rect x="2" y="34" width="96" height="118" rx="6" fill="#0f172a"/>
+          <text x="50" y="64" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">PEER AGENT</text>
+          <text x="50" y="81" text-anchor="middle" fill="#cbd5e1" font-size="7.6">A2A v1.0.1</text>
+          <text x="50" y="94" text-anchor="middle" fill="#cbd5e1" font-size="7.6">coin-core/v1</text>
+          <text x="50" y="107" text-anchor="middle" fill="#cbd5e1" font-size="7.6">coin-trust/v1</text>
+          <text x="50" y="126" text-anchor="middle" fill="#fde047" font-size="7.2" font-family="JetBrains Mono, monospace">mTLS/UDAP/IAL2</text>
+
+          <!-- Harness outer frame -->
+          <rect x="116" y="34" width="842" height="118" rx="7" fill="#f8fafc" stroke="#0f4c81" stroke-width="1.5"/>
+
+          <!-- Stage 1-3 -->
+          <rect x="126" y="44" width="176" height="98" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="135" y="59" fill="#0f4c81" font-size="8.5" font-weight="800">1. Inbound Auth &amp; State</text>
+          <g font-size="7.6" fill="#1e293b">
+            <text x="135" y="74">• Verify UDAP / IAL2 / Ticket</text>
+            <text x="135" y="86">• Pin MPI patient &amp; messageId</text>
+            <text x="135" y="98">• Persist inbound Activity Record</text>
+            <text x="135" y="110">• Enforce SLA &amp; round budget</text>
+            <text x="135" y="127" fill="#b91c1c" font-weight="700" font-size="7.2">Peer text fenced: UNTRUSTED DATA</text>
+          </g>
+
+          <!-- Stage 4: Plugged-In AI Agent -->
+          <rect x="330" y="42" width="246" height="102" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,2"/>
+          <rect x="330" y="42" width="246" height="19" rx="5" fill="#6d28d9"/>
+          <text x="453" y="54.5" text-anchor="middle" fill="#fff" font-size="8" font-weight="800" font-family="JetBrains Mono, monospace">2. PLUGGED-IN AI AGENT (SANDBOX)</text>
+          <g font-size="7.6" fill="#334155">
+            <text x="340" y="74">• Receives scoped <tspan font-family="JetBrains Mono, monospace">AgentTurnInput</tspan> (0 tokens/keys)</text>
+            <text x="340" y="87">• Calls ONLY typed <tspan font-family="JetBrains Mono, monospace">ehr.* policy.* artifact.*</tspan></text>
+            <text x="340" y="100">• Evaluates notes, navigates clinical subpaths</text>
+            <text x="340" y="113">• Returns vaulted <tspan font-family="JetBrains Mono, monospace">EvidenceHandle</tspan> citations</text>
+          </g>
+          <rect x="340" y="121" width="226" height="17" rx="3" fill="#ede9fe" stroke="#a78bfa"/>
+          <text x="453" y="132" text-anchor="middle" fill="#4c1d95" font-size="7.3" font-weight="800" font-family="JetBrains Mono, monospace">Emits ONLY typed AgentProposal → wire.propose_turn()</text>
+
+          <!-- Stage 5: Verify Gate -->
+          <rect x="606" y="44" width="164" height="98" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+          <text x="615" y="59" fill="#92400e" font-size="8.5" font-weight="800">3. Egress Verify Gate</text>
+          <g font-size="7.5" fill="#334155">
+            <text x="615" y="73">✓ Schema &amp; vault grounding</text>
+            <text x="615" y="85">✓ Deterministic Criteria math</text>
+            <text x="615" y="97">✓ Min-necessary &amp; Zero-PHI DLP</text>
+            <text x="615" y="109">✓ Mandatory HITL (denials/orders)</text>
+          </g>
+          <rect x="615" y="118" width="146" height="17" rx="3" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="688" y="129" text-anchor="middle" fill="#991b1b" font-size="7" font-weight="800" font-family="JetBrains Mono, monospace">revise_with_feedback | require_hitl</text>
+
+          <!-- Stage 6: Sign & Emit -->
+          <rect x="798" y="44" width="150" height="98" rx="5" fill="#ecfdf5" stroke="#0d7a5f" stroke-width="1.3"/>
+          <text x="807" y="59" fill="#065f46" font-size="8.5" font-weight="800">4. Sign, Log &amp; Emit</text>
+          <g font-size="7.5" fill="#1e293b">
+            <text x="807" y="74">• Stamp provenance &amp; digests</text>
+            <text x="807" y="87">• Sign JWS disclosure-receipt</text>
+            <text x="807" y="100">• Commit append-only Activity</text>
+            <text x="807" y="113">• Emit signed A2A response</text>
+            <text x="807" y="129" fill="#065f46" font-weight="700" font-family="JetBrains Mono, monospace" font-size="7.2">Cache-Control: no-store</text>
+          </g>
+
+          <!-- Arrows -->
+          <line x1="98" y1="92" x2="124" y2="92" stroke="#0f4c81" stroke-width="1.7" marker-end="url(#hb-bl)"/>
+          <line x1="214" y1="44" x2="214" y2="26" stroke="#0d7a5f" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#hb-tl)"/>
+          <line x1="302" y1="92" x2="328" y2="92" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#hb-pl)"/>
+          <line x1="576" y1="86" x2="604" y2="86" stroke="#b45309" stroke-width="1.6" marker-end="url(#hb-am)"/>
+          <path d="M615,126 L591,126 L591,110 L578,110" fill="none" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#hb-rd)"/>
+          <line x1="770" y1="92" x2="796" y2="92" stroke="#0d7a5f" stroke-width="1.6" marker-end="url(#hb-tl)"/>
+        </svg>
+      </div>
+
+      <div class="harness-subgrid">
+        <div class="code-box">
+          <div class="code-head"><span>HarnessToolSurface — 4 Exposed Tool Namespaces</span><span>TypeScript / MCP</span></div>
+          <div class="code-pre"><span class="cc">// 1. Scoped EHR &amp; Policy (harness pins patientRef &amp; consent)</span>
+<span class="ck">"ehr.query_scoped_fhir"</span>({ resourceType, codeFilter?, dateRange? })
+  → { retrievalStatus: <span class="cs">"ok"</span>|<span class="cs">"empty"</span>|<span class="cs">"unavailable"</span>|<span class="cs">"withheld"</span>, handles[] }
+<span class="ck">"policy.lookup_criteria"</span>({ domain, query }) → { outcome, criteria }
+
+<span class="cc">// 2. Grounded Artifacts &amp; Deterministic 3-Valued Criteria Math</span>
+<span class="ck">"artifact.evaluate_criteria_tree"</span>({ criteriaRef, leafFindings[] })
+<span class="ck">"artifact.stage"</span>({ artifactType, citedEvidenceIds[], completeness })
+
+<span class="cc">// 3. Gated Wire Proposals &amp; 4. Step-Up / HITL / Business Handoff</span>
+<span class="ck">"wire.propose_turn"</span>(proposal) | <span class="ck">"wire.open_sibling_task"</span>({ skillId })
+<span class="ck">"control.request_auth_step_up"</span>({
+  requiredAssurance, targetPurposeOfUse: <span class="cs">"HPAYMT"</span>|<span class="cs">"TREAT"</span>|<span class="cs">"PATRQT"</span>|<span class="cs">"HRESCH"</span> })
+<span class="ck">"control.handoff_business_action"</span>({
+  adapter, stagedArtifactIds[], <span class="cp">requiresExplicitHumanSignOff: true</span> })</div>
+        </div>
+
+        <div class="redline-card">
+          <h4>Top 5 "NEVER EXPOSE TO THE LLM" Red Lines</h4>
+          <ul class="rl-ul">
+            <li><strong>Raw tokens &amp; signing keys:</strong> OAuth/DPoP/mTLS/JWS keys stay in HSM/KMS—never enter prompt context.</li>
+            <li><strong>Raw HTTP / arbitrary URL fetch:</strong> No <code>fetch_url</code> or <code>http_post</code>; blocks SSRF, redirect leaks &amp; DLP bypass.</li>
+            <li><strong>Activity Record / receipt writes:</strong> Harness records wire logs &amp; JWS disclosure receipts atomically.</li>
+            <li><strong>Unscoped EHR / cross-patient SQL:</strong> All <code>ehr.*</code> reads pinned to single <code>verifiedTrust.patientRef</code>.</li>
+            <li><strong>Autonomous denials or signed orders:</strong> PA denials (<code>#coin-pa-decisions</code>) &amp; EHR orders hard-blocked without HITL.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="quiet-bar">
+        <span>Want the full 6-panel harness sheet (all 4 clinical tool-call traces, COIN-vs-A2A delta, and 7 open design challenges)?</span>
+        <div class="quiet-actions">
+          <a class="btn-q teal" href="explainers/agent-harness-explainer.html">Open 2-Page Agent Harness Sheet →</a>
+          <a class="btn-q outline" href="explainers/agent-harness-explainer.pdf" download>Download PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: ADVOCATE — 5 CONCRETE PROPOSALS + QUIET APPENDIX -->
+  <section class="sec" id="proposals">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">05 · Advocate</div>
+        <h2 class="sec-title">Five Concrete Proposals for MITRE &amp; Next Steps</h2>
+      </div>
+      <span class="sec-sub">Actionable, incremental steps that preserve COIN's strengths while accelerating adoption</span>
+    </div>
+
+    <div class="prop-list">
+      <div class="prop-item">
+        <div class="prop-num">1</div>
+        <div class="prop-body">
+          <h3>Resolve the 9 concrete schema-vs.-prose discrepancies and 5 deferred binding <code>SHALL</code>s</h3>
+          <p>Even before larger architectural shifts, a clean maintenance PR can align strict Draft 2020-12 schemas with normative prose—opening <code>operation.name</code> for Profiles, adding <code>pa-disposition.previous</code> and <code>assurance-action</code> validity/audience, and permitting inline JWS confirmations. Expand the <a href="#pr-checklist">ready-to-use PR checklist below</a> for exact file paths and line links into <code>mitre/COIN@f234049</code>.</p>
+        </div>
+      </div>
+
+      <div class="prop-item">
+        <div class="prop-num">2</div>
+        <div class="prop-body">
+          <h3>Extract COIN's domain artifacts &amp; epistemic rules as a transport-agnostic governance profile</h3>
+          <p>Decouple 3-valued <code>Criteria</code>, <code>coverage</code> / <code>gap_reasons</code> (<em>missing ≠ negative</em>), PA reciprocal accountability (<code>pa-issue</code>, <code>pa-disposition</code>, finite deficiency budgets), and message-scoped <code>activity-record</code>s so they can be adopted cleanly across FHIR, A2A, and existing healthcare APIs.</p>
+        </div>
+      </div>
+
+      <div class="prop-item">
+        <div class="prop-num">3</div>
+        <div class="prop-body">
+          <h3>Adopt Linux Foundation A2A (<code>v1.0.1</code>) as the primary binding via <code>coin-core/v1</code></h3>
+          <p>Layer COIN's governance guarantees onto signed <code>AgentCard</code> discovery, native <code>TaskState</code> + <code>TASK_STATE_INPUT_REQUIRED</code> subpaths, and sibling tasks (<code>referenceTaskIds</code>)—removing custom setup routes and per-turn receipts while unlocking mobile/browser clients, SSE streaming, and polling with zero custom endpoints.</p>
+        </div>
+      </div>
+
+      <div class="prop-item">
+        <div class="prop-num">4</div>
+        <div class="prop-body">
+          <h3>Bind pluggable healthcare identity via <code>coin-trust/v1</code> rather than one-size-fits-all auth</h3>
+          <p>Differentiate the four trust topologies explicitly: UDAP/TEFCA + CMS NPD for B2B orgs (Prior Auth, Cardiology eConsult), NIST SP 800-63-4 IAL2 + Certified Request Issuers + SD-JWT for patient-directed access (Clinical Trial Matching), and fail-closed zero-PHI rails for public Guideline Consultation.</p>
+        </div>
+      </div>
+
+      <div class="prop-item">
+        <div class="prop-num">5</div>
+        <div class="prop-body">
+          <h3>Pair the spec with a reference deterministic harness contract &amp; executable two-party tests</h3>
+          <p>Restore executable conformance vectors (present in earlier COIN drafts) alongside a minimal <code>HarnessToolSurface</code> profile so implementers can verify wire invariants, 3-valued Criteria math, egress DLP, and prompt-injection confinement deterministically across any plugged-in LLM.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE READY-TO-USE PR CHECKLIST -->
+    <details class="pr-details" id="pr-checklist">
+      <summary>
+        <span class="pr-sum-left"><span class="pr-caret">▶</span> Ready-to-Use Spec PR Checklist: 9 Schema-vs.-Prose Discrepancies &amp; 5 Deferred Binding <code>SHALL</code>s</span>
+        <span class="pr-sum-tag">mitre/COIN@f234049 · 14 line-cited items</span>
+      </summary>
+      <div class="pr-body">
+        <div>
+          <div class="pr-subhead">A. 9 Concrete Prose-vs.-Schema Discrepancies (under strict <code>additionalProperties: false</code>)</div>
+          <div style="overflow-x: auto;">
+            <table class="pr-table">
+              <thead>
+                <tr>
+                  <th style="width: 4%;">#</th>
+                  <th style="width: 26%;">Finding</th>
+                  <th style="width: 35%;">Normative Prose</th>
+                  <th style="width: 35%;">Conflicting Schema</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><strong>Profile-defined <code>operation</code>s blocked</strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L786-L787" target="_blank" rel="noopener">exchange-protocol#L786-L787</a> &amp; <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/http-binding/index.md#L273-L274" target="_blank" rel="noopener">http-binding#L273-L274</a> allow Profile-defined operations and arguments.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L641-L647" target="_blank" rel="noopener">common.schema.json#L641-L647</a> hardcodes enum <code>requirements|clarify|check</code> with closed <code>arguments</code> (<a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L682" target="_blank" rel="noopener">#L682</a>, <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L712" target="_blank" rel="noopener">#L712</a>, <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L746" target="_blank" rel="noopener">#L746</a>).</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><strong><code>target_id</code> unconditionally required</strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/requirements/index.md#L127-L128" target="_blank" rel="noopener">requirements#L127-L128</a> specifies <code>target_id</code> "where applicable" on <code>clarify</code> and <code>check</code>.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L708-L711" target="_blank" rel="noopener">common.schema.json#L708-L711</a> &amp; <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L741-L745" target="_blank" rel="noopener">#L741-L745</a> require <code>target_id</code> unconditionally.</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><strong>Inline signed confirmations excluded</strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L533" target="_blank" rel="noopener">exchange-protocol#L533</a> allows <code>confirmation.evidence</code> to hold a signed acceptance or setup record URI.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/conversation.schema.json#L353-L366" target="_blank" rel="noopener">conversation.schema.json#L353-L366</a> allows only <code>authenticated_setup_record</code> URI (forbids inline JWS).</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><strong><code>pa-disposition</code> lacks predecessor link</strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/prior-authorization/index.md#L535" target="_blank" rel="noopener">prior-authorization#L535</a> requires new dispositions to link predecessors.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/artifact.schema.json#L875-L923" target="_blank" rel="noopener">artifact.schema.json#L875-L923</a> defines no <code>previous</code> / predecessor field on <code>pa-disposition</code>.</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td><strong><code>assurance-action</code> missing <code>audience</code> &amp; <code>validity</code></strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/assurance/index.md#L246-L247" target="_blank" rel="noopener">assurance#L246-L247</a> requires recipients to verify <code>audience</code> and <code>validity</code> on gate <code>allow</code> actions.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/artifact.schema.json#L1300-L1374" target="_blank" rel="noopener">artifact.schema.json#L1300-L1374</a> omits both <code>audience</code> and <code>validity</code>/<code>expires_at</code> (only <code>decided_at</code>).</td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td><strong><code>assurance-agreement</code> missing <code>capabilities</code></strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L1408-L1410" target="_blank" rel="noopener">exchange-protocol#L1408-L1410</a> requires identifying checked <code>capability-version</code> values.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/artifact.schema.json#L1100-L1259" target="_blank" rel="noopener">artifact.schema.json#L1100-L1259</a> includes <code>binding</code> &amp; <code>profiles</code> but no <code>capabilities</code> property.</td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td><strong><code>audit-history</code> lacks policies/transitions &amp; inline Activity Records</strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L1332-L1335" target="_blank" rel="noopener">exchange-protocol#L1332-L1335</a> &amp; <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/activity-record/index.md#L348" target="_blank" rel="noopener">activity-record#L348</a> expect policies, transitions, and optional inline Activity Records.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/artifact.schema.json#L575-L772" target="_blank" rel="noopener">artifact.schema.json#L575-L772</a> has no <code>policies</code>/<code>transitions</code> slot and restricts <code>activity_records</code> (<a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/artifact.schema.json#L645-L651" target="_blank" rel="noopener">#L645-L651</a>) to refs only.</td>
+                </tr>
+                <tr>
+                  <td>8</td>
+                  <td><strong><code>pa-decision</code> requires <code>validity</code> on denials</strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/prior-authorization/index.md#L651-L653" target="_blank" rel="noopener">prior-authorization#L651-L653</a> separates decision timestamp from approval validity interval.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/artifact.schema.json#L963-L1018" target="_blank" rel="noopener">artifact.schema.json#L963-L1018</a> requires <code>validity: {from, through}</code> even when <code>result: "denied"</code>.</td>
+                </tr>
+                <tr>
+                  <td>9</td>
+                  <td><strong><code>criteria.schema.json</code> allows invalid <code>at-least</code> / <code>result</code></strong></td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/criteria/index.md#L402-L403" target="_blank" rel="noopener">criteria#L402-L403</a> omits <code>result</code> when <code>expressions</code> is empty; <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/criteria/index.md#L560" target="_blank" rel="noopener">#L560</a> requires <code>at-least</code> count <code>1..N</code>.</td>
+                  <td><a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/criteria.schema.json#L171-L231" target="_blank" rel="noopener">criteria.schema.json#L171-L231</a> accepts <code>count: 0</code> and accepts <code>result</code> when <code>expressions: []</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="pr-subhead">B. 5 Exchange Protocol Binding <code>SHALL</code> Obligations Currently Deferred by <code>http-binding</code></div>
+          <ol class="pr-ol">
+            <li><strong>1. Credential verification &amp; identity mapping:</strong> <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L676" target="_blank" rel="noopener">exchange-protocol#L676</a> ("A binding SHALL specify how credentials are verified and mapped to identities") → deferred to "agreed peer authentication mechanism" in <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/http-binding/index.md#L499-L501" target="_blank" rel="noopener">http-binding#L499-L501</a>.</li>
+            <li><strong>2. Authenticated context setup &amp; retrieval routes:</strong> <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L592-L595" target="_blank" rel="noopener">exchange-protocol#L592-L595</a> → no universal HTTP setup routes in <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/http-binding/index.md#L60-L62" target="_blank" rel="noopener">http-binding#L60-L62</a>, <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/http-binding/index.md#L333-L338" target="_blank" rel="noopener">#L333-L338</a>.</li>
+            <li><strong>3. Lifecycle declaration authority &amp; checkpoints:</strong> <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L1167-L1168" target="_blank" rel="noopener">exchange-protocol#L1167-L1168</a> → omitted in <code>http-binding</code>; <code>checkpoint.positions</code> (<a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/static/schemas/common.schema.json#L766-L773" target="_blank" rel="noopener">common.schema.json#L766-L773</a>) is an untyped string map.</li>
+            <li><strong>4. Audit log-position format &amp; lookup semantics:</strong> <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L1364-L1365" target="_blank" rel="noopener">exchange-protocol#L1364-L1365</a> → <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/http-binding/index.md#L575" target="_blank" rel="noopener">http-binding#L575</a> refers only to opaque "stable log positions."</li>
+            <li><strong>5. Monitoring-copy wire marking (<code>#coin-observation</code>):</strong> <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md#L771-L774" target="_blank" rel="noopener">exchange-protocol#L771-L774</a> → no wire marking or observer delivery format in <code>http-binding</code> or <code>message.schema.json</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </details>
+
+    <!-- COMPACT PRINTABLE 2-PAGE VISUAL SHEETS -->
+    <div class="sheets-strip" id="sheets">
+      <div class="sheet-mini s1">
+        <div>
+          <h3>2-Page COIN Protocol Visual Sheet</h3>
+          <p>4-layer stack, 5 items, subpath flow, JCS wire anatomy &amp; open seams</p>
+        </div>
+        <span class="app-links">
+          <a href="explainers/coin-protocol-explainer.html">HTML</a>
+          <a href="explainers/coin-protocol-explainer.pdf" download>PDF</a>
+        </span>
+      </div>
+      <div class="sheet-mini s2">
+        <div>
+          <h3>2-Page Agent Harness Visual Sheet</h3>
+          <p>6-stage commit gate, stylized TypeScript tools, 8 red lines &amp; 4 traces</p>
+        </div>
+        <span class="app-links">
+          <a href="explainers/agent-harness-explainer.html">HTML</a>
+          <a href="explainers/agent-harness-explainer.pdf" download>PDF</a>
+        </span>
+      </div>
     </div>
   </section>
 
@@ -1009,15 +1568,74 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div>
-      Independent technical assessment of MITRE COIN <code>draft-3</code> · Grounded in commit <code>f234049</code>, A2A <code>v1.0.1</code>, and NIST SP 800-63-4.
+      Independent technical review of MITRE COIN <code>draft-3</code> · Grounded in commit <code>f234049</code>, Linux Foundation A2A <code>v1.0.1</code>, and NIST SP 800-63-4.
     </div>
     <div class="footer-links">
       <a href="https://github.com/jmandel/mitre-coin-assessment" target="_blank" rel="noopener">GitHub Repo</a>
       <a href="https://github.com/mitre/COIN/tree/f23404930792a5ea5300f96c4cc20654fdac7d02" target="_blank" rel="noopener">mitre/COIN@f234049</a>
-      <a href="https://a2a-protocol.org/" target="_blank" rel="noopener">A2A v1.0.1 Spec</a>
+      <a href="https://a2a-protocol.org/" target="_blank" rel="noopener">Linux Foundation A2A v1.0.1</a>
     </div>
   </div>
 </footer>
 
+<script>
+(function () {
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+  if (!tabs.length) return;
+
+  function activate(tab, focus) {
+    const targetId = tab.getAttribute('aria-controls');
+    tabs.forEach(t => {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', selected ? 'true' : 'false');
+      t.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach(p => {
+      p.classList.toggle('active', p.id === targetId);
+    });
+    if (focus) tab.focus();
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.tabIndex = idx === 0 ? 0 : -1;
+    tab.addEventListener('click', () => activate(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = e.key === 'ArrowRight'
+          ? (idx + 1) % tabs.length
+          : (idx - 1 + tabs.length) % tabs.length;
+        activate(tabs[next], true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        activate(tabs[0], true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        activate(tabs[tabs.length - 1], true);
+      }
+    });
+  });
+
+  // Support optional ?tab=cardio|trial|guide|pa for direct linking & visual verification
+  const q = new URLSearchParams(window.location.search).get('tab');
+  if (q) {
+    const match = tabs.find(t => t.dataset.tab === q);
+    if (match) activate(match, false);
+  }
+
+  // Clicking #pr-checklist link opens the collapsible PR checklist automatically
+  document.querySelectorAll('a[href="#pr-checklist"]').forEach(a => {
+    a.addEventListener('click', () => {
+      const d = document.getElementById('pr-checklist');
+      if (d) d.open = true;
+    });
+  });
+  if (window.location.hash === '#pr-checklist') {
+    const d = document.getElementById('pr-checklist');
+    if (d) d.open = true;
+  }
+})();
+</script>
 </body>
 </html>
