@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identity, IAL2, &amp; CMS-Aligned Network Trust Framework for Conversational Interop — MITRE COIN Assessment</title>
+  <meta name="description" content="Bridging NIST SP 800-63-4 (IAL2/AAL2/FAL2), OpenID4VP 1.0 + RFC 9901 SD-JWT, TEFCA/UDAP, and CMS-Aligned Network criteria across Topologies A–D and four clinical workflows." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/report.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="nav-brand" href="../index.html">← Overview</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="nav-link explainer-link" href="../explainers/coin-protocol-explainer.html">Protocol Explainer</a>
+        <a class="nav-link explainer-link" href="../explainers/agent-harness-explainer.html">Harness Explainer</a>
+      </div>
+      <nav class="topbar-center" aria-label="Reports">
+        <div class="report-switcher">
+          <a class="report-tab" href="./01-coin-protocol-audit.html"><span class="tab-num">01</span> Audit</a>
+          <a class="report-tab" href="./02-a2a-comparison-and-reframing.html"><span class="tab-num">02</span> A2A</a>
+          <a class="report-tab active" href="./03-identity-ial2-cms-framework.html" aria-current="page"><span class="tab-num">03</span> Identity</a>
+          <a class="report-tab" href="./04-agent-harness-and-tool-binding.html"><span class="tab-num">04</span> Harness</a>
+        </div>
+      </nav>
+      <div class="topbar-right">
+        <a class="nav-pill" href="./03-identity-ial2-cms-framework.md">Raw .md</a>
+        <a class="nav-pill" href="https://github.com/jmandel/mitre-coin-assessment" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="toc-sidebar" aria-label="Table of contents">
+      <div class="toc-heading">
+        <span>On this page</span>
+      </div>
+      <ul class="toc-list">
+<li class="toc-item level-2"><a href="#executive-summary">Executive Summary</a></li>
+<li class="toc-item level-2"><a href="#1-actor-interaction-topology">1. Actor &amp; Interaction Topology</a></li>
+<li class="toc-item level-3"><a href="#topology-breakdown-comparative-matrix">Topology Breakdown &amp; Comparative Matrix</a></li>
+<li class="toc-item level-3"><a href="#why-conflating-topologies-breaks-architecture">Why Conflating Topologies Breaks Architecture</a></li>
+<li class="toc-item level-2"><a href="#2-audit-of-mitre-coin-draft-3-on-identity-trust-consent-delegation-and-patient-matching">2. Audit of MITRE COIN (draft-3) on Identity, Trust, Consent, Delegation, and Patient Matching</a></li>
+<li class="toc-item level-3"><a href="#21-domain-specific-invariants-worth-preserving">2.1 Domain-Specific Invariants Worth Preserving</a></li>
+<li class="toc-item level-3"><a href="#22-concrete-omissions-underspecified-seams-and-contradictions">2.2 Concrete Omissions, Underspecified Seams, and Contradictions</a></li>
+<li class="toc-item level-2"><a href="#3-cms-aligned-network-nist-ial2-baseline-requirements">3. CMS-Aligned Network &amp; NIST IAL2 Baseline Requirements</a></li>
+<li class="toc-item level-3"><a href="#31-nist-sp-800-63-4-july-2025-baseline">3.1 NIST SP 800-63-4 (July 2025) Baseline</a></li>
+<li class="toc-item level-3"><a href="#32-cms-health-tech-ecosystem-cms-aligned-network-baseline-20252026">3.2 CMS Health Tech Ecosystem &amp; CMS-Aligned Network Baseline (2025–2026)</a></li>
+<li class="toc-item level-3"><a href="#33-what-ial2-proves-and-the-seven-problems-ial2-does-not-solve">3.3 What IAL2 Proves — and the Seven Problems IAL2 Does NOT Solve</a></li>
+<li class="toc-item level-3"><a href="#34-translating-cms-aligned-network-criteria-into-protocol-requirements">3.4 Translating CMS-Aligned Network Criteria into Protocol Requirements</a></li>
+<li class="toc-item level-2"><a href="#4-architectural-decision-framework-six-axes">4. Architectural Decision Framework (Six Axes)</a></li>
+<li class="toc-item level-3"><a href="#axis-1-trust-root-federation-model">Axis 1: Trust Root &amp; Federation Model</a></li>
+<li class="toc-item level-3"><a href="#axis-2-credential-portability-vs-bilateral-oauth">Axis 2: Credential Portability vs. Bilateral OAuth</a></li>
+<li class="toc-item level-3"><a href="#axis-3-separating-identity-proofing-csp-from-request-issuance-agent-execution">Axis 3: Separating Identity Proofing (CSP) from Request Issuance &amp; Agent Execution</a></li>
+<li class="toc-item level-3"><a href="#axis-4-agent-delegation-scope-binding-human-step-up">Axis 4: Agent Delegation, Scope Binding &amp; Human Step-Up</a></li>
+<li class="toc-item level-3"><a href="#axis-5-bifurcating-b2b-organizational-trust-vs-patient-directed-assurance">Axis 5: Bifurcating B2B Organizational Trust vs. Patient-Directed Assurance</a></li>
+<li class="toc-item level-3"><a href="#axis-6-privacy-minimization-anti-correlation-patient-auditability">Axis 6: Privacy, Minimization, Anti-Correlation &amp; Patient Auditability</a></li>
+<li class="toc-item level-2"><a href="#5-concrete-architectural-options-to-consider">5. Concrete Architectural Options to Consider</a></li>
+<li class="toc-item level-3"><a href="#option-1-federated-oauthoidc-ial2-csp-assertion-signed-software-statements-cms-smart-evolution">Option 1: Federated OAuth/OIDC + IAL2 CSP Assertion + Signed Software Statements (cms_smart Evolution)</a></li>
+<li class="toc-item level-3"><a href="#option-2-verifiable-credential-openid4vp-10-sd-jwt-rfc-9901-rfc-8693-agent-token-exchange">Option 2: Verifiable Credential / OpenID4VP 1.0 + SD-JWT (RFC 9901) + RFC 8693 Agent Token Exchange</a></li>
+<li class="toc-item level-3"><a href="#option-3-tefca-hl7-udap-security-ig-x509-trust-communities-hl7-b2b-tiered-oauth">Option 3: TEFCA / HL7 UDAP Security IG (X.509 Trust Communities + hl7-b2b / Tiered OAuth)</a></li>
+<li class="toc-item level-3"><a href="#option-4-a2a-native-layered-auth-task-state-auth-required-step-up-binding-coin-on-a2a-trust-profile">Option 4: A2A-Native Layered Auth &amp; TASK_STATE_AUTH_REQUIRED Step-Up Binding (&quot;COIN-on-A2A Trust Profile&quot;)</a></li>
+<li class="toc-item level-3"><a href="#option-5-dual-track-patient-first-hybrid-direct-smart-escape-hatch-portable-permission-tickets">Option 5: Dual-Track Patient-First Hybrid (Direct SMART Escape Hatch + Portable Permission Tickets)</a></li>
+<li class="toc-item level-3"><a href="#comparative-decision-matrix-across-all-five-options">Comparative Decision Matrix Across All Five Options</a></li>
+<li class="toc-item level-2"><a href="#6-scenario-walkthrough-why-prior-auth-trial-matching-guideline-consult-cardiology-consult">6. Scenario Walkthrough: Why Prior Auth ≠ Trial Matching ≠ Guideline Consult ≠ Cardiology Consult</a></li>
+<li class="toc-item level-3"><a href="#comparative-summary-across-the-four-use-cases">Comparative Summary Across the Four Use Cases</a></li>
+<li class="toc-item level-3"><a href="#61-scenario-1-prior-authorization-provider-agent-payer-agent">6.1 Scenario 1: Prior Authorization (Provider Agent ↔ Payer Agent)</a></li>
+<li class="toc-item level-3"><a href="#62-scenario-2-clinical-trial-matching-patient-directed-or-clinician-agent-trial-sponsor-agent">6.2 Scenario 2: Clinical Trial Matching (Patient-Directed or Clinician Agent ↔ Trial / Sponsor Agent)</a></li>
+<li class="toc-item level-3"><a href="#63-scenario-3-guideline-consultation-clinician-agent-medical-society-specialty-guideline-agent">6.3 Scenario 3: Guideline Consultation (Clinician Agent ↔ Medical Society / Specialty Guideline Agent)</a></li>
+<li class="toc-item level-3"><a href="#64-scenario-4-specialist-clinical-consultation-pcp-hospitalist-agent-cardiology-specialist-agent">6.4 Scenario 4: Specialist Clinical Consultation (PCP / Hospitalist Agent ↔ Cardiology Specialist Agent)</a></li>
+<li class="toc-item level-2"><a href="#7-concrete-mapping-onto-both-coin-as-written-and-coin-on-a2a">7. Concrete Mapping onto Both COIN-as-Written and COIN-on-A2A</a></li>
+<li class="toc-item level-3"><a href="#71-minimal-wire-additions-required-for-mitre-coin-draft-3-as-written">7.1 Minimal Wire Additions Required for MITRE COIN draft-3 (As Written)</a></li>
+<li class="toc-item level-3"><a href="#72-native-mapping-onto-coin-on-a2a-v101-lfa2av1">7.2 Native Mapping onto COIN-on-A2A (v1.0.1 / lf.a2a.v1)</a></li>
+<li class="toc-item level-2"><a href="#8-phased-adoption-recommendations">8. Phased Adoption Recommendations</a></li>
+<li class="toc-item level-3"><a href="#phase-1-immediate-foundation-2026-early-2027-cms-0057-f-cms-ecosystem-wave-1">Phase 1 — Immediate Foundation (2026 – Early 2027: CMS-0057-F &amp; CMS Ecosystem Wave 1)</a></li>
+<li class="toc-item level-3"><a href="#phase-2-network-scale-authorization-accountable-delegation-2027">Phase 2 — Network-Scale Authorization &amp; Accountable Delegation (2027)</a></li>
+<li class="toc-item level-3"><a href="#phase-3-wallet-native-privacy-full-mint-autonomy-2028">Phase 3 — Wallet-Native Privacy &amp; Full MINT Autonomy (2028+)</a></li>
+<li class="toc-item level-2"><a href="#references-primary-sources-inspected">References &amp; Primary Sources Inspected</a></li>
+</ul>
+      <div class="toc-footer">
+        <a href="#top">↑ Back to top</a>
+        <a href="./03-identity-ial2-cms-framework.md">↓ View raw Markdown</a>
+        <a href="../explainers/coin-protocol-explainer.html">◈ Protocol Explainer</a>
+      </div>
+    </aside>
+
+    <main id="top" class="report-main">
+      <section class="report-banner">
+        <div class="report-eyebrow">
+          <span class="badge badge-blue">Report 03 of 04</span>
+          <span class="badge badge-teal">NIST SP 800-63-4</span>
+          <span class="badge badge-amber">CMS-Aligned Networks</span>
+        </div>
+        <h1 class="report-banner-title">Identity, IAL2, &amp; CMS-Aligned Network Trust Framework for Conversational Interop</h1>
+        <p class="report-banner-sub">Bridging NIST SP 800-63-4 (IAL2/AAL2/FAL2), OpenID4VP 1.0 + RFC 9901 SD-JWT, TEFCA/UDAP, and CMS-Aligned Network criteria across Topologies A–D and four clinical workflows.</p>
+        <div class="report-banner-actions">
+          <a class="banner-btn primary" href="../explainers/coin-protocol-explainer.html">Open Protocol Explainer</a>
+          <a class="banner-btn" href="../explainers/coin-protocol-explainer.pdf">Download Explainer PDF</a>
+          <a class="banner-btn" href="./03-identity-ial2-cms-framework.md">Raw Markdown (.md)</a>
+          <a class="banner-btn" href="https://github.com/mitre/COIN/tree/f23404930792a5ea5300f96c4cc20654fdac7d02" target="_blank" rel="noopener">Audited COIN Commit</a>
+        </div>
+      </section>
+
+      <details class="toc-mobile">
+        <summary>Table of Contents</summary>
+        <ul class="toc-list">
+<li class="toc-item level-2"><a href="#executive-summary">Executive Summary</a></li>
+<li class="toc-item level-2"><a href="#1-actor-interaction-topology">1. Actor &amp; Interaction Topology</a></li>
+<li class="toc-item level-3"><a href="#topology-breakdown-comparative-matrix">Topology Breakdown &amp; Comparative Matrix</a></li>
+<li class="toc-item level-3"><a href="#why-conflating-topologies-breaks-architecture">Why Conflating Topologies Breaks Architecture</a></li>
+<li class="toc-item level-2"><a href="#2-audit-of-mitre-coin-draft-3-on-identity-trust-consent-delegation-and-patient-matching">2. Audit of MITRE COIN (draft-3) on Identity, Trust, Consent, Delegation, and Patient Matching</a></li>
+<li class="toc-item level-3"><a href="#21-domain-specific-invariants-worth-preserving">2.1 Domain-Specific Invariants Worth Preserving</a></li>
+<li class="toc-item level-3"><a href="#22-concrete-omissions-underspecified-seams-and-contradictions">2.2 Concrete Omissions, Underspecified Seams, and Contradictions</a></li>
+<li class="toc-item level-2"><a href="#3-cms-aligned-network-nist-ial2-baseline-requirements">3. CMS-Aligned Network &amp; NIST IAL2 Baseline Requirements</a></li>
+<li class="toc-item level-3"><a href="#31-nist-sp-800-63-4-july-2025-baseline">3.1 NIST SP 800-63-4 (July 2025) Baseline</a></li>
+<li class="toc-item level-3"><a href="#32-cms-health-tech-ecosystem-cms-aligned-network-baseline-20252026">3.2 CMS Health Tech Ecosystem &amp; CMS-Aligned Network Baseline (2025–2026)</a></li>
+<li class="toc-item level-3"><a href="#33-what-ial2-proves-and-the-seven-problems-ial2-does-not-solve">3.3 What IAL2 Proves — and the Seven Problems IAL2 Does NOT Solve</a></li>
+<li class="toc-item level-3"><a href="#34-translating-cms-aligned-network-criteria-into-protocol-requirements">3.4 Translating CMS-Aligned Network Criteria into Protocol Requirements</a></li>
+<li class="toc-item level-2"><a href="#4-architectural-decision-framework-six-axes">4. Architectural Decision Framework (Six Axes)</a></li>
+<li class="toc-item level-3"><a href="#axis-1-trust-root-federation-model">Axis 1: Trust Root &amp; Federation Model</a></li>
+<li class="toc-item level-3"><a href="#axis-2-credential-portability-vs-bilateral-oauth">Axis 2: Credential Portability vs. Bilateral OAuth</a></li>
+<li class="toc-item level-3"><a href="#axis-3-separating-identity-proofing-csp-from-request-issuance-agent-execution">Axis 3: Separating Identity Proofing (CSP) from Request Issuance &amp; Agent Execution</a></li>
+<li class="toc-item level-3"><a href="#axis-4-agent-delegation-scope-binding-human-step-up">Axis 4: Agent Delegation, Scope Binding &amp; Human Step-Up</a></li>
+<li class="toc-item level-3"><a href="#axis-5-bifurcating-b2b-organizational-trust-vs-patient-directed-assurance">Axis 5: Bifurcating B2B Organizational Trust vs. Patient-Directed Assurance</a></li>
+<li class="toc-item level-3"><a href="#axis-6-privacy-minimization-anti-correlation-patient-auditability">Axis 6: Privacy, Minimization, Anti-Correlation &amp; Patient Auditability</a></li>
+<li class="toc-item level-2"><a href="#5-concrete-architectural-options-to-consider">5. Concrete Architectural Options to Consider</a></li>
+<li class="toc-item level-3"><a href="#option-1-federated-oauthoidc-ial2-csp-assertion-signed-software-statements-cms-smart-evolution">Option 1: Federated OAuth/OIDC + IAL2 CSP Assertion + Signed Software Statements (cms_smart Evolution)</a></li>
+<li class="toc-item level-3"><a href="#option-2-verifiable-credential-openid4vp-10-sd-jwt-rfc-9901-rfc-8693-agent-token-exchange">Option 2: Verifiable Credential / OpenID4VP 1.0 + SD-JWT (RFC 9901) + RFC 8693 Agent Token Exchange</a></li>
+<li class="toc-item level-3"><a href="#option-3-tefca-hl7-udap-security-ig-x509-trust-communities-hl7-b2b-tiered-oauth">Option 3: TEFCA / HL7 UDAP Security IG (X.509 Trust Communities + hl7-b2b / Tiered OAuth)</a></li>
+<li class="toc-item level-3"><a href="#option-4-a2a-native-layered-auth-task-state-auth-required-step-up-binding-coin-on-a2a-trust-profile">Option 4: A2A-Native Layered Auth &amp; TASK_STATE_AUTH_REQUIRED Step-Up Binding (&quot;COIN-on-A2A Trust Profile&quot;)</a></li>
+<li class="toc-item level-3"><a href="#option-5-dual-track-patient-first-hybrid-direct-smart-escape-hatch-portable-permission-tickets">Option 5: Dual-Track Patient-First Hybrid (Direct SMART Escape Hatch + Portable Permission Tickets)</a></li>
+<li class="toc-item level-3"><a href="#comparative-decision-matrix-across-all-five-options">Comparative Decision Matrix Across All Five Options</a></li>
+<li class="toc-item level-2"><a href="#6-scenario-walkthrough-why-prior-auth-trial-matching-guideline-consult-cardiology-consult">6. Scenario Walkthrough: Why Prior Auth ≠ Trial Matching ≠ Guideline Consult ≠ Cardiology Consult</a></li>
+<li class="toc-item level-3"><a href="#comparative-summary-across-the-four-use-cases">Comparative Summary Across the Four Use Cases</a></li>
+<li class="toc-item level-3"><a href="#61-scenario-1-prior-authorization-provider-agent-payer-agent">6.1 Scenario 1: Prior Authorization (Provider Agent ↔ Payer Agent)</a></li>
+<li class="toc-item level-3"><a href="#62-scenario-2-clinical-trial-matching-patient-directed-or-clinician-agent-trial-sponsor-agent">6.2 Scenario 2: Clinical Trial Matching (Patient-Directed or Clinician Agent ↔ Trial / Sponsor Agent)</a></li>
+<li class="toc-item level-3"><a href="#63-scenario-3-guideline-consultation-clinician-agent-medical-society-specialty-guideline-agent">6.3 Scenario 3: Guideline Consultation (Clinician Agent ↔ Medical Society / Specialty Guideline Agent)</a></li>
+<li class="toc-item level-3"><a href="#64-scenario-4-specialist-clinical-consultation-pcp-hospitalist-agent-cardiology-specialist-agent">6.4 Scenario 4: Specialist Clinical Consultation (PCP / Hospitalist Agent ↔ Cardiology Specialist Agent)</a></li>
+<li class="toc-item level-2"><a href="#7-concrete-mapping-onto-both-coin-as-written-and-coin-on-a2a">7. Concrete Mapping onto Both COIN-as-Written and COIN-on-A2A</a></li>
+<li class="toc-item level-3"><a href="#71-minimal-wire-additions-required-for-mitre-coin-draft-3-as-written">7.1 Minimal Wire Additions Required for MITRE COIN draft-3 (As Written)</a></li>
+<li class="toc-item level-3"><a href="#72-native-mapping-onto-coin-on-a2a-v101-lfa2av1">7.2 Native Mapping onto COIN-on-A2A (v1.0.1 / lf.a2a.v1)</a></li>
+<li class="toc-item level-2"><a href="#8-phased-adoption-recommendations">8. Phased Adoption Recommendations</a></li>
+<li class="toc-item level-3"><a href="#phase-1-immediate-foundation-2026-early-2027-cms-0057-f-cms-ecosystem-wave-1">Phase 1 — Immediate Foundation (2026 – Early 2027: CMS-0057-F &amp; CMS Ecosystem Wave 1)</a></li>
+<li class="toc-item level-3"><a href="#phase-2-network-scale-authorization-accountable-delegation-2027">Phase 2 — Network-Scale Authorization &amp; Accountable Delegation (2027)</a></li>
+<li class="toc-item level-3"><a href="#phase-3-wallet-native-privacy-full-mint-autonomy-2028">Phase 3 — Wallet-Native Privacy &amp; Full MINT Autonomy (2028+)</a></li>
+<li class="toc-item level-2"><a href="#references-primary-sources-inspected">References &amp; Primary Sources Inspected</a></li>
+</ul>
+      </details>
+
+      <article class="article-body">
+<h1>COIN Identity, Trust, IAL2, and CMS-Aligned Network Decision Framework</h1>
+<p><strong>Scope:</strong> Technical analysis of identity, authentication, authorization, delegation, consent, and patient matching for MITRE's Conversational Interoperability (<strong>COIN</strong>, <code>draft-3</code>, repo commit <code>f23404930792a5ea5300f96c4cc20654fdac7d02</code>) and its <strong>COIN-on-A2A</strong> reframing (A2A <code>v1.0.1</code> / <code>lf.a2a.v1</code>), evaluated against <strong>NIST SP 800-63-4</strong> (July 2025) and <strong>CMS-Aligned Network / CMS Health Tech Ecosystem</strong> baseline expectations (July 2025 – 2026).</p>
+<hr />
+<h2 id="executive-summary">Executive Summary<a class="heading-anchor" href="#executive-summary" aria-label="Link to section">#</a></h2>
+<ol>
+<li><strong>MITRE COIN <code>draft-3</code> writes strong security <em>invariants</em> while omitting every wire-level identity, token, federation, and patient-proofing mechanism.</strong> Across the entire COIN repository (<code>content/</code> and <code>static/schemas/</code>), there are <strong>zero</strong> mentions of OAuth 2.0, OIDC, JWT/JWS, mTLS, DPoP, UDAP, TEFCA, SMART on FHIR, NIST IAL2/AAL2/FAL2, CMS-Aligned Networks, OpenID4VP, SD-JWT, X.509 certificates, personal representatives, or patient-directed access. COIN's security model (<code>#coin-auth</code>, <code>#coin-http-security</code>, <code>#coin-http-setup</code>) assumes bilateral pre-configured peer endpoints, trusted setup-record custodians, and standing arrangements—a model that cannot scale across national multi-party networks.</li>
+<li><strong>COIN implicitly conflates B2B organizational exchange with healthcare conversational interop as a whole.</strong> Every concrete example and profile in COIN <code>draft-3</code> models organization-to-organization (<code>urn:example:organization:*</code>) exchange. Patient-directed consumer agents, caregiver/personal-representative delegation, public unauthenticated rule discovery, and multi-hop autonomous agent delegation present fundamentally different trust problems that cannot be solved by one monolithic credential mechanism.</li>
+<li><strong>NIST IAL2 (and AAL2) are necessary building blocks for CMS-Aligned Networks—but they solve far less than commonly assumed.</strong> IAL2 establishes <em>who a human is</em> with moderate-to-high confidence at proofing time. It does <strong>not</strong> solve: (a) trustworthy capture and translation of a patient's sharing instructions (&quot;Request Issuance&quot;), (b) bounded delegation to an autonomous AI agent acting asynchronously, (c) deterministic patient-to-record matching across unlinked EHR MPIs, (d) B2B organizational/clinical role authority, (e) minimum-necessary purpose enforcement, (f) revocation and dispute accountability, or (g) keeping the ecosystem open to lightweight apps and patient-built agents.</li>
+<li><strong>The architectural fix is layered separation of concerns:</strong>
+<ul>
+<li>Separate <strong>four distinct interaction topologies</strong> (Public Policy Discovery, B2B Org-to-Org, Patient-Directed Consumer Agent, and Human-in-the-Loop / Multi-Hop Delegation).</li>
+<li>Decouple <strong>Identity Proofing (CSP / IAL2+AAL2)</strong> from <strong>Trustworthy Request Issuance</strong> (allowing capable apps to self-issue under independent review while lightweight/indie apps inherit certified issuers) and from <strong>Organizational Trust</strong> (UDAP/TEFCA PKI, CMS National Provider Directory, CMS Medicare App Library signed Software Statements).</li>
+<li>Carry <strong>bounded, portable authorization context on the wire</strong> (RFC 8693 <code>act</code> delegation tokens, <code>cms_smart</code> / <code>hl7-b2b</code> extensions, OpenID4VP / SD-JWT selective disclosure, or SMART Permission Tickets) instead of hiding authorization semantics in site-by-site EHR admin screens.</li>
+<li>Bind these cleanly onto both <strong>COIN-as-written</strong> (minimal wire profile additions) and <strong>COIN-on-A2A</strong> (<code>AgentCard.securitySchemes</code>, <code>securityRequirements</code>, <code>https://coin-interop.org/a2a/extensions/coin-trust/v1</code>, and <code>TASK_STATE_AUTH_REQUIRED</code> step-up).</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="1-actor-interaction-topology">1. Actor &amp; Interaction Topology<a class="heading-anchor" href="#1-actor-interaction-topology" aria-label="Link to section">#</a></h2>
+<p>A core failure mode in healthcare identity design is treating &quot;agent-to-agent healthcare exchange&quot; as a single trust problem. In reality, conversational interoperability spans <strong>four distinct trust topologies</strong> with different principals, threat models, and regulatory baselines.</p>
+<div class="mermaid-wrap">
+  <div class="mermaid-label">Architecture Diagram</div>
+  <pre class="mermaid">flowchart LR
+  subgraph T1[&quot;Topology A: Public / Unauthenticated Discovery&quot;]
+    A1[&quot;Any Agent / App&quot;] --&gt;|&quot;GET agent-card / manifest\nPublic Layer-2 Criteria&quot;| A2[&quot;Payer / Registry / Public Endpoint&quot;]
+  end
+
+  subgraph T2[&quot;Topology B: B2B Organizational Exchange&quot;]
+    B1[&quot;Provider Org Agent\n(participant=OrgA, actor=Agent1)&quot;] &lt;--&gt;|&quot;UDAP / mTLS / hl7-b2b\nNPD NPI + Standing Agreement&quot;| B2[&quot;Payer / Specialist / Registry Agent\n(participant=OrgB, actor=Agent2)&quot;]
+  end
+
+  subgraph T3[&quot;Topology C: Patient-Directed Consumer Agent&quot;]
+    C0[&quot;Patient\n(IAL2 + AAL2 via CSP/Wallet)&quot;] --&gt;|&quot;Consent / Request Issuance&quot;| C1[&quot;Consumer AI Agent / App\n(CMS Software Statement or SMART)&quot;]
+    C1 &lt;--&gt;|&quot;cms_smart / OID4VP / SMART\nOpaque Patient Match&quot;| C2[&quot;Provider / Payer / CMS-Aligned Network&quot;]
+  end
+
+  subgraph T4[&quot;Topology D: Human-in-the-Loop, Caregiver &amp; Multi-Hop Delegation&quot;]
+    D0[&quot;Patient / Clinician / Caregiver&quot;] --&gt;|&quot;Bounded Delegation\n(RFC 8693 act / Permission Ticket)&quot;| D1[&quot;Primary Agent&quot;]
+    D1 --&gt;|&quot;Attenuated Sub-Delegation\nor Step-Up Approval&quot;| D2[&quot;Specialist / Review / Scheduling Agent&quot;]
+  end</pre>
+</div>
+<h3 id="topology-breakdown-comparative-matrix">Topology Breakdown &amp; Comparative Matrix<a class="heading-anchor" href="#topology-breakdown-comparative-matrix" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Dimension</th>
+<th style="text-align:left">Topology A: Public / Anonymous Discovery</th>
+<th style="text-align:left">Topology B: Org-to-Org (B2B) Exchange</th>
+<th style="text-align:left">Topology C: Patient-Directed Consumer Agent</th>
+<th style="text-align:left">Topology D: Human-in-the-Loop, Caregiver &amp; Multi-Hop Delegation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Concrete Examples</strong></td>
+<td style="text-align:left">Fetching payer Layer-2 medical necessity criteria (CMS-0057-F), <strong>Guideline Consultation</strong> (ESC/EACTS cardiology rules, de-identified Q&amp;A), public <strong>Clinical Trial</strong> inclusion/exclusion screening, checking AgentCards.</td>
+<td style="text-align:left"><strong>Prior Authorization</strong> (<code>pa.prepare</code>, <code>pa.decisions</code>), <strong>Cardiology Specialist Consultation</strong> (PCP/hospitalist ↔ specialist eConsult), hospital discharge med-rec, clinician-led <strong>Clinical Trial</strong> referral.</td>
+<td style="text-align:left">Patient-directed <strong>Clinical Trial Matching</strong> (pulling own EHR labs/notes + selectively disclosing eligibility), consumer AI assistant aggregating records across CMS-Aligned Networks, &quot;Kill the Clipboard&quot; check-in.</td>
+<td style="text-align:left">(1) Autonomous LLM acting for clinician or patient; (2) Adult child/caregiver acting as personal representative; (3) <strong>Cardiology Consult</strong> provisional advice → clinician HITL sign-off; (4) <strong>Prior Auth</strong> automated approval / external <code>pa.review</code> handoff.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Accountable Subject (<code>participant</code> / <code>sub</code>)</strong></td>
+<td style="text-align:left">None (anonymous or rate-limited caller).</td>
+<td style="text-align:left">Legal organization (Hospital, Practice, Payer, Registry — NPI / OID / org URI) with a specific patient as the <em>record subject</em>.</td>
+<td style="text-align:left">Individual natural person (the patient).</td>
+<td style="text-align:left">Original delegating human or organization (<code>sub</code> / <code>participant</code>), distinct from both the immediate acting agent (<code>act</code>) and any caregiver/proxy relationship.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Acting Software (<code>actor</code>)</strong></td>
+<td style="text-align:left">Unauthenticated client / crawler / agent.</td>
+<td style="text-align:left">Org-operated service or vendor agent acting under BAA / standing arrangement.</td>
+<td style="text-align:left">Third-party consumer app, Medicare App Library app, or self-hosted/indie agent (<code>Health Skillz</code> model).</td>
+<td style="text-align:left">Multi-hop agent chain (<code>Agent A -&gt; Agent B</code>) or caregiver's agent holding delegated proxy authority.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Primary Identity Proof</strong></td>
+<td style="text-align:left">None (server-authenticated HTTPS only; optional API key / anonymous rate limit).</td>
+<td style="text-align:left">X.509 org cert (UDAP/TEFCA), mTLS, <code>private_key_jwt</code>, CMS National Provider Directory (NPD) NPI verification; optionally provider IAL2+AAL2 for direct clinician queries.</td>
+<td style="text-align:left"><strong>NIST IAL2 + AAL2</strong> via accredited CSP or mDL/wallet, <strong>OR</strong> site-local portal authentication (SMART App Launch).</td>
+<td style="text-align:left"><strong>Cryptographic delegation chain:</strong> RFC 8693 <code>act</code> claim + <code>may_act</code> policy, signed Caregiver/Proxy VC, or step-up fresh human AAL2 approval at authority boundaries.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Authorization Basis</strong></td>
+<td style="text-align:left">Open public access (CMS-0057-F transparency; no PHI).</td>
+<td style="text-align:left">HIPAA TPO (Treatment, Payment, Health Care Operations), BAA, TEFCA Exchange Purpose, confirmed COIN agreement/context, case-scoped permission ticket.</td>
+<td style="text-align:left">HIPAA Right of Access / 21st Century Cures Act / TEFCA IAS / CMS Interoperability Framework — <strong>plus trustworthy capture of patient instructions</strong>.</td>
+<td style="text-align:left">Explicit, scope-attenuated, time-bounded delegation with clear ceiling of authority and human-in-the-loop gate for high-impact actions (disclosure, filing, coverage decision).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Patient Matching Problem</strong></td>
+<td style="text-align:left">None (COIN <code>#coin-pa-context</code> forbids inventing a patient).</td>
+<td style="text-align:left">Member ID + demographic/coverage cross-walk between provider EHR and payer enrollment DB.</td>
+<td style="text-align:left">Hardest problem: no national UPI; requires matching IAL2 demographics across disparate EHR MPIs/RLS or broker-scoped opaque IDs.</td>
+<td style="text-align:left">Must bind proxy/caregiver identity <em>separately</em> from patient subject identity (e.g., daughter's IAL2 != mother's chart).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Revocation &amp; Dispute Surface</strong></td>
+<td style="text-align:left">N/A.</td>
+<td style="text-align:left">Org cert/CRL/OCSP revocation, TEFCA/NPD directory delisting, bilateral agreement termination, COIN <code>AMEND</code> / audit.</td>
+<td style="text-align:left">Patient revoking app/request, app compromise/shutdown/acquisition, patient disputing over-broad scope, immutable patient disclosure receipts.</td>
+<td style="text-align:left">Instant revocation of agent delegation or caregiver proxy without invalidating prior valid clinical records; human escalation on boundary crossings.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Current COIN <code>draft-3</code> Coverage</strong></td>
+<td style="text-align:left">Mentioned in <code>#coin-pa-context</code> (&quot;general policy questions&quot;), but <code>GET /coin/v1/manifest</code> still presumes peer auth.</td>
+<td style="text-align:left">Primary implicit target of COIN <code>draft-3</code> prose &amp; examples, though all wire crypto/federation is omitted.</td>
+<td style="text-align:left"><strong>Unmodeled</strong> (zero consumer/patient-participant or IAL2 workflows).</td>
+<td style="text-align:left">Partially named (<code>participant</code> vs <code>actor</code>, <code>#coin-handoff</code>, <code>#coin-pa-decisions</code>), but zero wire delegation or human-approval schema.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-conflating-topologies-breaks-architecture">Why Conflating Topologies Breaks Architecture<a class="heading-anchor" href="#why-conflating-topologies-breaks-architecture" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Applying Topology C (IAL2) to Topology B (B2B)</strong> fails because a payer utilization-review service or EHR backend agent cannot prompt a patient for a selfie/driver's license during an asynchronous prior-auth check, and knowing a nurse's legal name proves nothing about their employment or payer authorization.</li>
+<li><strong>Applying Topology B (pre-configured bilateral/PKI B2B) to Topology C (Patient-Directed)</strong> reproduces the &quot;identity verification tax&quot; and &quot;no room for builders&quot; failure mode: forcing every patient-chosen agent through QHIN/BAA onboarding locks out indie tools, patient tinkerers, and open competition, nudging the market toward EHR-hosted portal bots (&quot;absorption&quot; rather than interoperability).</li>
+<li><strong>Applying Topology B/C auth to Topology A (Public Discovery)</strong> blocks agents from discovering Layer-2 payer coverage policies and endpoint capabilities before a patient-specific context even exists.</li>
+</ul>
+<hr />
+<h2 id="2-audit-of-mitre-coin-draft-3-on-identity-trust-consent-delegation-and-patient-matching">2. Audit of MITRE COIN (<code>draft-3</code>) on Identity, Trust, Consent, Delegation, and Patient Matching<a class="heading-anchor" href="#2-audit-of-mitre-coin-draft-3-on-identity-trust-consent-delegation-and-patient-matching" aria-label="Link to section">#</a></h2>
+<p>Based on a direct audit of <a href="https://github.com/mitre/COIN/tree/f23404930792a5ea5300f96c4cc20654fdac7d02"><code>mitre/COIN@f234049</code></a> (<code>specVersion: &quot;draft-3&quot;</code>, commit <code>f23404930792a5ea5300f96c4cc20654fdac7d02</code>):</p>
+<h3 id="21-domain-specific-invariants-worth-preserving">2.1 Domain-Specific Invariants Worth Preserving<a class="heading-anchor" href="#21-domain-specific-invariants-worth-preserving" aria-label="Link to section">#</a></h3>
+<p>MITRE's COIN draft is unusually disciplined at separating <strong>protocol-level behavioral semantics</strong> from sloppy assumptions. Several security/trust invariants in COIN <code>draft-3</code> should be preserved verbatim in any wire profile or A2A reframing:</p>
+<ol>
+<li><strong>Accountable <code>participant</code> vs. Acting <code>actor</code> Separation</strong> (<code>content/exchange-protocol/index.md#L262-L263</code>, <code>static/schemas/message.schema.json#L20-L34</code>): Distinguishes the legally/operationally accountable party (<code>sender</code>/<code>recipient</code>/<code>participant</code>) from the person, agent, or service acting on its behalf (<code>actor</code>).</li>
+<li><strong>Four-Layer Pre-Acceptance Gate (<code>#coin-auth</code>)</strong> (<code>content/exchange-protocol/index.md#L664-L696</code>): Separates <strong>Identity</strong> (credentials verified by binding), <strong>Representation</strong> (actor authorized to represent named participant), <strong>Conversation</strong> (context URI, confirmations, agreement version, subject/purpose match), and <strong>Permission</strong> (operation-specific authorization on the specific information). Crucially, <code>#coin-auth</code> and <code>content/security/index.md#L33-L37</code> state that <strong>permission to ask a question does not establish permission to receive the answer</strong>, and a source reference grants no access rights.</li>
+<li><strong>Untrusted Content &amp; Prompt-Injection Boundary (<code>#coin-safety</code>, <code>#coin-security-content</code>)</strong> (<code>content/security/index.md#L52-L66,L130-L141</code>): Normatively requires treating received notes, PDFs, image annotations, retrieved pages, and query comments strictly as data—never as task overrides, tool permissions, or redirect credential-forwarding triggers.</li>
+<li><strong>Honest Epistemics for Withheld vs. Unavailable vs. Absent (<code>#coin-coverage</code>, <code>content/security/index.md#L87-L94</code>)</strong>: Distinguishes <code>withheld</code> (access denied) from <code>unavailable</code> (technical failure) and established absence, preventing authorization failures from being silently misreported as negative clinical findings.</li>
+<li><strong>Non-Blanket Audit &amp; Consented Referee Governance (<code>#coin-audit</code>, <code>#coin-referee-agreement</code>, <code>#coin-referee-enforcement</code>, <code>#coin-security-privacy</code>)</strong>:
+<ul>
+<li>Audits run in a <em>separate confirmed conversation</em> with a fixed history checkpoint and <strong>recheck current authorization on every retry and continuation page</strong> (<code>#coin-http-security</code>, <code>#coin-audit</code>).</li>
+<li>Redacted copies must be labeled as derivatives, and <code>excluded_records</code> gap reports must not leak withheld identities (<code>content/security/index.md#L93,L152-L156</code>).</li>
+<li>Network placement alone grants an intermediary/referee <strong>zero</strong> authority; observation, relay, gating, and delegated-receiver powers each require explicit authenticated <code>assurance-consent</code> (<code>content/assurance/index.md#L128-L147</code>).</li>
+</ul>
+</li>
+<li><strong>Metadata Minimization &amp; Opaque Context URIs (<code>#coin-security-privacy</code>, <code>#coin-pa-context</code>)</strong>: Explicitly warns against PHI leakage in filenames, URL parameters, image headers, and logs (<code>content/security/index.md#L43-L45,L147-L148</code>) and specifies that <em>&quot;Context URIs SHOULD use opaque case identifiers rather than patient names or member identifiers&quot;</em> (<code>content/prior-authorization/index.md#L432-L433</code>).</li>
+<li><strong>Separation of Exchange Completion from Authoritative Business Decisions (<code>#coin-pa-decisions</code>)</strong>: A COIN receipt, assessment, or context confirmation never constitutes a formal prior-auth filing, coverage approval, or clinical order (<code>content/prior-authorization/index.md#L628-L637</code>).</li>
+</ol>
+<h3 id="22-concrete-omissions-underspecified-seams-and-contradictions">2.2 Concrete Omissions, Underspecified Seams, and Contradictions<a class="heading-anchor" href="#22-concrete-omissions-underspecified-seams-and-contradictions" aria-label="Link to section">#</a></h3>
+<p>Despite strong prose invariants, COIN <code>draft-3</code> leaves the entire operational trust stack unimplemented—and introduces structural assumptions that collide with national healthcare networks:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Gap / Seam</th>
+<th style="text-align:left">Evidence in <a href="https://github.com/mitre/COIN/tree/f23404930792a5ea5300f96c4cc20654fdac7d02"><code>mitre/COIN@f234049</code></a></th>
+<th style="text-align:left">Architectural Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. Complete Absence of Wire Auth, Tokens, and Federation Standards (Unfulfilled Binding <code>SHALL</code>)</strong></td>
+<td style="text-align:left"><code>content/exchange-protocol/index.md#L676</code> (<code>#coin-auth</code>) mandates: <em>&quot;A binding SHALL specify how credentials are verified and mapped to identities.&quot;</em> Yet <code>content/http-binding/index.md#L72-L73,L287,L499</code> only states <em>&quot;agreed peer authentication mechanism&quot;</em> and <em>&quot;Credentials are deployment configuration&quot;</em>, and <code>content/security/index.md#L160-L163</code> disclaims: <em>&quot;Each deployment selects concrete identity/token/key mechanisms... it does not supply a security-certified identity federation or key service.&quot;</em> <strong>Zero</strong> repo mentions of OAuth 2.0, OIDC, JWT, mTLS, DPoP, UDAP, TEFCA, SMART, IAL2, AAL2, FAL2, or CMS-Aligned Networks.</td>
+<td style="text-align:left">The HTTP/JSON binding leaves its own Exchange Protocol <code>SHALL</code> unfulfilled (see also <code>01-coin-protocol-audit.md</code> §3.10); two conformant COIN <code>draft-3</code> endpoints cannot authenticate without bespoke out-of-band integration.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. Bilateral Pre-Configuration &amp; Symmetric Server-to-Server Push Fail Network Scaling and Consumer Clients</strong></td>
+<td style="text-align:left"><code>content/http-binding/index.md#L59-L63,L333-L338</code> (<code>#coin-http-setup</code>): <em>&quot;This binding does not define a universal HTTP route for proposing or confirming contexts.&quot;</em> Relies on pre-configured peer addresses, setup channels, trusted setup-record custodians, message ID namespaces (<code>#coin-http-identity</code>, L405-L409), and standing arrangements. Moreover, async delivery requires <strong>both</strong> peers to run inbound <code>POST /coin/v1/messages</code> servers (<code>content/http-binding/index.md#L36-L39,L170-L174</code>; no client-only pull/SSE/polling mode).</td>
+<td style="text-align:left">Reproduces the <strong>N×M bilateral scaling trap</strong> (analogous to pre-configured SMART Backend Services) <strong>and</strong> structurally blocks browser-, mobile-, or NAT-hosted patient consumer agents (Topology C) that cannot expose public HTTPS webhook endpoints.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. Schema Contradictions Block Inline Cryptographic Confirmations &amp; Referee Audience/Validity Checks</strong></td>
+<td style="text-align:left">(a) <code>content/exchange-protocol/index.md#L533</code> says confirmation <code>evidence</code> <em>&quot;can contain a signed acceptance or refer to a retained authenticated setup record,&quot;</em> yet <code>static/schemas/conversation.schema.json#L353-L366</code> restricts <code>evidence</code> strictly to <code>{&quot;authenticated_setup_record&quot;: &quot;&lt;uri&gt;&quot;}</code> with <code>&quot;additionalProperties&quot;: false</code>. (b) <code>#coin-referee-enforcement</code> (<code>content/assurance/index.md#L246-L247</code>) requires verifying an <code>assurance-action</code>'s <code>audience</code> and <code>validity</code>, yet <code>static/schemas/artifact.schema.json#L1300-L1374</code> defines neither field (<code>&quot;additionalProperties&quot;: false</code>).</td>
+<td style="text-align:left">The normative JSON Schemas forbid self-contained signed confirmations (JWS/JWT), forcing live authenticated dereferences against a third-party &quot;trusted setup custodian,&quot; and omit the fields required to enforce referee gate replay/audience protection.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. Digests Without Signatures (No Portable Non-Repudiation)</strong></td>
+<td style="text-align:left"><code>#coin-http-identity</code> (<code>content/http-binding/index.md#L370-L378</code>) computes RFC 8785 JCS + SHA-256 digests (<code>received_digest</code>, <code>definition_digest</code>), and <code>content/security/index.md#L125</code> admits <em>&quot;a digest is neither a signature nor proof that every event was logged.&quot;</em></td>
+<td style="text-align:left">Receipts and setup records rely entirely on transport-level peer trust and mutable custodian custody rather than portable cryptographic signatures verifiable by downstream auditors, referees, or patients.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. Patient-Directed Access &amp; Individual Transparency Unmodeled</strong></td>
+<td style="text-align:left">All worked examples (<code>static/examples/evidence-exchange.json</code>, <code>assurance-exchange.json</code>) and the PA Profile (<code>content/prior-authorization/index.md</code>) assume <code>urn:example:organization:*</code> participants. Zero model for a patient as a <code>participant</code>, patient IAL2 proofing, patient-directed consent capture, caregiver/personal-representative delegation, or patient access to B2B disclosure logs.</td>
+<td style="text-align:left">Cannot satisfy CMS-Aligned Network patient-access criteria, TEFCA IAS, or Cures Act / MINT patient-accountable disclosure principles without an added patient/consent profile.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. Patient Matching Hand-Waved</strong></td>
+<td style="text-align:left"><code>subject.patient</code> is an opaque URN (<code>urn:example:patient:tutorial</code>, <code>urn:example:patient:demo-17</code>). <code>#coin-pa-context</code> (<code>content/prior-authorization/index.md#L421-L430</code>) requires verifying patient identity and coverage and says <em>&quot;An unresolved chart/member match permits only authorized identity clarification,&quot;</em> but defines no demographic payload, IAL2 token carrier, or matching error/clarification schema.</td>
+<td style="text-align:left">Implementers must invent proprietary patient-matching payloads inside open <code>subject</code> objects, risking inconsistent matching quality and PII leakage.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. Weak Agent Delegation &amp; Human-Approval Binding</strong></td>
+<td style="text-align:left"><code>actor</code> is <strong>optional</strong> in <code>static/schemas/message.schema.json#L30-L34,L85-L96</code>. No schema separates direct human action, autonomous AI delegation, or multi-hop delegation chains. <code>#coin-pa-decisions</code> (<code>content/prior-authorization/index.md#L639,L655</code>) mandates <em>&quot;recorded delegation when automated&quot;</em> and <em>&quot;an actual linked review event, not a name alone&quot;</em>, with no wire artifact for either.</td>
+<td style="text-align:left">Leaves resource servers unable to distinguish agent impersonation from bounded delegation, or verify fresh human sign-off on sensitive disclosures or automated approvals.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. Discovery Auth Conflated with Protected Exchange</strong></td>
+<td style="text-align:left"><code>GET /coin/v1/manifest</code> (<code>content/http-binding/index.md#L54-L57,L413-L419</code>) assumes configured peer authentication and caller-scoped responses, and <code>static/schemas/http.schema.json#L16-L97</code> has <code>additionalProperties: false</code> with <strong>no</strong> <code>securitySchemes</code>, OAuth issuer, JWKS URI, or trust-community metadata fields.</td>
+<td style="text-align:left">Prevents unauthenticated public capability/criteria discovery (Topology A) and prevents automated dynamic client onboarding (UDAP / Software Statements / A2A AgentCard).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9. No Token Lifecycle, Revocation, or Key Discovery Plumbing</strong></td>
+<td style="text-align:left"><code>#coin-auth</code> and <code>#coin-http-security</code> require rechecking current authority on every retry/audit page, and <code>#coin-referee-enforcement</code> requires verifying <code>Coin-Assurance-Action</code> clearance (<code>content/http-binding/index.md#L523-L543</code>), but define no status/revocation endpoint, short-lived token profile, or JWKS key discovery.</td>
+<td style="text-align:left">Leaves revocation, emergency shutdown of a compromised agent/app, and referee key verification entirely ad hoc.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-cms-aligned-network-nist-ial2-baseline-requirements">3. CMS-Aligned Network &amp; NIST IAL2 Baseline Requirements<a class="heading-anchor" href="#3-cms-aligned-network-nist-ial2-baseline-requirements" aria-label="Link to section">#</a></h2>
+<h3 id="31-nist-sp-800-63-4-july-2025-baseline">3.1 NIST SP 800-63-4 (July 2025) Baseline<a class="heading-anchor" href="#31-nist-sp-800-63-4-july-2025-baseline" aria-label="Link to section">#</a></h3>
+<p>NIST published the final <strong>SP 800-63 Revision 4</strong> suite in <strong>July 2025</strong> (superseding SP 800-63-3), shifting from static checklists toward <strong>Digital Identity Risk Management (DIRM)</strong>, modern anti-fraud defenses, and explicit support for digital wallets:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Volume</th>
+<th style="text-align:left">Assurance Tier</th>
+<th style="text-align:left">What SP 800-63-4 Requires</th>
+<th style="text-align:left">Direct Relevance to COIN &amp; Healthcare Agents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>SP 800-63A-4</strong> (Identity Proofing)</td>
+<td style="text-align:left"><strong>IAL2</strong></td>
+<td style="text-align:left">Remote or in-person identity proofing with reliable physical/digital evidence (government photo ID + biometric matching / liveness or cryptographic digital credentials such as mDLs). <strong>Eliminates Knowledge-Based Verification (KBV)</strong> and adds explicit controls against <strong>synthetic identities, deepfakes, and media injection attacks</strong>.</td>
+<td style="text-align:left">Baseline proofing standard for CMS-Aligned Networks and TEFCA IAS to establish <em>who the patient (or clinician) is</em> before cross-network data release.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SP 800-63B-4</strong> (Authentication)</td>
+<td style="text-align:left"><strong>AAL2</strong></td>
+<td style="text-align:left">Multi-factor authentication (MFA); phishing-resistant authenticators strongly encouraged; <strong>officially accommodates syncable authenticators (synced passkeys)</strong> under defined safeguards. Baseline required whenever PII is accessed online.</td>
+<td style="text-align:left">Governs the patient's or clinician's login ceremony at the CSP, wallet, or consent issuer—and fresh step-up authentication before high-risk agent delegation.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SP 800-63C-4</strong> (Federation &amp; Assertions)</td>
+<td style="text-align:left"><strong>FAL2</strong> + Wallets</td>
+<td style="text-align:left"><strong>FAL2</strong> requires assertion injection protection, <strong>single Relying Party (RP) audience restriction</strong>, and pre-established trust agreements/key exchange. <strong>Encryption is decoupled from FAL tiers</strong> and required whenever PII crosses untrusted boundaries. Critically, Rev. 4 formally introduces <strong>subscriber-controlled digital wallets (Verifiable Credentials)</strong> with selective disclosure alongside traditional enterprise IdPs.</td>
+<td style="text-align:left">Directly validates two distinct healthcare federation architectures: (1) single-audience OIDC assertions via pre-trusted CSPs/brokers, and (2) holder-controlled wallets presenting selectively disclosed SD-JWT/mDL credentials via OpenID4VP.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-cms-health-tech-ecosystem-cms-aligned-network-baseline-20252026">3.2 CMS Health Tech Ecosystem &amp; CMS-Aligned Network Baseline (2025–2026)<a class="heading-anchor" href="#32-cms-health-tech-ecosystem-cms-aligned-network-baseline-20252026" aria-label="Link to section">#</a></h3>
+<p>Launched <strong>July 30, 2025</strong> (with initial MVP milestone <strong>March 31, 2026</strong> and First Wave showcase <strong>April 9, 2026</strong>), the voluntary <strong>CMS Health Tech Ecosystem</strong> and <strong>CMS Interoperability Framework</strong> establish concrete expectations for <strong>CMS-Aligned Networks</strong> (treating TEFCA as a floor while accelerating FHIR R4 / USCDI v3, digital identity, and real-time workflows):</p>
+<ol>
+<li><strong>Identity Assurance Baseline (IAL2 + AAL2):</strong>
+<ul>
+<li><strong>Patients:</strong> Verify once via an approved <strong>Credential Service Provider (CSP)</strong> (e.g., ID.me, CLEAR, Login.gov, Persona — accredited under TEFCA RCE CSP Approval Organizations such as Kantara Initiative and DirectTrust) or IAL2-equivalent digital credential (e.g., mDL) paired with AAL2 (e.g., passkey), eliminating fragmented per-portal passwords across &quot;Kill the Clipboard&quot; and cross-network patient access.</li>
+<li><strong>Providers:</strong> Networks responding to provider Treatment queries verify an IAL2+AAL2-authenticated provider against active status in the <strong>CMS National Provider Directory (NPD)</strong> plus a valid Treatment purpose attestation.</li>
+</ul>
+</li>
+<li><strong>CMS National Provider Directory (NPD) &amp; Endpoint Discovery:</strong>
+<ul>
+<li>CMS-Aligned Networks self-attest (subject to CMS review) and publish membership, NPI-level participants, FHIR/interoperability endpoints, license/plan metadata, and interconnected networks into the CMS NPD.</li>
+</ul>
+</li>
+<li><strong>Medicare App Library &amp; Blue Button CMS-Aligned Network Auth (<code>cms_smart</code>):</strong>
+<ul>
+<li>App Library admission requires identity verification, FHIR R4, SMART on FHIR, CMS-Aligned Network integration, and independent vetting.</li>
+<li>At runtime, CMS Blue Button's CMS-Aligned Network flow (<code>bluebutton.cms.gov/cms-aligned-networks-documentation/</code>) bypasses Medicare.gov portal logins via OAuth 2.0 <code>client_credentials</code> + asymmetric <strong><code>private_key_jwt</code></strong> (resolved against the app's registered <code>jwks_uri</code> via <code>kid</code>) + a required <strong><code>cms_smart</code></strong> JWT extension (modeled on <code>tefca_smart</code>) + a CSP-signed <strong>IAL2 OIDC <code>id_token</code></strong> whose verified demographics drive CMS beneficiary matching.</li>
+<li><em>Key current gap:</em> As noted in Josh Mandel's <a href="https://joshuamandel.com/blog/posts/software-statements-for-the-medicare-app-library/"><em>Software Statements for the Medicare App Library</em></a> (May 2026), CMS's app-vetting decision currently lives on a webpage and in emailed JWKS URLs rather than a portable signed <strong>Software Statement JWT</strong>, forcing every CMS-Aligned Network to re-vet apps manually.</li>
+</ul>
+</li>
+<li><strong>Data Standards, Notifications &amp; Optional Prior Auth:</strong>
+<ul>
+<li>FHIR R4 + USCDI v3 (clinical + claims), real-time encounter/appointment notifications via FHIR Subscriptions (practically requiring a <strong>Subscriptions Broker</strong> mapping IAL2 demographics to broker-scoped opaque <code>Patient.id</code>s rather than N×M edge subscriptions), auditability, operational metrics, and optional CMS-0057-F Electronic Prior Authorization (Da Vinci or conversational successors built over open Layer-2 policy APIs).</li>
+</ul>
+</li>
+</ol>
+<h3 id="33-what-ial2-proves-and-the-seven-problems-ial2-does-not-solve">3.3 What IAL2 Proves — and the Seven Problems IAL2 Does NOT Solve<a class="heading-anchor" href="#33-what-ial2-proves-and-the-seven-problems-ial2-does-not-solve" aria-label="Link to section">#</a></h3>
+<p>A pervasive mistake in healthcare interoperability discussions is treating <strong>&quot;IAL2 + app assertion&quot;</strong> as sufficient for safe data exchange.</p>
+<ul>
+<li>
+<p><strong>What IAL2 actually proves:</strong> That a real-world natural person presented acceptable identity evidence (and passed biometric/liveness and anti-spoofing checks under SP 800-63A-4) to an accredited CSP, binding a set of verified identity attributes (legal name, DOB, address, etc.) to a CSP subject identifier / credential.</p>
+</li>
+<li>
+<p><strong>What IAL2 does NOT solve:</strong></p>
+</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Unsolved Problem</th>
+<th style="text-align:left">Why IAL2 Alone Fails</th>
+<th style="text-align:left">Required Protocol / Ecosystem Countermeasure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. Authorization &amp; Trustworthy Request Issuance</strong></td>
+<td style="text-align:left">As Josh Mandel articulates in <a href="https://joshuamandel.com/blog/posts/patient-access-across-sites-what-makes-a-request-trustworthy/"><em>Patient Access Across Sites: What Makes a Request Trustworthy?</em></a> (Apr 2026), IAL2 proves <em>who the person is</em>, <strong>not</strong>: what sharing options the app displayed, what sites/date ranges/data classes the patient selected, whether defaults silently widened scope, whether the request was altered after issuance, or whether the app's signing keys/admin pipeline are secure.</td>
+<td style="text-align:left">Explicitly separate <strong>Request Issuance</strong> with 9 verifiable capabilities (accurate capture, fresh AAL2 binding at issuance, safe scope translation, tamper-evident issuance log, key/pipeline protection, revocation/status, patient visibility/dispute UI, ongoing governance, independent review). Allow capable apps to self-issue while lightweight/indie apps delegate to a <strong>Certified Request Issuer</strong>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. Autonomous AI Agent Delegation</strong></td>
+<td style="text-align:left">IAL2 proofs a <em>human</em> once; an AI agent acts asynchronously hours or days later across multiple turns and downstream sub-agents. Passing raw user tokens turns the agent into an unbounded impersonator.</td>
+<td style="text-align:left">Explicit delegation tokens (<strong>RFC 8693 <code>act</code> claim</strong> + <code>may_act</code>), narrow task/conversation-scoped permissions, sender-constrained keys (<strong>DPoP</strong> / <strong>mTLS</strong>), and <strong>step-up human approval</strong> (<code>TASK_STATE_AUTH_REQUIRED</code>) for high-impact actions.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. Patient-to-Record Matching Across Sites</strong></td>
+<td style="text-align:left">IAL2 yields verified <em>demographics</em>, not a universal health ID. Real-world Record Locator Services (RLS) still return zero matches even with valid CLEAR/driver's license proofing (as documented in <a href="https://joshuamandel.com/blog/posts/health-skillz-why-i-built-my-own-health-record-connector-for-claude-ai-codex/"><em>Health Skillz</em></a>, Jan 2026), or return ambiguous multi-matches.</td>
+<td style="text-align:left">Standardized demographic matching claims + <strong>broker-scoped opaque <code>Patient.id</code></strong> + explicit <code>PATIENT_MATCH_AMBIGUOUS</code> / clarification flow + <strong>direct SMART on FHIR portal fallback</strong> when RLS fails.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. Organizational Identity, Clinical Role &amp; Proxy Authority</strong></td>
+<td style="text-align:left">Knowing Jane Doe passed IAL2 does not prove she is an active cardiologist at Mercy General, an authorized PA reviewer at Acme Payer, or the legally recognized personal representative of her elderly mother.</td>
+<td style="text-align:left">B2B PKI/trust communities (<strong>UDAP / TEFCA</strong>) + <strong>CMS NPD</strong> NPI/affiliation lookup for clinicians/orgs; explicit <strong>Delegation / Caregiver Verifiable Credentials</strong> or Trust-Broker proxy artifacts for personal representatives.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. Purpose-of-Use &amp; Minimum Necessary</strong></td>
+<td style="text-align:left">IAL2 carries zero workflow semantics—it cannot distinguish Treatment vs. Payment vs. Prior Auth vs. Research, nor stop a requester from pulling an entire chart when only one HbA1c or consultation note is needed.</td>
+<td style="text-align:left">Explicit <code>purposeOfUse</code> + task/conversation scope binding, selective disclosure (<strong>RFC 9901 SD-JWT</strong> for verifiable clinical extracts), and conversational minimum-necessary retrieval (COIN's core value proposition).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. Revocation, Continuity &amp; Patient Auditability</strong></td>
+<td style="text-align:left">A past IAL2 proofing event provides no mechanism to invalidate a compromised app, handle app acquisition/shutdown in year five, freeze sharing, or let patients see who queried their data.</td>
+<td style="text-align:left">Short-lived tokens + status/revocation endpoints (e.g., OAuth Token Status List / short-lived Software Statements) + <strong>patient-queryable disclosure logs</strong> (FHIR <code>AuditEvent</code> / COIN Activity Record + immutable patient receipts + &quot;freeze&quot; control).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. Preserving Open Builder &amp; Patient-Agent Choice</strong></td>
+<td style="text-align:left">Mandatory QHIN + App Library + CSP gating creates an &quot;identity verification tax&quot; that excludes solo builders, researchers, and patient-hosted agents, risking EHR-portal &quot;absorption.&quot;</td>
+<td style="text-align:left">Dual-track design: CMS-Aligned Network federated path (with external Certified Request Issuers for lightweight apps) <strong>plus</strong> open direct SMART on FHIR escape hatch.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="34-translating-cms-aligned-network-criteria-into-protocol-requirements">3.4 Translating CMS-Aligned Network Criteria into Protocol Requirements<a class="heading-anchor" href="#34-translating-cms-aligned-network-criteria-into-protocol-requirements" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">CMS-Aligned Network / Ecosystem Expectation</th>
+<th style="text-align:left">Concrete Requirement for COIN-as-Written</th>
+<th style="text-align:left">Concrete Requirement for COIN-on-A2A (<code>v1.0.1</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Public Discovery &amp; NPD Endpoint Publishing</strong></td>
+<td style="text-align:left">Allow unauthenticated (or public-tier) <code>GET /coin/v1/manifest</code> advertising auth schemes, trust communities, and public-criteria capability.</td>
+<td style="text-align:left">Serve signed <code>GET /.well-known/agent-card.json</code> (<code>AgentCard.signatures[]</code>, JCS+JWS) with <code>securitySchemes</code>, <code>securityRequirements</code>, and <code>coin-trust/v1</code> extension; register URL in CMS NPD.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Patient IAL2 + AAL2 Access (No Portal-Password Wall)</strong></td>
+<td style="text-align:left">Define a standard OAuth2/OIDC profile on <code>POST /coin/v1/messages</code> accepting <code>cms_smart</code> / IAL2 claims token or OID4VP presentation + Request Issuer proof.</td>
+<td style="text-align:left">Declare <code>oauth2SecurityScheme</code> / <code>openIdConnectSecurityScheme</code> + <code>coin-trust/v1</code> <code>acceptedAssuranceLevels.patientDirected</code> (<code>ial: IAL2</code>, <code>aal: AAL2</code>, <code>fal: FAL2</code>), <code>acceptedIssuers</code>, and <code>acceptedRequestIssuers</code>; trigger <code>TASK_STATE_AUTH_REQUIRED</code> for step-up.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Portable App Vetting (Medicare App Library)</strong></td>
+<td style="text-align:left">Support RFC 7591 DCR (or pre-ingest) consuming CMS-signed <code>software_statement</code> JWTs + runtime <code>private_key_jwt</code> + DPoP.</td>
+<td style="text-align:left">Reference CMS Software Statement registration endpoint / trust framework in <code>coin-trust/v1</code> <code>trustFrameworks</code>; enforce <code>private_key_jwt</code> + sender-constrained <code>DPoP</code> on A2A transport.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Provider B2B Trust &amp; NPD Verification</strong></td>
+<td style="text-align:left">Profile <code>#coin-http-security</code> &amp; <code>#coin-http-setup</code> with HL7 UDAP X.509 trust communities, <code>hl7-b2b</code>, and inline JWS context confirmations.</td>
+<td style="text-align:left">Declare <code>mtlsSecurityScheme</code> and <code>oauth2SecurityScheme</code> (<code>clientCredentials</code> + UDAP/TEFCA <code>hl7-b2b</code>) on B2B skills; bind <code>participant</code> to verified org/NPI identity.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Patient Matching Without Universal Patient ID</strong></td>
+<td style="text-align:left">Standardize <code>subject.patient</code> as opaque conversation/broker-scoped ID; carry verified demographics only in protected matching/token-exchange step.</td>
+<td style="text-align:left">Use opaque <code>subject</code> in <code>coin-core/v1</code>; pass <code>patientMatchContext</code> in <code>coin-trust/v1</code> or return <code>PATIENT_MATCH_AMBIGUOUS</code> (<code>google.rpc.ErrorInfo</code>) to trigger clarification or SMART fallback.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Patient Transparency, Consent &amp; Revocation</strong></td>
+<td style="text-align:left">Require short-lived tokens, per-request/per-audit-page re-authorization, and expose COIN Activity Records / disclosure receipts to the patient subject.</td>
+<td style="text-align:left">Enforce token revocation/expiry on every A2A <code>SendMessage</code>/<code>GetTask</code>; emit signed disclosure receipts in <code>coin-core/v1</code> artifacts; expose patient-scoped audit skill.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="4-architectural-decision-framework-six-axes">4. Architectural Decision Framework (Six Axes)<a class="heading-anchor" href="#4-architectural-decision-framework-six-axes" aria-label="Link to section">#</a></h2>
+<p>An implementer or specification working group designing a production COIN (or COIN-on-A2A) deployment must make explicit, coherent decisions along <strong>six architectural axes</strong>:</p>
+<h3 id="axis-1-trust-root-federation-model">Axis 1: Trust Root &amp; Federation Model<a class="heading-anchor" href="#axis-1-trust-root-federation-model" aria-label="Link to section">#</a></h3>
+<p><em>Question:</em> How does Endpoint B verify that Caller A (an organization, an app, or an identity issuer) is legitimate without bespoke bilateral setup?</p>
+<ul>
+<li><strong>1a. Bilateral Pre-Configuration</strong> (COIN <code>draft-3</code> implicit default): Manual key/endpoint exchange and standing arrangements. <em>Acceptable only for closed pilots or small payer-health-system pairs; fails at national scale.</em></li>
+<li><strong>1b. X.509 PKI Trust Communities (HL7 UDAP / TEFCA / Carequality):</strong> Dynamic Client Registration (DCR) and runtime auth anchored in community Certificate Authorities (CAs) with CRL/OCSP/directory checks. <em>Strong fit for B2B Topology B; heavy operational overhead for consumer apps.</em></li>
+<li><strong>1c. Signed Software Statements &amp; Trust Registries (CMS App Library JWTs / OpenID Federation):</strong> A vetting authority (e.g., CMS) publishes short-lived signed JWTs asserting <code>software_id</code>, verified <code>jwks_uri</code>, and <code>library_status</code> (<code>active</code>/<code>suspended</code>/<code>delisted</code>). <em>No X.509 CA needed; fast revocation via short TTL; ideal for consumer apps &amp; CMS-Aligned Networks.</em></li>
+<li><strong>1d. Open / Direct Portal Registration (SMART on FHIR):</strong> Per-EHR-vendor app registration with patient portal OAuth2 PKCE. <em>Essential escape hatch for solo builders and patient-owned agents.</em></li>
+<li><strong>Recommendation:</strong> Use <strong>1b (UDAP/TEFCA + CMS NPD)</strong> for B2B orgs, <strong>1c (CMS Software Statements)</strong> for vetted consumer apps, and retain <strong>1d (SMART on FHIR)</strong> as an open patient-controlled fallback.</li>
+</ul>
+<h3 id="axis-2-credential-portability-vs-bilateral-oauth">Axis 2: Credential Portability vs. Bilateral OAuth<a class="heading-anchor" href="#axis-2-credential-portability-vs-bilateral-oauth" aria-label="Link to section">#</a></h3>
+<p><em>Question:</em> Does the patient/requester authenticate separately at each data holder, or carry a portable proof across the network?</p>
+<ul>
+<li><strong>2a. Site-Local OAuth (SMART App Launch):</strong> Zero centralized trust broker needed; data holder runs its own login and consent UI, solving patient matching and request-capture trust locally—but breaks down when an agent must touch 5–20 health systems (&quot;portalitis&quot;).</li>
+<li><strong>2b. Portable Network Credentials (OIDC IAL2 Claims Token / SD-JWT VC / SMART Permission Tickets):</strong> Proof of identity and/or bounded authorization travels <em>with</em> the request (or via a broker), enabling one-ceremony cross-site access—but <strong>shifts the burden of trustworthy request capture, patient matching, and revocation onto the credential/request issuer</strong>.</li>
+<li><strong>Recommendation:</strong> Support <strong>portable credentials</strong> for multi-site CMS-Aligned Network / brokered and B2B referral flows, paired with <strong>site-local SMART OAuth</strong> as a fallback when RLS/matching fails or a user prefers zero-intermediary access.</li>
+</ul>
+<h3 id="axis-3-separating-identity-proofing-csp-from-request-issuance-agent-execution">Axis 3: Separating Identity Proofing (CSP) from Request Issuance &amp; Agent Execution<a class="heading-anchor" href="#axis-3-separating-identity-proofing-csp-from-request-issuance-agent-execution" aria-label="Link to section">#</a></h3>
+<p><em>Question:</em> Where does IAL2 proofing happen, where are assertions verified, and who is accountable for capturing patient consent?</p>
+<ul>
+<li><strong>Monolithic App Model (Anti-Pattern for Small Apps):</strong> Every consumer AI agent runs IAL2 via a CSP and then self-asserts patient consent/scope to data holders. <em>Result:</em> Data holders rationally distrust lightweight apps, setting ecosystem trust to the weakest implementation (the AHA / hospital pushback problem).</li>
+<li><strong>Three-Role Split (Recommended):</strong>
+<ol>
+<li><strong>Identity Proofer (CSP / Wallet):</strong> Performs NIST IAL2 + AAL2 and signs verified identity claims (OIDC <code>id_token</code> or SD-JWT VC).</li>
+<li><strong>Request / Consent Issuer:</strong> Operates the 9 trustworthy-issuance controls (captures exact choices, binds fresh AAL2, translates scope safely, maintains tamper-evident issuance log, enforces revocation/dispute UI, undergoes independent review). Large, mature platforms can self-certify as their own Request Issuer; lightweight/indie agents delegate the consent ceremony to a <strong>Certified External Request Issuer</strong> (e.g., a CMS-Aligned Network service or Patient Trust Authority).</li>
+<li><strong>Client Agent (Execution):</strong> Receives a narrow, time-bounded, revocable delegated token/ticket and conducts the COIN/A2A conversation.</li>
+</ol>
+</li>
+</ul>
+<h3 id="axis-4-agent-delegation-scope-binding-human-step-up">Axis 4: Agent Delegation, Scope Binding &amp; Human Step-Up<a class="heading-anchor" href="#axis-4-agent-delegation-scope-binding-human-step-up" aria-label="Link to section">#</a></h3>
+<p><em>Question:</em> How does a receiving endpoint distinguish an autonomous AI agent from a human user, bound its authority, and trigger human confirmation?</p>
+<ul>
+<li><strong>Never use raw impersonation</strong> (replaying a user's unscoped session token without agent identity).</li>
+<li><strong>Always use explicit delegation:</strong> Bind <code>sub</code> (patient or accountable clinician/org) + <code>act</code> (acting AI agent URI via <strong>RFC 8693</strong> Token Exchange, with nested <code>act</code> for multi-hop chains evaluated strictly per RFC 8693 §4.1: authorize only top-level <code>sub</code> + immediate <code>act</code>, log deeper hops for audit only) + sender-constrained key binding (<strong>DPoP RFC 9449</strong> or <strong>mTLS RFC 8705</strong>).</li>
+<li><strong>Narrow scope to the task/conversation:</strong> Bind tokens to a specific <code>conversation_id</code> / <code>contextId</code>, <code>purposeOfUse</code>, and case/referral/patient scope—not wildcard <code>system/*.read</code> or perpetual <code>patient/*.*</code>.</li>
+<li><strong>Enforce Step-Up at Authority Boundaries:</strong> Define explicit transitions where an agent <em>must</em> pause (<code>TASK_STATE_AUTH_REQUIRED</code> in A2A; explicit confirmation/review artifact in COIN) for fresh human AAL2 approval—e.g., crossing from public criteria lookup into PHI disclosure, authorizing sensitive data classes (42 CFR Part 2, behavioral health, reproductive health), filing a formal PA submission, or recording a coverage denial/approval.</li>
+</ul>
+<h3 id="axis-5-bifurcating-b2b-organizational-trust-vs-patient-directed-assurance">Axis 5: Bifurcating B2B Organizational Trust vs. Patient-Directed Assurance<a class="heading-anchor" href="#axis-5-bifurcating-b2b-organizational-trust-vs-patient-directed-assurance" aria-label="Link to section">#</a></h3>
+<p><em>Question:</em> Should B2B exchanges (e.g., Prior Auth) and Patient-Directed exchanges share one identity mechanism?</p>
+<ul>
+<li><strong>No—share the <em>envelope and audit semantics</em>, bifurcate the <em>identity credential profile</em>.</strong>
+<ul>
+<li><strong>B2B Profile:</strong> Org identity via UDAP X.509 / mTLS / <code>private_key_jwt</code> + CMS NPD NPI check + <code>hl7-b2b</code> (or Tiered OAuth <code>udap_to</code> when a named clinician initiates) + cryptographic context confirmation. Patient identity is a <em>record-matching subject</em> (coverage/member ID + demographics), not an IAL2 login ceremony.</li>
+<li><strong>Patient-Directed Profile:</strong> Human identity via NIST IAL2+AAL2 (CSP OIDC or Wallet OpenID4VP/SD-JWT) + Certified Request Issuer proof + CMS App Library Software Statement (or direct SMART App Launch).</li>
+<li><strong>Bridge (Caregiver / Personal Representative):</strong> Combines a human caregiver's IAL2+AAL2 with a verifiable <strong>Delegation / Proxy Credential</strong> linking the caregiver to the dependent patient's subject scope.</li>
+</ul>
+</li>
+</ul>
+<h3 id="axis-6-privacy-minimization-anti-correlation-patient-auditability">Axis 6: Privacy, Minimization, Anti-Correlation &amp; Patient Auditability<a class="heading-anchor" href="#axis-6-privacy-minimization-anti-correlation-patient-auditability" aria-label="Link to section">#</a></h3>
+<p><em>Question:</em> How do we prevent identity and conversational metadata from creating a surveillance graph while preserving auditability?</p>
+<ul>
+<li><strong>Opaque Context &amp; Conversation Identifiers:</strong> Never put patient names, MRNs, MBIs, or diagnostic codes into URLs, <code>context</code> URIs, <code>conversation_id</code>, or <code>contextId</code> (preserving COIN <code>#coin-pa-context</code> and <code>#coin-security-privacy</code>).</li>
+<li><strong>Selective Disclosure &amp; Key Binding:</strong> Use <strong>RFC 9901 SD-JWT</strong> with holder key binding (<code>cnf</code> / <code>kb-jwt</code>) when presenting verifiable identity or clinical extracts so only required attributes are disclosed (and enforce FHIR modifier-element non-redaction rules for clinical SD-JWTs). Acknowledge honestly that SD-JWT signatures remain linkable if the <em>same</em> credential is presented across colluding verifiers; where strong cross-verifier unlinkability is required, plan for batch-issued single-use SD-JWTs or future ZKP/BBS+ credentials.</li>
+<li><strong>FAL2 / SP 800-63C-4 Transport &amp; Payload Confidentiality:</strong> Encrypt any assertion carrying PII whenever it traverses an untrusted intermediary (such as a router, broker, or referee).</li>
+<li><strong>Patient-Queryable Audit &amp; Controls (MINT Principle):</strong> Avoid a single centralized national panopticon of all clinical conversations; instead, make every participating organization's COIN Activity Records / FHIR <code>AuditEvent</code> logs <strong>queryable by the patient (or their authorized agent)</strong>, return immutable disclosure receipts to the patient, and support enforceable patient sharing controls (including a network-level &quot;freeze&quot; with explicit break-glass/escalation rules).</li>
+</ul>
+<hr />
+<h2 id="5-concrete-architectural-options-to-consider">5. Concrete Architectural Options to Consider<a class="heading-anchor" href="#5-concrete-architectural-options-to-consider" aria-label="Link to section">#</a></h2>
+<p>Below are <strong>five well-defined architectural patterns</strong> covering the full topology matrix. They are designed as composable building blocks rather than mutually exclusive silos.</p>
+<h3 id="option-1-federated-oauthoidc-ial2-csp-assertion-signed-software-statements-cms-smart-evolution">Option 1: Federated OAuth/OIDC + IAL2 CSP Assertion + Signed Software Statements (<code>cms_smart</code> Evolution)<a class="heading-anchor" href="#option-1-federated-oauthoidc-ial2-csp-assertion-signed-software-statements-cms-smart-evolution" aria-label="Link to section">#</a></h3>
+<p><strong>Target Topologies:</strong> Topology C (Patient-Directed across CMS-Aligned Networks &amp; Brokers); optional provider-directed IAL2 queries.
+<strong>Core Idea:</strong> Generalize CMS Blue Button's live CMS-Aligned Network auth pattern (<code>client_credentials</code> + <code>private_key_jwt</code> + <code>cms_smart</code> + IAL2 OIDC <code>id_token</code>) by adding (a) <strong>CMS-signed Software Statements</strong> for zero-touch app onboarding, (b) <strong>DPoP sender-constraining</strong> (FAPI 2.0), and (c) an explicit <strong>Request Issuer consent/instruction receipt</strong> so data holders do not rely blindly on self-asserted app scope.</p>
+<h4 id="wire-level-sketch">Wire-Level Sketch<a class="heading-anchor" href="#wire-level-sketch" aria-label="Link to section">#</a></h4>
+<div class="code-block">
+  <div class="code-header"><span>http</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-http"><span class="tok-err"># Step 1: Automated Registration (once per CMS-Aligned Network / Data Holder, RFC 7591)</span>
+<span class="tok-nf">POST</span> <span class="tok-nn">/oauth/register</span> <span class="tok-kr">HTTP</span><span class="tok-o">/</span><span class="tok-m">1.1</span>
+<span class="tok-na">Host</span><span class="tok-o">:</span> <span class="tok-l">network-broker.example.org</span>
+<span class="tok-na">Authorization</span><span class="tok-o">:</span> <span class="tok-l">Bearer &lt;short-lived self-signed JWT proving control of app jwks_uri&gt;</span>
+<span class="tok-na">Content-Type</span><span class="tok-o">:</span> <span class="tok-l">application/json</span>
+
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"software_statement"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"&lt;CMS-signed 24h JWT from https://library.medicare.gov/app-library/apps/{id}/software-statement.jwt&gt;"</span>
+<span class="tok-p">}</span>
+
+<span class="tok-err">#</span><span class="tok-w"> </span><span class="tok-err">S</span><span class="tok-kc">te</span><span class="tok-err">p</span><span class="tok-w"> </span><span class="tok-mi">2</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">Toke</span><span class="tok-kc">n</span><span class="tok-w"> </span><span class="tok-err">Excha</span><span class="tok-kc">n</span><span class="tok-err">ge</span><span class="tok-w"> </span><span class="tok-err">wi</span><span class="tok-kc">t</span><span class="tok-err">h</span><span class="tok-w"> </span><span class="tok-err">IAL</span><span class="tok-mi">2</span><span class="tok-w"> </span><span class="tok-err">CSP</span><span class="tok-w"> </span><span class="tok-err">Proo</span><span class="tok-kc">f</span><span class="tok-w"> </span><span class="tok-err">+</span><span class="tok-w"> </span><span class="tok-err">Reques</span><span class="tok-kc">t</span><span class="tok-w"> </span><span class="tok-err">Issuer</span><span class="tok-w"> </span><span class="tok-err">Receip</span><span class="tok-kc">t</span>
+<span class="tok-err">POST</span><span class="tok-w"> </span><span class="tok-err">/oau</span><span class="tok-kc">t</span><span class="tok-err">h/</span><span class="tok-kc">t</span><span class="tok-err">oke</span><span class="tok-kc">n</span><span class="tok-w"> </span><span class="tok-err">HTTP/</span><span class="tok-mf">1.1</span>
+<span class="tok-err">Hos</span><span class="tok-kc">t</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-kc">net</span><span class="tok-err">work</span><span class="tok-mi">-</span><span class="tok-err">broker.example.org</span>
+<span class="tok-err">DPoP</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">&lt;RFC</span><span class="tok-w"> </span><span class="tok-mi">9449</span><span class="tok-w"> </span><span class="tok-err">DPoP</span><span class="tok-w"> </span><span class="tok-err">proo</span><span class="tok-kc">f</span><span class="tok-w"> </span><span class="tok-err">JWT</span><span class="tok-w"> </span><span class="tok-err">bou</span><span class="tok-kc">n</span><span class="tok-err">d</span><span class="tok-w"> </span><span class="tok-kc">t</span><span class="tok-err">o</span><span class="tok-w"> </span><span class="tok-err">age</span><span class="tok-kc">nt</span><span class="tok-w"> </span><span class="tok-err">ephemeral</span><span class="tok-w"> </span><span class="tok-err">key&gt;</span>
+<span class="tok-err">Co</span><span class="tok-kc">ntent</span><span class="tok-mi">-</span><span class="tok-err">Type</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">applica</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-err">/x</span><span class="tok-mi">-</span><span class="tok-err">www</span><span class="tok-mi">-</span><span class="tok-kc">f</span><span class="tok-err">orm</span><span class="tok-mi">-</span><span class="tok-err">urle</span><span class="tok-kc">n</span><span class="tok-err">coded</span>
+
+<span class="tok-err">gra</span><span class="tok-kc">nt</span><span class="tok-err">_</span><span class="tok-kc">t</span><span class="tok-err">ype=clie</span><span class="tok-kc">nt</span><span class="tok-err">_crede</span><span class="tok-kc">nt</span><span class="tok-err">ials</span>
+<span class="tok-err">&amp;clie</span><span class="tok-kc">nt</span><span class="tok-err">_asser</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-err">_</span><span class="tok-kc">t</span><span class="tok-err">ype=ur</span><span class="tok-kc">n</span><span class="tok-p">:</span><span class="tok-err">ie</span><span class="tok-kc">tf</span><span class="tok-p">:</span><span class="tok-err">params</span><span class="tok-p">:</span><span class="tok-err">oau</span><span class="tok-kc">t</span><span class="tok-err">h</span><span class="tok-p">:</span><span class="tok-err">clie</span><span class="tok-kc">nt</span><span class="tok-mi">-</span><span class="tok-err">asser</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-mi">-</span><span class="tok-kc">t</span><span class="tok-err">ype</span><span class="tok-p">:</span><span class="tok-err">jw</span><span class="tok-kc">t</span><span class="tok-mi">-</span><span class="tok-err">bearer</span>
+<span class="tok-err">&amp;clie</span><span class="tok-kc">nt</span><span class="tok-err">_asser</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-err">=&lt;priva</span><span class="tok-kc">te</span><span class="tok-err">_key_jw</span><span class="tok-kc">t</span><span class="tok-w"> </span><span class="tok-err">sig</span><span class="tok-kc">ne</span><span class="tok-err">d</span><span class="tok-w"> </span><span class="tok-err">by</span><span class="tok-w"> </span><span class="tok-err">app</span><span class="tok-w"> </span><span class="tok-err">kid</span><span class="tok-w"> </span><span class="tok-err">wi</span><span class="tok-kc">t</span><span class="tok-err">h</span><span class="tok-w"> </span><span class="tok-err">ex</span><span class="tok-kc">tens</span><span class="tok-err">io</span><span class="tok-kc">ns</span><span class="tok-err">.cms_smar</span><span class="tok-kc">t</span><span class="tok-err">=</span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"version"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"2"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"purpose_of_use"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:oid:2.16.840.1.113883.5.8#PATRQT"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"ial2_id_token"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"&lt;CSP-signed OIDC ID Token (acr=http://idmanagement.gov/ns/assurance/ial/2, aud=broker)&gt;"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"request_issuance_receipt"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"&lt;Certified Request Issuer signed JWT: scope, sites, expires_at, status_url, aal2_auth_time&gt;"</span>
+<span class="tok-w">  </span><span class="tok-p">}</span><span class="tok-err">&gt;</span>
+<span class="tok-err">&amp;scope=coi</span><span class="tok-kc">n</span><span class="tok-err">.co</span><span class="tok-kc">n</span><span class="tok-err">versa</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-err">.wri</span><span class="tok-kc">te</span><span class="tok-w"> </span><span class="tok-err">pa</span><span class="tok-kc">t</span><span class="tok-err">ie</span><span class="tok-kc">nt</span><span class="tok-err">/Observa</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-err">.rs</span>
+
+<span class="tok-err">#</span><span class="tok-w"> </span><span class="tok-err">S</span><span class="tok-kc">te</span><span class="tok-err">p</span><span class="tok-w"> </span><span class="tok-mi">3</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">Broker</span><span class="tok-w"> </span><span class="tok-err">re</span><span class="tok-kc">turns</span><span class="tok-w"> </span><span class="tok-err">se</span><span class="tok-kc">n</span><span class="tok-err">der</span><span class="tok-mi">-</span><span class="tok-err">co</span><span class="tok-kc">nstra</span><span class="tok-err">i</span><span class="tok-kc">ne</span><span class="tok-err">d</span><span class="tok-w"> </span><span class="tok-kc">t</span><span class="tok-err">oke</span><span class="tok-kc">n</span><span class="tok-w"> </span><span class="tok-err">+</span><span class="tok-w"> </span><span class="tok-err">opaque</span><span class="tok-w"> </span><span class="tok-err">broker</span><span class="tok-mi">-</span><span class="tok-err">scoped</span><span class="tok-w"> </span><span class="tok-err">pa</span><span class="tok-kc">t</span><span class="tok-err">ie</span><span class="tok-kc">nt</span><span class="tok-w"> </span><span class="tok-err">ID</span>
+<span class="tok-err">#</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"access_token"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"..."</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"token_type"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"DPoP"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"expires_in"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-mi">900</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"patient"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:broker:patient:opaque-9f8a"</span><span class="tok-w"> </span><span class="tok-p">}</span>
+
+<span class="tok-err">#</span><span class="tok-w"> </span><span class="tok-err">S</span><span class="tok-kc">te</span><span class="tok-err">p</span><span class="tok-w"> </span><span class="tok-mi">4</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">COIN</span><span class="tok-w"> </span><span class="tok-err">or</span><span class="tok-w"> </span><span class="tok-err">COIN</span><span class="tok-mi">-</span><span class="tok-err">o</span><span class="tok-kc">n</span><span class="tok-mi">-</span><span class="tok-err">A</span><span class="tok-mi">2</span><span class="tok-err">A</span><span class="tok-w"> </span><span class="tok-err">call</span><span class="tok-w"> </span><span class="tok-err">usi</span><span class="tok-kc">n</span><span class="tok-err">g</span><span class="tok-w"> </span><span class="tok-err">DPoP</span><span class="tok-mi">-</span><span class="tok-err">bou</span><span class="tok-kc">n</span><span class="tok-err">d</span><span class="tok-w"> </span><span class="tok-kc">t</span><span class="tok-err">oke</span><span class="tok-kc">n</span>
+<span class="tok-err">POST</span><span class="tok-w"> </span><span class="tok-err">/coi</span><span class="tok-kc">n</span><span class="tok-err">/v</span><span class="tok-mi">1</span><span class="tok-err">/messages</span><span class="tok-w"> </span><span class="tok-err">HTTP/</span><span class="tok-mf">1.1</span><span class="tok-w">   </span><span class="tok-err">#</span><span class="tok-w"> </span><span class="tok-err">(or</span><span class="tok-w"> </span><span class="tok-err">A</span><span class="tok-mi">2</span><span class="tok-err">A</span><span class="tok-w"> </span><span class="tok-err">POST</span><span class="tok-w"> </span><span class="tok-err">/message</span><span class="tok-p">:</span><span class="tok-err">se</span><span class="tok-kc">n</span><span class="tok-err">d)</span>
+<span class="tok-err">Au</span><span class="tok-kc">t</span><span class="tok-err">horiza</span><span class="tok-kc">t</span><span class="tok-err">io</span><span class="tok-kc">n</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">DPoP</span><span class="tok-w"> </span><span class="tok-err">&lt;access_</span><span class="tok-kc">t</span><span class="tok-err">oke</span><span class="tok-kc">n</span><span class="tok-err">&gt;</span>
+<span class="tok-err">DPoP</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-err">&lt;</span><span class="tok-kc">fres</span><span class="tok-err">h</span><span class="tok-w"> </span><span class="tok-err">DPoP</span><span class="tok-w"> </span><span class="tok-err">proo</span><span class="tok-kc">f</span><span class="tok-w"> </span><span class="tok-err">wi</span><span class="tok-kc">t</span><span class="tok-err">h</span><span class="tok-w"> </span><span class="tok-err">a</span><span class="tok-kc">t</span><span class="tok-err">h=sha</span><span class="tok-mi">256</span><span class="tok-err">(access_</span><span class="tok-kc">t</span><span class="tok-err">oke</span><span class="tok-kc">n</span><span class="tok-err">)&gt;</span>
+</code></pre>
+</div>
+<ul>
+<li><strong>Pros:</strong> Directly extends shipping CMS Blue Button &amp; TEFCA IAS production patterns; eliminates manual per-network app re-vetting without running an X.509 CA; cleanly separates CSP proofing from Request Issuance; avoids national UPI via broker-scoped opaque <code>patient</code> IDs.</li>
+<li><strong>Cons:</strong> Requires CSPs to issue audience-restricted tokens (FAL2) or rely on a broker as RP; still relies on demographic matching at the broker/responder (RLS failure risk); requires CMS to publish signed Software Statements and establish Request Issuer accreditation.</li>
+<li><strong>Maturity (2026):</strong> <strong>High</strong> (core <code>cms_smart</code> + <code>private_key_jwt</code> + IAL2 OIDC in production; DPoP RFC 9449 final; Software Statements &amp; Request Issuer receipts are straightforward JWT extensions).</li>
+<li><strong>CMS-Alignment Fit:</strong> <strong>Excellent (Primary Fit for CMS-Aligned Networks).</strong></li>
+</ul>
+<hr />
+<h3 id="option-2-verifiable-credential-openid4vp-10-sd-jwt-rfc-9901-rfc-8693-agent-token-exchange">Option 2: Verifiable Credential / OpenID4VP 1.0 + SD-JWT (RFC 9901) + RFC 8693 Agent Token Exchange<a class="heading-anchor" href="#option-2-verifiable-credential-openid4vp-10-sd-jwt-rfc-9901-rfc-8693-agent-token-exchange" aria-label="Link to section">#</a></h3>
+<p><strong>Target Topologies:</strong> Topology C (High-Privacy Patient-Directed) and Topology D (Caregiver/Personal Representative &amp; Multi-Hop Autonomous Agent Delegation).
+<strong>Core Idea:</strong> Align with <strong>NIST SP 800-63C-4 subscriber-controlled wallets</strong>. The patient (or caregiver) holds a reusable, holder-bound <strong>SD-JWT Verifiable Credential</strong> (issued by an IAL2 CSP, state mDL authority, or caregiver Trust Broker). When an AI agent needs access, the relying party issues an <strong>OpenID4VP 1.0</strong> request; the user selectively discloses <em>only</em> the minimum required claims (with a fresh AAL2 key-binding JWT <code>kb-jwt</code>), and an Authorization Server uses <strong>RFC 8693 Token Exchange</strong> to mint a short-lived, DPoP-bound, <strong>explicitly delegated</strong> agent token carrying both <code>sub</code> (patient) and <code>act</code> (AI agent).</p>
+<h4 id="wire-level-sketch-1">Wire-Level Sketch<a class="heading-anchor" href="#wire-level-sketch-1" aria-label="Link to section">#</a></h4>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// Step 1: Data Holder / A2A Server pauses with OpenID4VP 1.0 DCQL request (inside TASK_STATE_AUTH_REQUIRED)</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"protocol"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"openid4vp-v1"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"dcql_query"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"credentials"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">      </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nt">"id"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"ial2_identity"</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"format"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"dc+sd-jwt"</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"meta"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"vct_values"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"https://trust.cms.gov/vct/ial2-identity/v1"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">        </span><span class="tok-nt">"claims"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">          </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"path"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"given_name"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">          </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"path"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"family_name"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">          </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"path"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"birthdate"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">          </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"path"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"assurance_level"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-p">]</span>
+<span class="tok-w">      </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">]</span>
+<span class="tok-w">  </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"nonce"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"n-0S6_WzA2Mj"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"response_uri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://provider.example.org/oid4vp/response"</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// Step 2: After Wallet returns SD-JWT + disclosures + fresh kb-jwt (proving AAL2 holder binding),</span>
+<span class="tok-c1">// STS mints an RFC 8693 Delegated Access Token for the AI Agent:</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"iss"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://auth.provider.example.org"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"sub"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:provider:patient:opaque-44b1"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"aud"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://agent.provider.example.org"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"exp"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-mi">1795015000</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"scope"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"coin:conversation:read-write"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"coin_conversation_id"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:example:conversation:medrec-99"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"purpose_of_use"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"PATRQT"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"assurance"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"ial"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"IAL2"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"aal"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"AAL2"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"wallet_kb"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"act"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"sub"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://patient-agent.example.com/agents/care-coordinator"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"may_act_verified"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-kc">true</span>
+<span class="tok-w">  </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"cnf"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"jkt"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"</span>
+<span class="tok-w">  </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<p><em>(For a caregiver/personal representative, <code>sub</code> remains the dependent patient, <code>act.sub</code> is the caregiver's agent, and a verified <code>proxy_principal</code> / delegation VC reference attests the caregiver's legal authority.)</em></p>
+<ul>
+<li><strong>Pros:</strong> Strongest privacy/minimization (user hides address/ID numbers via RFC 9901 SD-JWT); native support for <strong>caregiver/proxy delegation</strong> and <strong>multi-hop agent accountability</strong> (<code>act</code> claim); directly implements NIST SP 800-63C-4 subscriber-controlled wallets; supports verifiable clinical extracts (SD-JWT FHIR Bundles with modifier safety) inside COIN <code>SUPPLY</code> items.</li>
+<li><strong>Cons:</strong> Wallet UX and cross-OS browser APIs (W3C Digital Credentials API) are still maturing (iOS mdoc constraints vs. Android flexibility, as Josh noted in <em>SMART Health Check-in Protocol</em>); SD-JWT reuse across colluding verifiers remains cryptographically linkable until batch issuance or ZKP/BBS+ matures; higher implementation lift for healthcare responders.</li>
+<li><strong>Maturity (2026):</strong> <strong>Moderate / Emerging</strong> (RFC 9901 final, OpenID4VP 1.0 final, RFC 8693 mature; healthcare wallet/CSP issuance &amp; verifier adoption ramping in 2026–2027).</li>
+<li><strong>CMS-Alignment Fit:</strong> <strong>High (Strategic Target for 2027–2028; explicitly anticipated by SP 800-63C-4 and CMS mDL/digital-credential references).</strong></li>
+</ul>
+<hr />
+<h3 id="option-3-tefca-hl7-udap-security-ig-x509-trust-communities-hl7-b2b-tiered-oauth">Option 3: TEFCA / HL7 UDAP Security IG (X.509 Trust Communities + <code>hl7-b2b</code> / Tiered OAuth)<a class="heading-anchor" href="#option-3-tefca-hl7-udap-security-ig-x509-trust-communities-hl7-b2b-tiered-oauth" aria-label="Link to section">#</a></h3>
+<p><strong>Target Topologies:</strong> Topology B (B2B Provider ↔ Payer Prior Auth, Provider ↔ Provider Discharge Med-Rec/Referrals, Delegated Review Services) and Topology D (Clinician-in-the-Loop cross-org exchange).
+<strong>Core Idea:</strong> Use the <strong>HL7 FHIR UDAP Security IG (SSRAA)</strong> and <strong>TEFCA Facilitated FHIR</strong> trust stack to eliminate COIN <code>draft-3</code>'s bilateral pre-configuration bottleneck for organizations, while upgrading COIN's fragile <code>authenticated_setup_record</code> URI to a <strong>JWS-signed confirmation</strong> chained to the organization's UDAP X.509 certificate (and verified against the <strong>CMS National Provider Directory</strong>).</p>
+<h4 id="wire-level-sketch-2">Wire-Level Sketch<a class="heading-anchor" href="#wire-level-sketch-2" aria-label="Link to section">#</a></h4>
+<div class="code-block">
+  <div class="code-header"><span>http</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-http"><span class="tok-err"># Step 1: Discover trust community &amp; registration endpoint (or via A2A AgentCard coin-trust/v1)</span>
+<span class="tok-nf">GET</span> <span class="tok-nn">/.well-known/udap</span> <span class="tok-kr">HTTP</span><span class="tok-o">/</span><span class="tok-m">1.1</span>
+<span class="tok-na">Host</span><span class="tok-o">:</span> <span class="tok-l">payer.example.org</span>
+
+# Step 2: Dynamic Client Registration signed with org X.509 cert (x5c) from TEFCA / CMS-Aligned CA
+POST /udap/register HTTP/1.1
+# software_statement JWS signed by Provider Org cert -&gt; verifies CA chain, CRL/OCSP, and CMS NPD NPI
+
+# Step 3: B2B Token Request with hl7-b2b extension (or Tiered OAuth udap_to for named clinician)
+POST /oauth/token HTTP/1.1
+Host: payer.example.org
+# (Over mTLS RFC 8705)
+grant_type=client_credentials
+&amp;client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&amp;client_assertion=&lt;JWS signed by Provider Org cert, with extensions: {
+  "hl7-b2b": {
+    "version": "1",
+    "organization_id": "urn:oid:2.16.840.1.113883.4.6#1234567890",
+    "organization_name": "Mercy General Hospital",
+    "purpose_of_use": ["urn:oid:2.16.840.1.113883.5.8#HPAYMT"],
+    "subject_id": "urn:example:coverage:demo-17",
+    "user_person": { "npi": "1987654321", "role": "ordering-clinician" }
+  }
+}&gt;
+&amp;scope=coin.pa.prepare coin.conversation.write
+</code></pre>
+</div>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// Step 4: Upgraded portable COIN context confirmation (resolving conversation.schema.json gap)</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"participant"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:oid:2.16.840.1.113883.4.6#1234567890"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"actor"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://mercy.example.org/agents/pa-prep-v2"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"confirmed_at"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"2026-11-19T13:55:00Z"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"basis"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"standing_arrangement"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"id"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:tefca:common-agreement"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"standing-arrangement-version"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"2.1"</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"evidence"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"jws_confirmation"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"&lt;RFC 7515 JWS over RFC 8785 JCS(context_without_confirmations) signed with UDAP x5c cert&gt;"</span>
+<span class="tok-w">  </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<ul>
+<li><strong>Pros:</strong> Battle-tested in TEFCA Facilitated FHIR &amp; HL7 FAST/UDAP; eliminates bilateral N×M org registration; maps cleanly to Provider ↔ Payer Prior Auth (CMS-0057-F) and Provider ↔ Provider care transitions; <code>udap_to</code> Tiered OAuth seamlessly brings in clinician home-IdP authentication without cross-site accounts; JWS confirmations eliminate COIN's fragile live-custodian dereference.</li>
+<li><strong>Cons:</strong> Does <strong>not</strong> solve consumer/patient-facing IAL2 workflows or indie apps (X.509 CA onboarding is too heavy for consumer/solo builders); <code>hl7-b2b</code> alone still tends toward coarse organizational trust unless combined with case-scoped authorization artifacts (Option 5).</li>
+<li><strong>Maturity (2026):</strong> <strong>High</strong> (HL7 UDAP Security IG STU2 + TEFCA Facilitated FHIR in active production rollout).</li>
+<li><strong>CMS-Alignment Fit:</strong> <strong>High for B2B / Provider-Payer &amp; TEFCA QHIN alignment</strong> (complemented by Option 1 for consumer access).</li>
+</ul>
+<hr />
+<h3 id="option-4-a2a-native-layered-auth-task-state-auth-required-step-up-binding-coin-on-a2a-trust-profile">Option 4: A2A-Native Layered Auth &amp; <code>TASK_STATE_AUTH_REQUIRED</code> Step-Up Binding (&quot;COIN-on-A2A Trust Profile&quot;)<a class="heading-anchor" href="#option-4-a2a-native-layered-auth-task-state-auth-required-step-up-binding-coin-on-a2a-trust-profile" aria-label="Link to section">#</a></h3>
+<p><strong>Target Topologies:</strong> <strong>All four topologies (A + B + C + D)</strong> in a unified conversational agent protocol.
+<strong>Core Idea:</strong> Instead of reinventing discovery, transport auth, and session handshakes inside a bespoke HTTP binding (as COIN <code>draft-3</code> attempts), run COIN's healthcare exchange semantics as a thin extension pair over <strong>A2A <code>v1.0.1</code> (<code>lf.a2a.v1</code>)</strong>—specifically <code>https://coin-interop.org/a2a/extensions/coin-core/v1</code> and <code>https://coin-interop.org/a2a/extensions/coin-trust/v1</code>. This lets a single agent seamlessly support <strong>unauthenticated Topology A discovery</strong> (public payer criteria) and <strong>dynamically step up via <code>TASK_STATE_AUTH_REQUIRED</code></strong> into Topology B (UDAP B2B), Topology C (IAL2 / <code>cms_smart</code> / OID4VP / SMART launch), or Topology D (human approval / caregiver proxy) the moment a task crosses a PHI or decision boundary.</p>
+<h4 id="wire-level-sketch-aligned-verbatim-with-02-a2a-comparison-and-reframingmd">Wire-Level Sketch (Aligned Verbatim with <code>02-a2a-comparison-and-reframing.md</code>)<a class="heading-anchor" href="#wire-level-sketch-aligned-verbatim-with-02-a2a-comparison-and-reframingmd" aria-label="Link to section">#</a></h4>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// 1. Public, JWS-signed AgentCard at GET /.well-known/agent-card.json</span>
+<span class="tok-c1">//    (Abbreviated ProtoJSON excerpt; see 02-a2a-comparison-and-reframing.md §B.4 for complete AgentCard.)</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"name"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Acme Payer Prior-Auth &amp; Coverage Agent"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"description"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Public Layer-2 coverage criteria lookup and authenticated patient/provider prior authorization exchange."</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"version"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"1.0.0"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"supportedInterfaces"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">    </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"url"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://pa-agent.acme-payer.example.org/a2a"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"protocolBinding"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"HTTP+JSON"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"protocolVersion"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"1.0"</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">  </span><span class="tok-p">],</span>
+<span class="tok-w">  </span><span class="tok-nt">"securitySchemes"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"udap_b2b"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">      </span><span class="tok-nt">"oauth2SecurityScheme"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nt">"flows"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">          </span><span class="tok-nt">"clientCredentials"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nt">"tokenUrl"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://auth.acme-payer.example.org/oauth/token"</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"scopes"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"coin:pa:prepare"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Exchange PA evidence"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"coin:pa:decisions"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Receive PA decisions"</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">          </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">      </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">},</span>
+<span class="tok-w">    </span><span class="tok-nt">"patient_smart"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">      </span><span class="tok-nt">"oauth2SecurityScheme"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nt">"flows"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">          </span><span class="tok-nt">"authorizationCode"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nt">"authorizationUrl"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://auth.acme-payer.example.org/authorize"</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"tokenUrl"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://auth.acme-payer.example.org/oauth/token"</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"pkceRequired"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"scopes"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"patient/Coverage.rs"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Read coverage"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"coin:patient:inquiry"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Patient PA/coverage dialogue"</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">          </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">      </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">},</span>
+<span class="tok-w">    </span><span class="tok-nt">"org_mtls"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"mtlsSecurityScheme"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"description"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"TEFCA / CMS-Aligned UDAP mutual TLS"</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">  </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"skills"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">    </span><span class="tok-p">{</span>
+<span class="tok-w">      </span><span class="tok-nt">"id"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"public-coverage-criteria"</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"name"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Public Layer-2 Medical Necessity Criteria Lookup"</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"description"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Returns public, non-PHI medical necessity criteria and policy revisions under CMS-0057-F."</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"tags"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"prior-authorization"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"public-criteria"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"no-phi"</span><span class="tok-p">],</span>
+<span class="tok-w">      </span><span class="tok-nt">"securityRequirements"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[]</span>
+<span class="tok-w">    </span><span class="tok-p">},</span>
+<span class="tok-w">    </span><span class="tok-p">{</span>
+<span class="tok-w">      </span><span class="tok-nt">"id"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"patient-specific-pa"</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"name"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Patient-Specific Prior Authorization Exchange"</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"description"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Authenticated evidence preparation, clarification, and decision reporting for a specific member."</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"tags"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"prior-authorization"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"phi"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"cms-0057-f"</span><span class="tok-p">],</span>
+<span class="tok-w">      </span><span class="tok-nt">"securityRequirements"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">        </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"schemes"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"udap_b2b"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"list"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"coin:pa:prepare"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">},</span><span class="tok-w"> </span><span class="tok-nt">"org_mtls"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"list"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[]</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">        </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"schemes"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"patient_smart"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"list"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"coin:patient:inquiry"</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">      </span><span class="tok-p">]</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">  </span><span class="tok-p">],</span>
+<span class="tok-w">  </span><span class="tok-nt">"capabilities"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"extensions"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">      </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"uri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://coin-interop.org/a2a/extensions/coin-core/v1"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"required"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">      </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nt">"uri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"required"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"params"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">          </span><span class="tok-nt">"trustFrameworks"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"https://cms.gov/trust/cms-aligned-network/v1"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"https://udap.org/profiles/b2b/v1"</span><span class="tok-p">],</span>
+<span class="tok-w">          </span><span class="tok-nt">"acceptedAssuranceLevels"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nt">"patientDirected"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"ial"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"IAL2"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"aal"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"AAL2"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"fal"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"FAL2"</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">            </span><span class="tok-nt">"b2bOrg"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"orgTrust"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"udap-x509-mtls"</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">          </span><span class="tok-p">},</span>
+<span class="tok-w">          </span><span class="tok-nt">"acceptedIssuers"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"https://api.id.me/oidc"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"https://auth.clearme.com"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"https://secure.login.gov"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"https://trust-anchor.udap.example.org"</span><span class="tok-p">],</span>
+<span class="tok-w">          </span><span class="tok-nt">"acceptedRequestIssuers"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"https://consent-broker.cms-aligned.example.gov"</span><span class="tok-p">],</span>
+<span class="tok-w">          </span><span class="tok-nt">"delegationModes"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"rfc8693-act"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"smart-on-fhir-patient"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"hl7-b2b-user-assertion"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"cms-smart"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"permission-ticket"</span><span class="tok-p">],</span>
+<span class="tok-w">          </span><span class="tok-nt">"stepUpMethods"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"smart-oauth-pkce"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"oid4vp-ial2-sd-jwt"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"signed-consent-ticket"</span><span class="tok-p">]</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">      </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">]</span>
+<span class="tok-w">  </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"signatures"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"protected"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"&lt;JWS header&gt;"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"signature"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"&lt;RFC 7515 JWS over RFC 8785 JCS(AgentCard)&gt;"</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-p">]</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// 2. Dynamic Step-Up when conversation moves from public criteria to patient PHI</span>
+<span class="tok-c1">// Server transitions Task to TASK_STATE_AUTH_REQUIRED with structured challenge:</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"id"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"task-pa-8821"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"contextId"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"ctx-opaque-7c31"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"status"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"state"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"TASK_STATE_AUTH_REQUIRED"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"message"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">      </span><span class="tok-nt">"messageId"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"msg-stepup-01"</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"role"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"ROLE_AGENT"</span><span class="tok-p">,</span>
+<span class="tok-w">      </span><span class="tok-nt">"extensions"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span><span class="tok-p">],</span>
+<span class="tok-w">      </span><span class="tok-nt">"parts"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[{</span><span class="tok-w"> </span><span class="tok-nt">"text"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"Public criteria retrieved. Patient-specific coverage check requires IAL2/AAL2 verification or SMART authorization."</span><span class="tok-w"> </span><span class="tok-p">}],</span>
+<span class="tok-w">      </span><span class="tok-nt">"metadata"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nt">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">          </span><span class="tok-nt">"authChallenge"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nt">"requiredAssurance"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"ial"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"IAL2"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"aal"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"AAL2"</span><span class="tok-w"> </span><span class="tok-p">},</span>
+<span class="tok-w">            </span><span class="tok-nt">"purposeOfUse"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"PATRQT"</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"methods"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"oid4vp-ial2-sd-jwt"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"signed-consent-ticket"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"smart-oauth-pkce"</span><span class="tok-p">],</span>
+<span class="tok-w">            </span><span class="tok-nt">"presentationRequestUri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://auth.acme-payer.example.org/oid4vp/req/991a"</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"redirectUri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://consent-broker.cms-aligned.example.gov/authorize?req=991a"</span><span class="tok-p">,</span>
+<span class="tok-w">            </span><span class="tok-nt">"expiresAt"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"2026-11-19T14:15:00Z"</span>
+<span class="tok-w">          </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">      </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">  </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// 3. Resumed Message carrying delegated trust metadata (transport carries DPoP/OAuth token)</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"messageId"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"msg-resume-02"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"contextId"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"ctx-opaque-7c31"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"role"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"ROLE_USER"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"extensions"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span><span class="tok-p">],</span>
+<span class="tok-w">  </span><span class="tok-nt">"parts"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span>
+<span class="tok-w">    </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"text"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"IAL2/AAL2 verification and consent completed; proceed with member-specific coverage eligibility check."</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">  </span><span class="tok-p">],</span>
+<span class="tok-w">  </span><span class="tok-nt">"metadata"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"https://coin-interop.org/a2a/extensions/coin-trust/v1"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">      </span><span class="tok-nt">"delegation"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nt">"actingOnBehalfOf"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:broker:patient:opaque-9f8a"</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"tokenClaimRef"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"rfc8693:act"</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"permissionTicket"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:consent:cms-aligned:ticket-2026-0042"</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nt">"patientMatchContext"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nt">"matchScope"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"broker-opaque-id"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nt">"issuer"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://network-broker.example.org"</span><span class="tok-w"> </span><span class="tok-p">}</span>
+<span class="tok-w">      </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">  </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<p><em>(Failures return standard <code>google.rpc.ErrorInfo</code> with <code>domain: &quot;coin-interop.org&quot;</code> and reason codes <code>INSUFFICIENT_ASSURANCE_LEVEL</code>, <code>DELEGATION_INVALID</code>, <code>CONSENT_REQUIRED</code>, <code>PATIENT_MATCH_AMBIGUOUS</code>, <code>PURPOSE_NOT_AUTHORIZED</code>, or <code>MESSAGE_ID_CONFLICT</code>.)</em></p>
+<ul>
+<li><strong>Pros:</strong> Solves Topology A → B/C/D progressive trust natively on one wire protocol; eliminates COIN's manifest/setup/security omissions by inheriting A2A <code>v1.0.1</code> <code>securitySchemes</code>, per-skill <code>securityRequirements</code>, signed <code>AgentCard</code> (already using JCS+JWS!), and <code>TASK_STATE_AUTH_REQUIRED</code>; cleanly composes with Options 1, 2, 3, and 5 as pluggable auth backends.</li>
+<li><strong>Cons:</strong> A2A <code>v1.0.1</code> deliberately delegates actual token issuance/verification to OAuth/OIDC/mTLS middleware—so <code>coin-trust/v1</code> still depends on selecting concrete token profiles (Options 1/2/3/5) and requires enforcing A2A's security isolation invariant (never harvesting or blindly forwarding credentials across chained tasks).</li>
+<li><strong>Maturity (2026):</strong> <strong>Moderate-High</strong> (A2A <code>v1.0.1</code> released May 2026; <code>coin-trust/v1</code> is a clean, minimal profile extension ready for HL7 Connectathon / Argonaut piloting).</li>
+<li><strong>CMS-Alignment Fit:</strong> <strong>Very High (Best unified protocol container for CMS-0057-F + CMS-Aligned Networks).</strong></li>
+</ul>
+<hr />
+<h3 id="option-5-dual-track-patient-first-hybrid-direct-smart-escape-hatch-portable-permission-tickets">Option 5: Dual-Track Patient-First Hybrid (Direct SMART Escape Hatch + Portable Permission Tickets)<a class="heading-anchor" href="#option-5-dual-track-patient-first-hybrid-direct-smart-escape-hatch-portable-permission-tickets" aria-label="Link to section">#</a></h3>
+<p><strong>Target Topologies:</strong> Topology C (Indie / Patient-Owned Agents &amp; RLS-Failure Fallback) and Topology B/D (Fine-Grained Case-Scoped Authorization: Referrals, Public Health Loopback, Research, Caregivers).
+<strong>Core Idea:</strong> Directly addresses two structural risks highlighted across Josh Mandel's work (<a href="https://joshuamandel.com/blog/posts/authorization-as-a-network-scaling-problem/"><em>Authorization as a Network Scaling Problem</em></a>, <em>Health Skillz</em>, <em>Interoperability vs. Absorption</em>):</p>
+<ol>
+<li><strong>Never make QHIN/CSP/App-Library intermediation the <em>only</em> door.</strong> Every provider/payer COIN or A2A endpoint must retain a <strong>direct SMART on FHIR (OAuth2 PKCE) escape hatch</strong> so a patient running a local/indie agent—or hitting a zero-match RLS failure after CLEAR/ID.me proofing—can authenticate directly at their portal and talk to the endpoint without gatekeepers.</li>
+<li><strong>Replace binary B2B/app trust with portable, case-scoped Permission Tickets (Argonaut / SMART Permission Tickets / Patient Trust Authorities).</strong> When a referral is created, a reportable condition is filed, a prior-auth episode opens, or a patient enrolls in a study or designates a caregiver, the originating authority mints a short-lived, revocable, signed <strong>Permission Ticket</strong> scoped strictly to <em>that specific task/case/patient/time-window</em>. The recipient presents that ticket on COIN or A2A calls—eliminating both blanket &quot;trust me for all patients&quot; B2B queries and site-by-site admin configuration.</li>
+</ol>
+<h4 id="wire-level-sketch-3">Wire-Level Sketch<a class="heading-anchor" href="#wire-level-sketch-3" aria-label="Link to section">#</a></h4>
+<div class="code-block">
+  <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
+  <pre><code class="language-json"><span class="tok-c1">// Signed SMART Permission Ticket (carried via OAuth token exchange or coin-trust/v1 delegation.permissionTicket)</span>
+<span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">"iss"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://trust-issuer.example.org"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"jti"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:uuid:7f21c3a0-91b4-4d6e-a12f-9083a2210b4c"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"iat"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-mi">1795010000</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"exp"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-mi">1795614800</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"sub"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:issuer:patient:opaque-9f8a"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"purpose_of_use"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"REFERRAL"</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">"authorized_scope"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"target_orgs"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"urn:oid:2.16.840.1.113883.4.6#1234567890"</span><span class="tok-p">],</span>
+<span class="tok-w">    </span><span class="tok-nt">"resources"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"ServiceRequest/ref-442"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"DiagnosticReport?category=LAB&amp;date=ge2026-05-01"</span><span class="tok-p">],</span>
+<span class="tok-w">    </span><span class="tok-nt">"actions"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s2">"coin:request"</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">"coin:supply"</span><span class="tok-p">]</span>
+<span class="tok-w">  </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"delegated_to"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"participant"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"urn:example:cbo:local-food-bank-or-specialist"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"actor_jkt"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"k9pL2...DPoP-thumbprint"</span>
+<span class="tok-w">  </span><span class="tok-p">},</span>
+<span class="tok-w">  </span><span class="tok-nt">"issuance_evidence"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nt">"captured_at"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"2026-11-19T13:50:00Z"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"aal"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"AAL2"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"patient_audit_uri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://trust-issuer.example.org/patient/disclosures/7f21c3a0"</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nt">"status_list_uri"</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">"https://trust-issuer.example.org/status/tickets#4091"</span>
+<span class="tok-w">  </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+</code></pre>
+</div>
+<ul>
+<li><strong>Pros:</strong> Solves the <strong>network authorization scaling problem</strong> (fine-grained, non-binary, case-scoped trust without bilateral admin screens); prevents vendor &quot;absorption&quot; and keeps indie/patient-owned agents viable; provides graceful degradation when IAL2+RLS matching fails; natively encodes revocation (<code>status_list_uri</code>) and patient audit visibility (<code>patient_audit_uri</code>).</li>
+<li><strong>Cons:</strong> SMART Permission Tickets are still an emerging 2026 Argonaut / ecosystem design pattern (not yet a balloted HL7 normative standard); requires data holders to support both federated and direct OAuth paths.</li>
+<li><strong>Maturity (2026):</strong> <strong>Hybrid</strong> (Direct SMART on FHIR PKCE is <strong>Very High / Universal</strong> via ONC HTI-1/Cures certification; portable Permission Tickets are <strong>Early / 2026 Argonaut incubation</strong>).</li>
+<li><strong>CMS-Alignment Fit:</strong> <strong>High (Directly complements CMS-Aligned Networks &amp; Patient Preferences/Consent Workgroup).</strong></li>
+</ul>
+<hr />
+<h3 id="comparative-decision-matrix-across-all-five-options">Comparative Decision Matrix Across All Five Options<a class="heading-anchor" href="#comparative-decision-matrix-across-all-five-options" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Criterion</th>
+<th style="text-align:left">Opt 1: Federated <code>cms_smart</code> + IAL2 + Software Statements</th>
+<th style="text-align:left">Opt 2: OpenID4VP 1.0 + SD-JWT + RFC 8693</th>
+<th style="text-align:left">Opt 3: TEFCA / HL7 UDAP (<code>hl7-b2b</code> / <code>udap_to</code>)</th>
+<th style="text-align:left">Opt 4: COIN-on-A2A Layered Auth + Step-Up</th>
+<th style="text-align:left">Opt 5: Direct SMART Fallback + Permission Tickets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Primary Topologies</strong></td>
+<td style="text-align:left">C (Patient-Directed via Network/Broker)</td>
+<td style="text-align:left">C, D (Privacy-First Patient, Caregiver, Multi-Hop Agent)</td>
+<td style="text-align:left">B, D (B2B PA, Referrals, Clinician-in-Loop)</td>
+<td style="text-align:left"><strong>A, B, C, D</strong> (Unified Protocol Container)</td>
+<td style="text-align:left">C (Indie/Fallback), B/D (Case-Scoped Referrals/Research)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Core Wire Standards</strong></td>
+<td style="text-align:left">OAuth2 <code>client_credentials</code>, <code>private_key_jwt</code>, DPoP, OIDC IAL2, RFC 7591 Software Statement</td>
+<td style="text-align:left">OpenID4VP 1.0, RFC 9901 SD-JWT, RFC 8693 (<code>act</code>), DPoP</td>
+<td style="text-align:left">HL7 UDAP Security IG, X.509, mTLS (RFC 8705), <code>hl7-b2b</code>, <code>udap_to</code>, JWS</td>
+<td style="text-align:left">A2A <code>v1.0.1</code> <code>securitySchemes</code>, signed <code>AgentCard</code>, <code>coin-trust/v1</code>, <code>TASK_STATE_AUTH_REQUIRED</code></td>
+<td style="text-align:left">SMART App Launch (PKCE) + Signed Permission Tickets + Status List</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Satisfies NIST IAL2/AAL2?</strong></td>
+<td style="text-align:left">Yes (CSP OIDC <code>id_token</code>)</td>
+<td style="text-align:left">Yes (Wallet SD-JWT + <code>kb-jwt</code>; SP 800-63C-4)</td>
+<td style="text-align:left">Optional (Provider IAL2+AAL2 + NPD for Treatment)</td>
+<td style="text-align:left">Yes (negotiates Opt 1, 2, or 5 dynamically)</td>
+<td style="text-align:left">SMART uses portal login; Tickets bind fresh AAL2/IAL2</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Solves Request Issuance Trust?</strong></td>
+<td style="text-align:left">Yes (when paired w/ Request Issuer receipt)</td>
+<td style="text-align:left">Strong (wallet displays exact DCQL claims)</td>
+<td style="text-align:left">N/A for B2B; policy-driven</td>
+<td style="text-align:left">Yes (exposes <code>acceptedRequestIssuers</code> &amp; step-up)</td>
+<td style="text-align:left">Yes (portal consent locally; issuer audit URI in ticket)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Solves Autonomous Agent Delegation?</strong></td>
+<td style="text-align:left">Partial (app-level; add RFC 8693 <code>act</code> for sub-agents)</td>
+<td style="text-align:left"><strong>Strong</strong> (native RFC 8693 <code>act</code> + <code>cnf</code> + caregiver VC)</td>
+<td style="text-align:left">Partial (org-level <code>hl7-b2b</code>; add <code>act</code> for agent identity)</td>
+<td style="text-align:left"><strong>Strong</strong> (carries <code>delegation</code> metadata + step-up gates)</td>
+<td style="text-align:left"><strong>Strong</strong> (ticket strictly bounds task/case/TTL)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Solves Patient Matching?</strong></td>
+<td style="text-align:left">Broker/Responder matches IAL2 demographics → opaque ID</td>
+<td style="text-align:left">Responder matches selectively disclosed claims → opaque ID</td>
+<td style="text-align:left">Coverage/Member ID + demographic cross-walk</td>
+<td style="text-align:left">Supports opaque ID + <code>PATIENT_MATCH_AMBIGUOUS</code> clarification</td>
+<td style="text-align:left">Direct SMART solves natively (portal login); Tickets carry verified subject</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Solves B2B Org Trust?</strong></td>
+<td style="text-align:left">No (consumer app focus)</td>
+<td style="text-align:left">Partial (needs org issuer trust)</td>
+<td style="text-align:left"><strong>Strong</strong> (UDAP X.509 + TEFCA + CMS NPD)</td>
+<td style="text-align:left"><strong>Strong</strong> (delegates to Opt 3 per skill)</td>
+<td style="text-align:left">Partial (for non-clinical/CBO referrals without BAA)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Open to Indie / Local Agents?</strong></td>
+<td style="text-align:left">Only via Certified Request Issuer</td>
+<td style="text-align:left">Yes (if wallet/verifier allows public clients)</td>
+<td style="text-align:left">No (X.509 CA + QHIN barrier)</td>
+<td style="text-align:left">Yes (supports multi-scheme skills incl. SMART)</td>
+<td style="text-align:left"><strong>Yes (Core Design Goal)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026 Maturity</strong></td>
+<td style="text-align:left">High</td>
+<td style="text-align:left">Moderate / Emerging</td>
+<td style="text-align:left">High</td>
+<td style="text-align:left">Moderate-High</td>
+<td style="text-align:left">High (SMART) / Early (Tickets)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CMS-Alignment Fit</strong></td>
+<td style="text-align:left"><strong>Primary (Consumer)</strong></td>
+<td style="text-align:left"><strong>Strategic (2027+)</strong></td>
+<td style="text-align:left"><strong>Primary (B2B/TEFCA)</strong></td>
+<td style="text-align:left"><strong>Primary (Protocol Layer)</strong></td>
+<td style="text-align:left"><strong>Critical Complement</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6-scenario-walkthrough-why-prior-auth-trial-matching-guideline-consult-cardiology-consult">6. Scenario Walkthrough: Why Prior Auth ≠ Trial Matching ≠ Guideline Consult ≠ Cardiology Consult<a class="heading-anchor" href="#6-scenario-walkthrough-why-prior-auth-trial-matching-guideline-consult-cardiology-consult" aria-label="Link to section">#</a></h2>
+<p>Abstract security matrices hide how sharply trust requirements diverge across real clinical workflows. Walking the four concrete healthcare scenarios through our topology and option set shows why <strong>no single identity mechanism (and certainly not &quot;just require IAL2&quot;) works across all four</strong>:</p>
+<h3 id="comparative-summary-across-the-four-use-cases">Comparative Summary Across the Four Use Cases<a class="heading-anchor" href="#comparative-summary-across-the-four-use-cases" aria-label="Link to section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Dimension</th>
+<th style="text-align:left">1. Prior Authorization (Provider ↔ Payer)</th>
+<th style="text-align:left">2. Clinical Trial Matching (Patient/Clinician ↔ Sponsor/Trial)</th>
+<th style="text-align:left">3. Guideline Consultation (Clinician ↔ Medical Society Agent)</th>
+<th style="text-align:left">4. Specialist Clinical Consult (PCP/Hospitalist ↔ Cardiology)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Topology Path</strong></td>
+<td style="text-align:left"><strong>A → B → D</strong> (Public criteria → B2B PA exchange → HITL filing/decision)</td>
+<td style="text-align:left"><strong>A → C → D</strong> (Public criteria → Patient-directed EHR pull + minimal disclosure → explicit enrollment opt-in)</td>
+<td style="text-align:left"><strong>A</strong> (Public / subscription rules &amp; de-identified Q&amp;A; <strong>no PHI</strong>)</td>
+<td style="text-align:left"><strong>B + D</strong> (Cross-org Treatment eConsult + case-scoped pullback + HITL order sign-off)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HIPAA / Legal Basis</strong></td>
+<td style="text-align:left">HIPAA Payment (<code>HPAYMT</code>) + CMS-0057-F</td>
+<td style="text-align:left"><strong>Not HIPAA TPO</strong> (sponsor often non-covered entity); HIPAA Right of Access + explicit patient authorization</td>
+<td style="text-align:left">Public clinical knowledge / society license (no PHI disclosure)</td>
+<td style="text-align:left">HIPAA Treatment (<code>TREAT</code>) + CMS-Aligned / TEFCA Treatment</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Where IAL2 Applies (and Where It Doesn't)</strong></td>
+<td style="text-align:left"><strong>Does NOT apply</strong> to patient (backend workflow); optional for individual clinician portal fallback.</td>
+<td style="text-align:left">Applies to <strong>patient pulling own EHR records</strong> (CMS-Aligned Network / TEFCA IAS); <strong>must NOT</strong> force identity disclosure to trial sponsor during screening.</td>
+<td style="text-align:left"><strong>Must NOT</strong> send patient IAL2 (privacy violation / over-collection). Optional clinician entitlement check only.</td>
+<td style="text-align:left"><strong>Provider IAL2 + AAL2 + CMS NPD NPI</strong> (for direct clinician cross-network access) rather than patient IAL2.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Primary Options</strong></td>
+<td style="text-align:left"><strong>Opt 4</strong> (<code>coin-trust/v1</code> step-up) + <strong>Opt 3</strong> (UDAP <code>hl7-b2b</code> / mTLS / NPD)</td>
+<td style="text-align:left"><strong>Opt 1</strong> (<code>cms_smart</code> + Request Issuer) or <strong>Opt 5</strong> (SMART fallback) for EHR pull + <strong>Opt 2</strong> (SD-JWT selective disclosure) for sponsor</td>
+<td style="text-align:left"><strong>Opt 4</strong> (<code>securityRequirements: []</code> or subscription <code>httpAuthSecurityScheme</code>)</td>
+<td style="text-align:left"><strong>Opt 3</strong> (UDAP / <code>udap_to</code> + NPD) + <strong>Opt 5</strong> (Referral Permission Ticket) + <strong>Opt 4</strong> (HITL step-up)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Hardest Trust Seam</strong></td>
+<td style="text-align:left">Proving org/payer authority, matching member coverage, binding automated approval / human review (<code>#coin-pa-decisions</code>).</td>
+<td style="text-align:left">Preventing sponsor over-collection &amp; re-identification; trustworthy Request Issuance for longitudinal research consent.</td>
+<td style="text-align:left">Preventing accidental PHI leakage into a non-BAA external guideline agent.</td>
+<td style="text-align:left">Avoiding blanket cross-org chart fishing without bilateral BAA; ensuring provisional specialist agent advice never silently alters clinical orders.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="61-scenario-1-prior-authorization-provider-agent-payer-agent">6.1 Scenario 1: Prior Authorization (Provider Agent ↔ Payer Agent)<a class="heading-anchor" href="#61-scenario-1-prior-authorization-provider-agent-payer-agent" aria-label="Link to section">#</a></h3>
+<p><em>Workflow:</em> Provider prepares a lumbar MRI or specialty infusion PA under CMS-0057-F, clarifies ambiguous medical-necessity criteria, supplies targeted clinical notes, and receives a formal determination.</p>
+<ol>
+<li><strong>Turn 1 — Public Policy Discovery (Topology A, Option 4):</strong> Provider agent fetches payer's JWS-signed <code>/.well-known/agent-card.json</code> and calls <code>public-coverage-criteria</code> (<code>securityRequirements: []</code>) to retrieve Layer-2 clinical necessity criteria. <strong>No patient identity, no IAL2, no bilateral setup.</strong></li>
+<li><strong>Turn 2 — Patient-Specific Preparation &amp; Evidence Exchange (Topology B, Option 3 + Option 4):</strong> Crossing into patient-specific coverage verification and chart evidence triggers <code>TASK_STATE_AUTH_REQUIRED</code> (or upfront B2B auth). Provider agent authenticates via <strong>HL7 UDAP <code>client_credentials</code> + mTLS + <code>hl7-b2b</code></strong> (<code>organization_id</code> NPI verified in CMS NPD, <code>purpose_of_use: HPAYMT</code>, <code>actor</code> URI of provider agent). Patient identity is resolved via <strong>member/coverage ID + demographics</strong> (<code>patientMatchContext</code>); an ambiguous match returns <code>PATIENT_MATCH_AMBIGUOUS</code> (<code>google.rpc.ErrorInfo</code>), limiting the turn strictly to identity clarification (preserving COIN <code>#coin-pa-context</code>).</li>
+<li><strong>Turn 3 — Submission, Automated Approval, or Peer-to-Peer Escalation (Topology D):</strong> Neither COIN receipts nor A2A task <code>completed</code> state constitutes a PA filing or coverage decision. Moving from <code>pa.prepare</code> to formal submission or recording a payer determination requires explicit <code>actor</code> delegation (<code>rfc8693:act</code>) and a linked human/delegated authority record (<code>#coin-pa-decisions</code>).</li>
+<li><strong>Why IAL2 fails here:</strong> Asking a patient to complete a live ID.me/CLEAR liveness ceremony so their oncologist's EHR can run a prior-auth check breaks clinical workflow; trust here is <strong>organizational + NPI + coverage-scoped B2B</strong>.</li>
+</ol>
+<h3 id="62-scenario-2-clinical-trial-matching-patient-directed-or-clinician-agent-trial-sponsor-agent">6.2 Scenario 2: Clinical Trial Matching (Patient-Directed or Clinician Agent ↔ Trial / Sponsor Agent)<a class="heading-anchor" href="#62-scenario-2-clinical-trial-matching-patient-directed-or-clinician-agent-trial-sponsor-agent" aria-label="Link to section">#</a></h3>
+<p><em>Workflow:</em> A patient with Type 2 diabetes (or rare disease) uses an AI agent of their choice to screen eligibility across multiple clinical trial agents and optionally share verified eligibility evidence with a trial site.</p>
+<ol>
+<li><strong>Turn 1 — Anonymous Protocol Screening (Topology A, Option 4):</strong> The patient's agent queries Trial Agent's public <code>trial-eligibility-screening</code> skill (<code>securityRequirements: []</code>) with <strong>zero PII</strong> (only non-identifying clinical predicates: <em>&quot;T2DM, HbA1c 8.5%, age 50–55, no prior GLP-1 contraindication&quot;</em>).</li>
+<li><strong>Turn 2 — Patient-Directed Record Pull from EHRs (Topology C, Option 1 + Option 5 Fallback):</strong> To confirm recent HbA1c, eGFR, and pathology from two hospitals, the patient's agent pulls records from a <strong>CMS-Aligned Network</strong> using <strong>Option 1</strong> (CMS Software Statement + <code>private_key_jwt</code> + DPoP + CSP <strong>IAL2+AAL2</strong> token + <strong>Certified Request Issuer</strong> consent receipt showing the patient authorized <em>&quot;labs &amp; diagnoses from last 12 months for trial screening&quot;</em>). If RLS returns zero matches (the real-world <em>Health Skillz</em> failure mode) or the patient runs a self-hosted indie agent, the flow degrades cleanly to <strong>Option 5 (direct SMART on FHIR PKCE)</strong>.</li>
+<li><strong>Turn 3 — Privacy-Preserving Verification to Sponsor (Topology C → D, Option 2 + Option 4 Step-Up):</strong> Because the trial sponsor is typically <em>not</em> a HIPAA Covered Entity, the patient's agent should <strong>not</strong> dump a full C-CDA or patient IAL2 token to the sponsor. Instead, it presents a selectively disclosed <strong>RFC 9901 SD-JWT</strong> (verifying issuer-signed HbA1c = 8.5% and eGFR while redacting name, MRN, address, and unrelated notes, preserving FHIR modifier safety). Only if the patient matches and explicitly approves enrollment referral does the agent step through <strong><code>TASK_STATE_AUTH_REQUIRED</code></strong> (fresh AAL2) to release contact info or mint a longitudinal, revocable <strong>Permission Ticket (Option 5)</strong> for the trial site.</li>
+<li><strong>Why Trial Matching ≠ Prior Auth:</strong> There is no HIPAA TPO right for a sponsor to pull charts; <strong>IAL2 belongs on the patient-to-EHR read leg</strong>, paired with <strong>Trustworthy Request Issuance</strong> and <strong>SD-JWT selective disclosure</strong> on the patient-to-sponsor leg.</li>
+</ol>
+<h3 id="63-scenario-3-guideline-consultation-clinician-agent-medical-society-specialty-guideline-agent">6.3 Scenario 3: Guideline Consultation (Clinician Agent ↔ Medical Society / Specialty Guideline Agent)<a class="heading-anchor" href="#63-scenario-3-guideline-consultation-clinician-agent-medical-society-specialty-guideline-agent" aria-label="Link to section">#</a></h3>
+<p><em>Workflow:</em> A clinician's agent queries a specialty society RAG agent (e.g., 2025 ESC/EACTS Cardiology Guidelines) about post-catheterization PCI management for a complex lesion, going through multi-turn clarifying questions (<em>&quot;What is the proximal LAD stenosis % and LVEF?&quot;</em>).</p>
+<ol>
+<li><strong>Turn 1–N — Public or Subscription Clinical Reasoning Without PHI (Topology A, Option 4):</strong> The guideline agent advertises <code>securityRequirements: []</code> (open society guideline) or a simple institutional/clinician license token (<code>oauth2SecurityScheme</code> / <code>httpAuthSecurityScheme</code> verified via CMS NPD NPI for licensed-clinician tiers).</li>
+<li><strong>Strict Data Minimization Boundary (Axis 6):</strong> <strong>Patient identity (IAL2, name, DOB, MRN) must NEVER cross the wire</strong> in a standard guideline consult. The clinician's local harness/agent fetches FHIR data internally via SMART on FHIR/MCP, strips identifiers, and sends only de-identified clinical parameters (<em>&quot;proximal LAD 90% stenosis, LVEF 55%, recent DES&quot;</em>).</li>
+<li><strong>Conditional Step-Up Only If Institutional BAA Applies:</strong> If a health system deploys a private, BAA-covered guideline/CDS agent that <em>is</em> authorized to inspect identifiable charts directly, it advertises <code>udap_b2b</code> + <code>org_mtls</code> in <code>securitySchemes</code> and verifies explicit institutional scope—never relying on patient IAL2.</li>
+<li><strong>Why Guideline Consult ≠ Cardiology Consult / PA:</strong> Injecting patient identity or IAL2 into a medical-society guideline lookup actively <em>degrades</em> privacy and adds pointless friction.</li>
+</ol>
+<h3 id="64-scenario-4-specialist-clinical-consultation-pcp-hospitalist-agent-cardiology-specialist-agent">6.4 Scenario 4: Specialist Clinical Consultation (PCP / Hospitalist Agent ↔ Cardiology Specialist Agent)<a class="heading-anchor" href="#64-scenario-4-specialist-clinical-consultation-pcp-hospitalist-agent-cardiology-specialist-agent" aria-label="Link to section">#</a></h3>
+<p><em>Workflow:</em> A rural PCP's agent initiates an asynchronous eConsult with an academic medical center's Cardiology Specialist Agent for chest pain / post-discharge medication discrepancy; the specialist agent asks diagnostic sub-questions (ECG, troponin trend, echocardiogram), offers provisional clinical guidance, and escalates to a human cardiologist.</p>
+<ol>
+<li><strong>Turn 1 — Cross-Org Treatment Authentication Without Bilateral BAA (Topology B, Option 3 + CMS NPD):</strong> The PCP and academic cardiology center have no pre-configured bilateral integration. The PCP's agent authenticates via <strong>HL7 UDAP (<code>hl7-b2b</code>, <code>purpose_of_use: TREAT</code>)</strong> anchored in a TEFCA / CMS-Aligned Network trust community—or, for a solo/rural clinician without enterprise PKI, via <strong>CMS-Aligned Provider IAL2 + AAL2 + CMS National Provider Directory (NPD) active-NPI verification</strong> (<code>udap_to</code> Tiered OAuth).</li>
+<li><strong>Turn 2 — Case-Scoped Clinical Pullback via Referral Permission Ticket (Topology B → D, Option 5):</strong> When the Cardiology Agent needs clarifying sub-items (the prior echocardiogram and 6-month med list), blanket network-wide Treatment queries raise hospital over-access concerns. Instead, the PCP's opening consult carries a <strong>Referral Permission Ticket (Option 5)</strong> scoped strictly to <em>this patient</em>, <em>this consult <code>ServiceRequest</code></em>, and <em>relevant cardiac data classes</em> with a 14-day TTL and revocation handle—giving the Cardiology Agent narrow, auditable pullback authority without local EHR accounts.</li>
+<li><strong>Turn 3 — Provisional Advice &amp; Mandatory Clinician HITL Boundary (Topology D, Option 4):</strong> Throughout embedded diagnostic subpaths, every message carries <code>delegation</code> (<code>actingOnBehalfOf</code> = PCP / Cardiologist NPI, <code>tokenClaimRef = rfc8693:act</code>) so both sides know which statements are LLM-drafted synthesis vs. attending-cardiologist sign-off. When the consultation transitions from provisional advice to a concrete treatment/order recommendation or formal consult note, <strong><code>TASK_STATE_AUTH_REQUIRED</code> (or explicit HITL approval artifact)</strong> requires fresh clinician AAL2 sign-off before committing to the patient's chart—and emits an immutable disclosure receipt visible in the patient's audit log.</li>
+<li><strong>Why Cardiology Consult ≠ Prior Auth &amp; ≠ Guideline Consult:</strong> Unlike Guideline Consult, it carries live PHI requiring Treatment authority and cross-org patient matching; unlike Prior Auth, it relies on <strong>Provider/Clinician identity (UDAP/NPD/Provider IAL2)</strong> and <strong>case-scoped Referral Permission Tickets</strong> rather than payer coverage/HPAYMT contracts, and requires <strong>clinician-in-the-loop accountability</strong> across fluid diagnostic subpaths.</li>
+</ol>
+<hr />
+<h2 id="7-concrete-mapping-onto-both-coin-as-written-and-coin-on-a2a">7. Concrete Mapping onto Both COIN-as-Written and COIN-on-A2A<a class="heading-anchor" href="#7-concrete-mapping-onto-both-coin-as-written-and-coin-on-a2a" aria-label="Link to section">#</a></h2>
+<h3 id="71-minimal-wire-additions-required-for-mitre-coin-draft-3-as-written">7.1 Minimal Wire Additions Required for MITRE COIN <code>draft-3</code> (As Written)<a class="heading-anchor" href="#71-minimal-wire-additions-required-for-mitre-coin-draft-3-as-written" aria-label="Link to section">#</a></h3>
+<p>If an ecosystem deploys MITRE's native HTTP/JSON binding (<code>urn:coin:binding:http-json</code>, <code>draft-3</code>) without rebasing on A2A, <strong>six surgical changes</strong> are required to close its identity and CMS-alignment gaps without breaking its core message semantics:</p>
+<ol>
+<li><strong>Public/Layered <code>GET /coin/v1/manifest</code> (<code>static/schemas/http.schema.json#L16-L97</code>):</strong> Allow unauthenticated discovery for public capabilities and add an optional <code>security</code> / <code>trust</code> object declaring supported OAuth/OIDC/UDAP/mTLS endpoints, <code>trust_frameworks</code>, <code>accepted_assurance_levels</code>, <code>csps</code>, and <code>accepted_request_issuers</code>.</li>
+<li><strong>Concrete Transport Auth Profile on <code>POST /coin/v1/messages</code> (<code>#coin-http-security</code>):</strong> Normatively profile two interoperable auth modes rather than leaving auth undefined:
+<ul>
+<li><em>B2B Mode:</em> mTLS (RFC 8705) + UDAP <code>client_credentials</code> (<code>hl7-b2b</code>) / OAuth2 Bearer or DPoP access token.</li>
+<li><em>Patient-Directed Mode:</em> <code>Authorization: DPoP &lt;access_token&gt;</code> (RFC 9449) minted via Option 1 (<code>cms_smart</code> + IAL2 + Request Issuer receipt), Option 2 (OpenID4VP + RFC 8693 <code>act</code>), or Option 5 (SMART PKCE).</li>
+</ul>
+</li>
+<li><strong>Fix the <code>conversation.schema.json</code> Confirmation Contradiction (<code>static/schemas/conversation.schema.json#L353-L366</code>):</strong> Expand <code>confirmation.evidence</code> (<code>oneOf</code>) to allow inline <strong>RFC 7515 JWS signatures</strong> over <code>JCS(context_without_confirmations)</code> alongside <code>authenticated_setup_record</code> URIs, matching <code>content/exchange-protocol/index.md#L533</code> and enabling offline/cross-network verification.</li>
+<li><strong>Standardize a Context Setup Endpoint (or Embed Signed Contexts):</strong> Close <code>#coin-http-setup</code>'s non-interoperable gap by defining <code>POST /coin/v1/contexts</code> (or allowing a UDAP/Permission-Ticket-signed context bundle to bootstrap a conversation without a bespoke bilateral setup channel).</li>
+<li><strong>Make <code>actor</code> Required &amp; Bind to Token <code>act</code> Claim (<code>static/schemas/message.schema.json#L30-L34,L85-L96</code>):</strong> Require <code>actor</code> on every message, require the receiver to verify <code>message.actor</code> against the verified token's <code>act.sub</code> (or authenticated service principal), and add a structured <code>approval_evidence</code> reference for automated PA approvals and human reviews (<code>#coin-pa-decisions</code>).</li>
+<li><strong>Add a Patient-Subject Matching &amp; Audit Disclosure Profile:</strong> Define a standard <code>subject_matching</code> clarification schema for unresolved matches (<code>#coin-pa-context</code>) and define a patient-authorized scope for <code>#coin-audit</code> so individuals can retrieve Activity Records and disclosure receipts for B2B conversations about their PHI.</li>
+</ol>
+<h3 id="72-native-mapping-onto-coin-on-a2a-v101-lfa2av1">7.2 Native Mapping onto COIN-on-A2A (<code>v1.0.1</code> / <code>lf.a2a.v1</code>)<a class="heading-anchor" href="#72-native-mapping-onto-coin-on-a2a-v101-lfa2av1" aria-label="Link to section">#</a></h3>
+<p>In the A2A reframing (<code>02-a2a-comparison-and-reframing.md</code>), <strong>none of the core transport or discovery plumbing needs to be reinvented</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">Identity / Trust Need</th>
+<th style="text-align:left">COIN-on-A2A Mechanism (<code>v1.0.1</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Public Discovery &amp; Signed Metadata</strong></td>
+<td style="text-align:left"><code>GET /.well-known/agent-card.json</code> (unauthenticated) with <code>AgentCard.signatures[]</code> (RFC 8785 JCS + RFC 7515 JWS); privileged capabilities behind <code>GET /extendedAgentCard</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Baseline Auth Schemes (Per-Agent &amp; Per-Skill)</strong></td>
+<td style="text-align:left"><code>AgentCard.securitySchemes</code> (<code>oauth2SecurityScheme</code> [one per flow: <code>authorizationCode</code> w/ <code>pkceRequired</code>, <code>clientCredentials</code>, <code>deviceCode</code>], <code>openIdConnectSecurityScheme</code>, <code>mtlsSecurityScheme</code>, <code>httpAuthSecurityScheme</code>) + <code>securityRequirements</code> on <code>AgentCard</code> and each <code>AgentSkill</code> (allowing <code>securityRequirements: []</code> on public Layer-2 criteria skills).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Trust Community, IAL2 &amp; Request-Issuer Advertisement</strong></td>
+<td style="text-align:left"><code>AgentCard.capabilities.extensions[]</code> entry for <code>https://coin-interop.org/a2a/extensions/coin-trust/v1</code> declaring <code>trustFrameworks</code>, <code>acceptedAssuranceLevels</code>, <code>acceptedIssuers</code>, <code>acceptedRequestIssuers</code>, <code>delegationModes</code>, and <code>stepUpMethods</code>. Activated per call via HTTP header <code>A2A-Extensions</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dynamic Step-Up (Public → PHI / Human Approval)</strong></td>
+<td style="text-align:left">Server transitions task to <code>TASK_STATE_AUTH_REQUIRED</code> with <code>TaskStatus.message.metadata[&quot;https://coin-interop.org/a2a/extensions/coin-trust/v1&quot;].authChallenge</code> (<code>requiredAssurance</code>, <code>purposeOfUse</code>, <code>methods[]</code>, <code>redirectUri</code> / <code>presentationRequestUri</code>, <code>expiresAt</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Delegated Agent Context &amp; Patient Matching</strong></td>
+<td style="text-align:left">Transport carries sender-constrained OAuth/DPoP/mTLS token (<code>sub</code>, <code>act</code>, <code>cnf</code>); <code>Message.metadata[&quot;https://coin-interop.org/a2a/extensions/coin-trust/v1&quot;].delegation</code> carries <code>actingOnBehalfOf</code>, <code>tokenClaimRef</code>, optional <code>permissionTicket</code>, and <code>patientMatchContext</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Typed Identity / Auth / Matching Errors</strong></td>
+<td style="text-align:left"><code>google.rpc.ErrorInfo</code> with <code>domain: &quot;coin-interop.org&quot;</code> and machine-actionable reasons: <code>INSUFFICIENT_ASSURANCE_LEVEL</code>, <code>DELEGATION_INVALID</code>, <code>CONSENT_REQUIRED</code>, <code>PATIENT_MATCH_AMBIGUOUS</code>, <code>PURPOSE_NOT_AUTHORIZED</code>, <code>MESSAGE_ID_CONFLICT</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Patient Disclosure Receipts &amp; Audit</strong></td>
+<td style="text-align:left"><code>https://coin-interop.org/a2a/extensions/coin-core/v1</code> emits signed disclosure receipts as <code>Artifact</code>s; patient-scoped <code>audit-history</code> skill protected by patient IAL2 / SMART <code>securityRequirements</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="8-phased-adoption-recommendations">8. Phased Adoption Recommendations<a class="heading-anchor" href="#8-phased-adoption-recommendations" aria-label="Link to section">#</a></h2>
+<p>Trying to deploy every cryptographic primitive on day one will stall adoption; deploying IAL2 without request-issuance or delegation guardrails will trigger provider pushback and privacy failures. A pragmatic three-phase rollout aligns directly with CMS-0057-F (Jan 2027) and the CMS Health Tech Ecosystem (2026–2028):</p>
+<h3 id="phase-1-immediate-foundation-2026-early-2027-cms-0057-f-cms-ecosystem-wave-1">Phase 1 — Immediate Foundation (2026 – Early 2027: CMS-0057-F &amp; CMS Ecosystem Wave 1)<a class="heading-anchor" href="#phase-1-immediate-foundation-2026-early-2027-cms-0057-f-cms-ecosystem-wave-1" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Adopt COIN-on-A2A (<code>v1.0.1</code>) with <code>coin-core/v1</code> + <code>coin-trust/v1</code></strong> (or apply the 6 minimal wire fixes if testing MITRE's native HTTP/JSON binding).</li>
+<li><strong>Topology A (Public Discovery):</strong> Publish unauthenticated, JWS-signed <code>AgentCard</code>s and open Layer-2 payer coverage criteria endpoints—immediately unlocking agentic prior-auth preparation with zero PHI risk.</li>
+<li><strong>Topology B (B2B Prior Auth &amp; Care Transitions):</strong> Standardize on <strong>Option 3 (HL7 UDAP Security IG + mTLS + <code>hl7-b2b</code> + CMS NPD NPI lookup)</strong> and require JWS-signed context confirmations and mandatory <code>actor</code> attribution.</li>
+<li><strong>Topology C (Patient-Directed):</strong> Ship <strong>Option 1 (<code>cms_smart</code> + <code>private_key_jwt</code> + DPoP + IAL2 OIDC <code>id_token</code>)</strong> for CMS-Aligned Networks <strong>paired with Option 5's direct SMART on FHIR PKCE escape hatch</strong> so RLS failures never dead-end patients and solo builders remain first-class participants. Advocate for CMS to publish <strong>24-hour signed Software Statements</strong> for the Medicare App Library immediately to stop manual per-network re-vetting.</li>
+</ul>
+<h3 id="phase-2-network-scale-authorization-accountable-delegation-2027">Phase 2 — Network-Scale Authorization &amp; Accountable Delegation (2027)<a class="heading-anchor" href="#phase-2-network-scale-authorization-accountable-delegation-2027" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Operationalize the Certified Request Issuer Role:</strong> Separate identity proofing (CSP) from trustworthy request capture (9 capabilities) so hospitals gain verifiable, tamper-evident, revocable consent evidence without crushing small apps under compliance overhead.</li>
+<li><strong>Mandate Explicit Agent Delegation (<code>RFC 8693</code> <code>act</code> + <code>DPoP</code>):</strong> Eliminate bearer-token impersonation across multi-hop agent workflows; bind <code>TASK_STATE_AUTH_REQUIRED</code> step-up flows for sensitive data classes and formal PA submissions/decisions.</li>
+<li><strong>Pilot Portable Permission Tickets (Argonaut / SMART Permission Tickets):</strong> Replace blanket B2B and cross-site trust with case-scoped, revocable tickets for referrals, public health loopbacks, research, and caregiver/personal-representative delegation.</li>
+<li><strong>Turn On Patient-Queryable Audit Trails:</strong> Expose standardized disclosure receipts and FHIR <code>AuditEvent</code> / COIN Activity Record queries to patients across CMS-Aligned Networks.</li>
+</ul>
+<h3 id="phase-3-wallet-native-privacy-full-mint-autonomy-2028">Phase 3 — Wallet-Native Privacy &amp; Full MINT Autonomy (2028+)<a class="heading-anchor" href="#phase-3-wallet-native-privacy-full-mint-autonomy-2028" aria-label="Link to section">#</a></h3>
+<ul>
+<li><strong>Adopt Option 2 (OpenID4VP 1.0 + RFC 9901 SD-JWT + Holder Binding)</strong> aligned with <strong>NIST SP 800-63C-4 subscriber-controlled wallets</strong> and state mDLs, enabling selective disclosure for both identity attributes and verifiable clinical extracts (respecting FHIR modifier-element safety).</li>
+<li><strong>Harden Anti-Correlation &amp; Individual Controls:</strong> Introduce batch/single-use SD-JWT issuance (or ZKP/BBS+ as standards mature) to resist cross-verifier tracking, and enforce patient-level network &quot;freeze&quot; / revocation controls with auditable break-glass escalation.</li>
+</ul>
+<hr />
+<h2 id="references-primary-sources-inspected">References &amp; Primary Sources Inspected<a class="heading-anchor" href="#references-primary-sources-inspected" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>MITRE COIN Specification (<code>draft-3</code>, commit <code>f23404930792a5ea5300f96c4cc20654fdac7d02</code>):</strong> <a href="https://github.com/mitre/COIN/blob/f23404930792a5ea5300f96c4cc20654fdac7d02/content/exchange-protocol/index.md"><code>content/exchange-protocol/index.md</code></a>, <code>http-binding/index.md</code>, <code>security/index.md</code>, <code>assurance/index.md</code>, <code>activity-record/index.md</code>, <code>prior-authorization/index.md</code>, <code>capability/index.md</code>, <code>profile/index.md</code>, <code>conformance/index.md</code>, <code>data/requirements.yaml</code>, and <code>static/schemas/{message,conversation,http}.schema.json</code>.</li>
+<li><strong>Google / Linux Foundation A2A Protocol <code>v1.0.1</code> (<code>lf.a2a.v1</code>):</strong> Harmonized with <a href="./02-a2a-comparison-and-reframing.html"><code>02-a2a-comparison-and-reframing.md</code></a> (<code>AgentCard.securitySchemes</code>, <code>securityRequirements</code>, <code>AgentExtension</code>, <code>TASK_STATE_AUTH_REQUIRED</code>, <code>coin-core/v1</code>, <code>coin-trust/v1</code>).</li>
+<li><strong>NIST Digital Identity Guidelines:</strong> NIST SP 800-63-4, SP 800-63A-4 (IAL2), SP 800-63B-4 (AAL2), SP 800-63C-4 (FAL2 &amp; Subscriber-Controlled Wallets) (July 2025).</li>
+<li><strong>CMS Health Tech Ecosystem &amp; Interoperability Framework (2025–2026):</strong> CMS-Aligned Network criteria, CMS National Provider Directory, Medicare App Library, CMS Blue Button CMS-Aligned Networks Developer Documentation (<code>cms_smart</code>, <code>private_key_jwt</code>, IAL2 OIDC).</li>
+<li><strong>Healthcare &amp; IETF/OpenID Security Standards:</strong> TEFCA IAS SOP &amp; Facilitated FHIR, HL7 FHIR UDAP Security IG (SSRAA / <code>hl7-b2b</code> / <code>udap_to</code>), SMART App Launch, OAuth 2.0 Token Exchange (RFC 8693), DPoP (RFC 9449), mTLS OAuth (RFC 8705), JCS (RFC 8785), SD-JWT (RFC 9901), OpenID4VP 1.0, FAPI 2.0.</li>
+<li><strong>Background Framing (<a href="https://joshuamandel.com/blog/">joshuamandel.com/blog</a>):</strong> <em>Patient Access Across Sites: What Makes a Request Trustworthy?</em> (2026-04-28); <em>Software Statements for the Medicare App Library</em> (2026-05-26); <em>Authorization as a Network Scaling Problem</em> (2025-11-19); <a href="https://joshuamandel.com/blog/posts/real-time-notifications-at-scale-a-brokered-approach-for-cms-aligned-networks/"><em>Real-Time Notifications at Scale: A Brokered Approach for CMS-Aligned Networks</em></a> (2026-01-31); <em>Health Skillz</em> (2026-01-13); <a href="https://joshuamandel.com/blog/posts/interoperability-vs-absorption/"><em>Interoperability vs. Absorption: Who Gets to Be the Agent?</em></a> (2026-10-21); <a href="https://joshuamandel.com/blog/posts/fulfilling-the-cures-act-conversational-interop-as-a-successor-technology/"><em>Fulfilling the Cures Act: Conversational Interop as a &quot;Successor Technology&quot;</em></a> (2025-10-17); <a href="https://joshuamandel.com/blog/posts/open-data-agents-and-the-next-era-of-prior-authorization-in-cms-0057-f/"><em>Open Data, Agents, and the Next Era of Prior Authorization in CMS-0057-F</em></a> (2026-01-16); <a href="https://joshuamandel.com/blog/posts/fixing-the-all-or-nothing-problem-in-health-data-sharing-experiments-with-selective-disclosure-for-fhir-sd-jwt/"><em>Fixing the &quot;All or Nothing&quot; Problem in Health Data Sharing (SD-JWT)</em></a> (2025-11-21); <a href="https://joshuamandel.com/blog/posts/real-trust-in-tefca-why-individual-transparency-and-control-can-t-be-an-afterthought/"><em>Real Trust in TEFCA</em></a> (2025-05-21); <a href="https://joshuamandel.com/blog/posts/privacy-reviews-in-big-tech-and-tefca/"><em>Privacy Reviews in Big Tech ... and TEFCA</em></a> (2025-10-07); <a href="https://joshuamandel.com/blog/posts/proposal-smart-health-check-in-protocol/"><em>Proposal: SMART Health Check-in Protocol</em></a> (2025-11-18).</li>
+</ul>
+
+      </article>
+
+      <footer class="report-footer">
+        <nav class="prev-next" aria-label="Adjacent reports">
+          <a class="pn-card prev" href="./02-a2a-comparison-and-reframing.html"><span class="pn-dir">← Previous Report (02)</span><span class="pn-title">COIN vs. Google A2A (v1.0.1): Technical Comparison &amp; &quot;COIN-on-A2A&quot; Reframing</span></a>
+          <a class="pn-card next" href="./04-agent-harness-and-tool-binding.html"><span class="pn-dir">Next Report (04) →</span><span class="pn-title">Agent Harness &amp; Tool-Binding Architecture for COIN and COIN-on-A2A</span></a>
+        </nav>
+        <div class="site-colophon">
+          <span>MITRE COIN (<code>draft-3</code>) Technical Assessment · Audited <a href="https://github.com/mitre/COIN/tree/f23404930792a5ea5300f96c4cc20654fdac7d02" target="_blank" rel="noopener"><code>mitre/COIN@f234049</code></a> vs. A2A <code>v1.0.1</code></span>
+          <span><a href="../index.html">Overview</a> · <a href="https://github.com/jmandel/mitre-coin-assessment" target="_blank" rel="noopener">GitHub Repository</a></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Copy buttons for code blocks
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-block')?.querySelector('pre');
+        if (!pre) return;
+        navigator.clipboard?.writeText(pre.innerText).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => (btn.textContent = orig), 1400);
+        });
+      });
+    });
+
+    // Lightweight scroll-spy for desktop sidebar TOC
+    (() => {
+      const links = Array.from(document.querySelectorAll('.toc-sidebar a[href^="#"]'))
+        .filter((a) => a.getAttribute('href') !== '#top');
+      if (!links.length) return;
+      const targets = links
+        .map((a) => ({ link: a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+        .filter((x) => x.el);
+      const setActive = (id) => {
+        links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      };
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((e) => e.isIntersecting);
+          if (visible.length) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-70px 0px -72% 0px', threshold: 0 }
+      );
+      targets.forEach((t) => observer.observe(t.el));
+    })();
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      themeVariables: {
+        primaryColor: '#eff6ff',
+        primaryTextColor: '#0f172a',
+        primaryBorderColor: '#0f4c81',
+        lineColor: '#475569',
+        secondaryColor: '#ecfdf5',
+        tertiaryColor: '#fffbeb',
+        clusterBkg: '#f8fafc',
+        clusterBorder: '#cbd5e1',
+        edgeLabelBackground: '#ffffff'
+      }
+    });
+  </script>
+</body>
+</html>

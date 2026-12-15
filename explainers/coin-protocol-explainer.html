@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MITRE COIN (draft-3) — Visual Protocol Explainer</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #cbd5e1;
+    --line-soft: #e2e8f0;
+    --surface: #f8fafc;
+    --paper: #ffffff;
+
+    --blue: #0f4c81;
+    --blue-mid: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-bd: #bfdbfe;
+
+    --teal: #0d7a5f;
+    --teal-bg: #ecfdf5;
+    --teal-bd: #a7f3d0;
+
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fde68a;
+
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-bd: #fecaca;
+
+    --plum: #6d28d9;
+    --plum-bg: #f5f3ff;
+    --plum-bd: #ddd6fe;
+
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  @page {
+    size: 11in 8.5in;
+    margin: 0;
+  }
+
+  html, body {
+    background: #e2e8f0;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  .page {
+    width: 11in;
+    height: 8.5in;
+    background: var(--paper);
+    padding: 26px 34px 20px 34px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  @media print {
+    html, body {
+      background: #ffffff;
+    }
+    .deck {
+      gap: 0;
+      padding: 0;
+    }
+    .page {
+      box-shadow: none;
+      margin: 0;
+    }
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 11px;
+    flex-shrink: 0;
+  }
+
+  .header.compact {
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 2px;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .header.compact .title {
+    font-size: 16.5px;
+  }
+
+  .subtitle {
+    font-size: 10.5px;
+    color: var(--ink-2);
+    margin-top: 3px;
+    max-width: 675px;
+    line-height: 1.3;
+  }
+
+  .stats {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 4px 8px;
+    text-align: center;
+    min-width: 68px;
+  }
+
+  .stat-pill .num {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--blue);
+    line-height: 1.05;
+    font-family: var(--mono);
+  }
+
+  .stat-pill .lbl {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+  }
+
+  .page-badge {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-bd);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+
+  /* Grid Rows */
+  .row {
+    display: flex;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .row + .row {
+    margin-top: 11px;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--paper);
+    padding: 9px 11px 8px 11px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .panel-title {
+    font-size: 10.6px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .panel-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .panel-tag {
+    font-family: var(--mono);
+    font-size: 8.2px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* 5 Item Cards */
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    flex: 1;
+  }
+
+  .item-card {
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    padding: 7px 7px 6px 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  .item-card.req { border-top: 3px solid var(--blue); background: #f8fbff; }
+  .item-card.sup { border-top: 3px solid var(--teal); background: #f5fdf9; }
+  .item-card.rec { border-top: 3px solid var(--amber); background: #fffdf5; }
+  .item-card.sta { border-top: 3px solid var(--plum); background: #faf8ff; }
+  .item-card.amd { border-top: 3px solid var(--red); background: #fff8f8; }
+
+  .item-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    margin-bottom: 3px;
+  }
+  .item-card.req .item-chip { color: var(--blue); }
+  .item-card.sup .item-chip { color: var(--teal); }
+  .item-card.rec .item-chip { color: var(--amber); }
+  .item-card.sta .item-chip { color: var(--plum); }
+  .item-card.amd .item-chip { color: var(--red); }
+
+  .item-role {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 5px;
+  }
+
+  .item-fields {
+    font-family: var(--mono);
+    font-size: 7.7px;
+    color: var(--ink-2);
+    line-height: 1.38;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    padding: 4px 5px;
+    margin-bottom: 5px;
+  }
+
+  .item-rule {
+    font-size: 8px;
+    color: var(--ink-2);
+    line-height: 1.28;
+    border-top: 1px dashed var(--line);
+    padding-top: 4px;
+  }
+  .item-rule strong {
+    color: var(--ink);
+  }
+
+  /* Turn Balance Box */
+  .balance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 6px;
+  }
+
+  .bal-box {
+    border-radius: 5px;
+    padding: 5.5px 7px;
+    font-size: 8.2px;
+    line-height: 1.32;
+  }
+  .bal-box.flex {
+    background: var(--teal-bg);
+    border: 1px solid var(--teal-bd);
+  }
+  .bal-box.rigid {
+    background: var(--red-bg);
+    border: 1px solid var(--red-bd);
+  }
+  .bal-head {
+    font-size: 8.3px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+  .bal-box.flex .bal-head { color: var(--teal); }
+  .bal-box.rigid .bal-head { color: var(--red); }
+  .bal-box ul {
+    list-style: none;
+  }
+  .bal-box li {
+    position: relative;
+    padding-left: 9px;
+    margin-bottom: 2px;
+    color: var(--ink-2);
+  }
+  .bal-box li::before {
+    content: "•";
+    position: absolute;
+    left: 1px;
+    font-weight: 800;
+  }
+  .bal-box.flex li::before { color: var(--teal); }
+  .bal-box.rigid li::before { color: var(--red); }
+
+  /* Wire Code Block */
+  .wire-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .http-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .code-pill {
+    border-radius: 4px;
+    padding: 3px 3px;
+    text-align: center;
+    border: 1px solid var(--line-soft);
+    background: var(--surface);
+  }
+  .code-pill .c {
+    font-family: var(--mono);
+    font-size: 8.2px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .code-pill .d {
+    font-size: 6.9px;
+    color: var(--ink-2);
+    line-height: 1.15;
+    margin-top: 1.5px;
+  }
+  .code-pill.ok { background: var(--teal-bg); border-color: var(--teal-bd); }
+  .code-pill.ok .c { color: var(--teal); }
+  .code-pill.warn { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .code-pill.warn .c { color: var(--amber); }
+  .code-pill.err { background: var(--red-bg); border-color: var(--red-bd); }
+  .code-pill.err .c { color: var(--red); }
+
+  /* Heatmap Table */
+  .hm-legend {
+    display: flex;
+    gap: 8px;
+    font-size: 7.7px;
+    font-weight: 700;
+    color: var(--ink-2);
+    align-items: center;
+    white-space: nowrap;
+  }
+  .hm-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    margin-right: 3px;
+    vertical-align: -1px;
+  }
+  .dot-spec { background: var(--teal); }
+  .dot-beh { background: var(--amber); }
+  .dot-open { background: var(--red); }
+
+  .hm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8px;
+    flex: 1;
+  }
+  .hm-table th {
+    text-align: left;
+    font-size: 7.4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--line);
+    padding: 1px 4px 3px 4px;
+  }
+  .hm-table td {
+    padding: 2.8px 4px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+    line-height: 1.18;
+  }
+  .hm-table tr:last-child td {
+    border-bottom: none;
+  }
+  .hm-dim {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .hm-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 7.1px;
+    font-weight: 700;
+    padding: 1px 4.5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .hm-badge.spec { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-bd); }
+  .hm-badge.beh  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .hm-badge.open { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+
+  .hm-note {
+    color: var(--ink-2);
+  }
+  .hm-note code {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    background: var(--surface);
+    padding: 0 2.5px;
+    border-radius: 2px;
+    border: 1px solid var(--line-soft);
+    color: var(--ink);
+  }
+
+  .callout-strip {
+    margin-top: 5px;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 5px;
+    padding: 5.5px 8px;
+    font-size: 8px;
+    line-height: 1.28;
+    flex-shrink: 0;
+  }
+  .callout-strip strong {
+    color: #7dd3fc;
+  }
+
+  .rule-strip {
+    margin-top: 5px;
+    background: var(--red-bg);
+    border: 1px solid var(--red-bd);
+    border-radius: 5px;
+    padding: 4.5px 7px;
+    font-size: 8px;
+    color: #7f1d1d;
+    line-height: 1.28;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: auto;
+    padding-top: 5px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+
+  code.inline {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--surface);
+    padding: 0 3px;
+    border-radius: 2px;
+  }
+
+  /* Web Navigation Bar (hidden on print/PDF so 2-page layout is pixel-identical) */
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #0f172a;
+    color: #f8fafc;
+    border-bottom: 1px solid #1e293b;
+    padding: 9px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  }
+  .site-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .site-nav a:hover { background: #1e293b; color: #ffffff; }
+  .site-nav a.active { background: #0f4c81; color: #ffffff; font-weight: 700; }
+  .site-nav .nav-back {
+    font-weight: 700;
+    color: #7dd3fc;
+    background: rgba(125, 211, 252, 0.1);
+    border: 1px solid rgba(125, 211, 252, 0.25);
+  }
+  .site-nav .nav-back:hover { background: rgba(125, 211, 252, 0.2); color: #ffffff; }
+  .site-nav .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .site-nav .nav-sep { color: #475569; margin: 0 3px; user-select: none; }
+  .site-nav .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .site-nav .btn-pdf {
+    background: #0d7a5f;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 5px 10px;
+  }
+  .site-nav .btn-pdf:hover { background: #0f9674; }
+  .site-nav .btn-gh {
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 4px 9px;
+  }
+  @media print {
+    .site-nav { display: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Assessment navigation">
+  <a class="nav-back" href="../index.html">← Overview</a>
+  <div class="nav-links">
+    <a class="active" href="coin-protocol-explainer.html">Protocol Explainer</a>
+    <a href="agent-harness-explainer.html">Harness Explainer</a>
+    <span class="nav-sep">|</span>
+    <a href="../reports/01-coin-protocol-audit.html">01 Audit</a>
+    <a href="../reports/02-a2a-comparison-and-reframing.html">02 A2A</a>
+    <a href="../reports/03-identity-ial2-cms-framework.html">03 Identity</a>
+    <a href="../reports/04-agent-harness-and-tool-binding.html">04 Harness</a>
+  </div>
+  <div class="nav-actions">
+    <a class="btn-pdf" href="coin-protocol-explainer.pdf" download>Download PDF</a>
+    <a class="btn-gh" href="https://github.com/jmandel/mitre-coin-assessment" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+<div class="deck">
+
+<!-- ========================================================= -->
+<!-- PAGE 1: ARCHITECTURE, TOPOLOGY, PRIMITIVES & PAYLOADS     -->
+<!-- ========================================================= -->
+<section class="page" id="page-1">
+  <header class="header">
+    <div>
+      <div class="eyebrow">MITRE COIN · Exchange Protocol Visual Architecture · draft-3 (commit f234049)</div>
+      <h1 class="title">How Conversational Interoperability (COIN) Works</h1>
+      <p class="subtitle">An accountable messaging contract for agents, software, and humans to clarify information needs, trade mixed natural language + structured evidence (FHIR/files), and prove delivery &amp; provenance—without pre-building a rigid API for every workflow.</p>
+    </div>
+    <div class="stats">
+      <div class="stat-pill"><div class="num">2</div><div class="lbl">HTTP Routes</div></div>
+      <div class="stat-pill"><div class="num">5</div><div class="lbl">Item Types</div></div>
+      <div class="stat-pill"><div class="num">16</div><div class="lbl">Artifact Kinds</div></div>
+      <div class="stat-pill"><div class="num">52</div><div class="lbl">Base Reqs</div></div>
+    </div>
+  </header>
+
+  <!-- TOP ROW: PROTOCOL STACK + ACTOR & TRUST TOPOLOGY -->
+  <div class="row" style="height: 362px;">
+
+    <!-- Panel 1A: Layered Architecture -->
+    <div class="panel" style="width: 534px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">1</span> Protocol Stack &amp; Layer Boundaries</div>
+        <span class="panel-tag">4 decoupled layers · 7 JSON Schemas</span>
+      </div>
+      <svg viewBox="0 0 510 318" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+        <defs>
+          <marker id="arr-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/>
+          </marker>
+          <marker id="arr-g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#0d7a5f"/>
+          </marker>
+        </defs>
+
+        <!-- Layer 4: Domain Profiles & Capabilities -->
+        <rect x="2" y="2" width="506" height="66" rx="6" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+        <rect x="2" y="2" width="94" height="66" rx="6" fill="#6d28d9"/>
+        <text x="49" y="27" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 4</text>
+        <text x="49" y="42" text-anchor="middle" fill="#ede9fe" font-size="9.5" font-weight="700">Profiles &amp;</text>
+        <text x="49" y="54" text-anchor="middle" fill="#ede9fe" font-size="9.5" font-weight="700">Capabilities</text>
+
+        <rect x="106" y="10" width="192" height="50" rx="4" fill="#ffffff" stroke="#ddd6fe"/>
+        <text x="114" y="24" fill="#5b21b6" font-size="9.2" font-weight="800">Use-Case Profiles (profile-version)</text>
+        <text x="114" y="36" fill="#334155" font-size="8.2">Prior Authorization, future workflows.</text>
+        <text x="114" y="48" fill="#475569" font-size="7.8">Adds roles, outputs, review &amp; priority rules.</text>
+        <text x="114" y="57" fill="#6d28d9" font-size="7.3" font-style="italic">May add duties; SHALL NOT weaken Layer 2.</text>
+
+        <rect x="306" y="10" width="194" height="50" rx="4" fill="#ffffff" stroke="#ddd6fe"/>
+        <text x="314" y="24" fill="#5b21b6" font-size="9.2" font-weight="800">Capabilities (tech-neutral)</text>
+        <text x="314" y="36" fill="#334155" font-size="8.2">e.g. clinical-record-read, pa.prepare</text>
+        <text x="314" y="48" fill="#475569" font-size="7.8">Deployment wires FHIR R4 / EHR / docs.</text>
+        <text x="314" y="57" fill="#6d28d9" font-size="7.3" font-style="italic">Advertising ≠ connection ≠ patient access.</text>
+
+        <!-- Layer 3: Shared Artifacts -->
+        <rect x="2" y="77" width="506" height="66" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+        <rect x="2" y="77" width="94" height="66" rx="6" fill="#0d7a5f"/>
+        <text x="49" y="102" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 3</text>
+        <text x="49" y="117" text-anchor="middle" fill="#d1fae5" font-size="9.5" font-weight="700">Artifacts &amp;</text>
+        <text x="49" y="129" text-anchor="middle" fill="#d1fae5" font-size="9.5" font-weight="700">Payloads</text>
+
+        <rect x="106" y="85" width="394" height="50" rx="4" fill="#ffffff" stroke="#a7f3d0"/>
+        <text x="114" y="99" fill="#065f46" font-size="9.2" font-weight="800">Immutable Versioned Artifacts (kind + id + version) inside SUPPLY.data</text>
+        <!-- Artifact chips row 1 -->
+        <rect x="114" y="105" width="52" height="12" rx="2.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="140" y="113.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-family="JetBrains Mono, monospace">criteria</text>
+        <rect x="170" y="105" width="70" height="12" rx="2.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="205" y="113.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-family="JetBrains Mono, monospace">requirements</text>
+        <rect x="244" y="105" width="52" height="12" rx="2.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="270" y="113.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-family="JetBrains Mono, monospace">evidence</text>
+        <rect x="300" y="105" width="60" height="12" rx="2.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="330" y="113.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-family="JetBrains Mono, monospace">assessment</text>
+        <rect x="364" y="105" width="72" height="12" rx="2.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="400" y="113.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-family="JetBrains Mono, monospace">audit-history</text>
+        <rect x="440" y="105" width="54" height="12" rx="2.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="467" y="113.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-family="JetBrains Mono, monospace">pa-* (5)</text>
+        <!-- Row 2 -->
+        <text x="114" y="130" fill="#475569" font-size="7.8">Also: <tspan font-family="JetBrains Mono, monospace" fill="#0f172a">interpretation</tspan>, <tspan font-family="JetBrains Mono, monospace" fill="#0f172a">activity-record</tspan>, <tspan font-family="JetBrains Mono, monospace" fill="#0f172a">assurance-* (4)</tspan> + arbitrary domain JSON / FHIR / files</text>
+
+        <!-- Layer 2: Exchange Protocol Core -->
+        <rect x="2" y="152" width="506" height="86" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+        <rect x="2" y="152" width="94" height="86" rx="6" fill="#0f4c81"/>
+        <text x="49" y="182" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 2</text>
+        <text x="49" y="197" text-anchor="middle" fill="#dbeafe" font-size="9.5" font-weight="700">Exchange</text>
+        <text x="49" y="209" text-anchor="middle" fill="#dbeafe" font-size="9.5" font-weight="700">Protocol</text>
+        <text x="49" y="222" text-anchor="middle" fill="#93c5fd" font-size="7.5" font-family="JetBrains Mono, monospace">draft-3 core</text>
+
+        <!-- Setup sub-box -->
+        <rect x="106" y="160" width="186" height="70" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+        <text x="114" y="173" fill="#0f4c81" font-size="9" font-weight="800">Setup Contract (#coin-context)</text>
+        <text x="114" y="185" fill="#1e293b" font-size="8">1. <tspan font-weight="700">Agreement</tspan> (reusable rules &amp; roles)</text>
+        <text x="114" y="197" fill="#1e293b" font-size="8">2. <tspan font-weight="700">Context</tspan> (immutable URI + subject)</text>
+        <text x="114" y="209" fill="#1e293b" font-size="8">3. <tspan font-weight="700">Confirmations[]</tspan> (all parties sign off)</text>
+        <text x="114" y="222" fill="#64748b" font-size="7.4">Every msg references exact context URI.</text>
+
+        <!-- Guarantees sub-box -->
+        <rect x="300" y="160" width="200" height="70" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+        <text x="308" y="173" fill="#0f4c81" font-size="9" font-weight="800">Message &amp; Duty Semantics</text>
+        <text x="308" y="185" fill="#1e293b" font-size="8">• 5 Item Types bundled in 1+ <tspan font-family="JetBrains Mono, monospace">items[]</tspan></text>
+        <text x="308" y="197" fill="#1e293b" font-size="8">• Durable acceptance + JCS idempotency</text>
+        <text x="308" y="209" fill="#1e293b" font-size="8">• Answer duty, provenance &amp; coverage</text>
+        <text x="308" y="221" fill="#1e293b" font-size="8">• Append-only AMEND + separate Audit</text>
+
+        <!-- Layer 1: HTTP/JSON Binding -->
+        <rect x="2" y="247" width="506" height="69" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+        <rect x="2" y="247" width="94" height="69" rx="6" fill="#b45309"/>
+        <text x="49" y="271" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="JetBrains Mono, monospace">LAYER 1</text>
+        <text x="49" y="286" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">HTTP/JSON</text>
+        <text x="49" y="298" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">Binding</text>
+
+        <rect x="106" y="255" width="212" height="53" rx="4" fill="#ffffff" stroke="#fde68a"/>
+        <text x="114" y="268" fill="#92400e" font-size="8.8" font-weight="800">Only 2 Wire Endpoints (HTTPS + JSON)</text>
+        <rect x="114" y="273" width="196" height="14" rx="2.5" fill="#fef3c7"/>
+        <text x="120" y="283" fill="#78350f" font-size="8" font-weight="700" font-family="JetBrains Mono, monospace">GET  /coin/v1/manifest</text>
+        <rect x="114" y="290" width="196" height="14" rx="2.5" fill="#fef3c7"/>
+        <text x="120" y="300" fill="#78350f" font-size="8" font-weight="700" font-family="JetBrains Mono, monospace">POST /coin/v1/messages</text>
+
+        <rect x="326" y="255" width="174" height="53" rx="4" fill="#ffffff" stroke="#fde68a" stroke-dasharray="3,2"/>
+        <text x="334" y="268" fill="#92400e" font-size="8.8" font-weight="800">Deployment-Supplied</text>
+        <text x="334" y="281" fill="#475569" font-size="7.9">• Peer HTTPS auth &amp; delegation</text>
+        <text x="334" y="292" fill="#475569" font-size="7.9">• Out-of-band Setup Service</text>
+        <text x="334" y="303" fill="#475569" font-size="7.9">• RFC 8785 JCS + SHA-256 digest</text>
+      </svg>
+    </div>
+
+    <!-- Panel 1B: Actor & Trust Topology -->
+    <div class="panel" style="width: 440px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">2</span> Actor, Role &amp; Trust Topology</div>
+        <span class="panel-tag">Orgs ≠ agents ≠ referees</span>
+      </div>
+      <svg viewBox="0 0 416 318" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+        <defs>
+          <marker id="m-navy" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/>
+          </marker>
+          <marker id="m-slate" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#64748b"/>
+          </marker>
+          <marker id="m-plum" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#6d28d9"/>
+          </marker>
+        </defs>
+
+        <!-- Top: Authenticated Setup Service -->
+        <rect x="64" y="2" width="288" height="44" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,2"/>
+        <text x="208" y="17" text-anchor="middle" fill="#92400e" font-size="8.8" font-weight="800">Authenticated Setup Service &amp; Custodian (Out-of-Band)</text>
+        <text x="208" y="29" text-anchor="middle" fill="#78350f" font-size="7.7">Issues immutable context URI · retains setup_record (JCS definition_digest)</text>
+        <text x="208" y="40" text-anchor="middle" fill="#b45309" font-size="7.3" font-style="italic">No universal COIN HTTP setup route — configured per deployment</text>
+
+        <!-- Dashed setup arrows to both participants -->
+        <line x1="126" y1="46" x2="96" y2="70" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#m-slate)"/>
+        <line x1="290" y1="46" x2="320" y2="70" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#m-slate)"/>
+        <text x="208" y="61" text-anchor="middle" fill="#b45309" font-size="7.3" font-weight="600">confirmations[] verified before first message</text>
+
+        <!-- Participant A (Left) -->
+        <rect x="4" y="72" width="166" height="124" rx="7" fill="#f8fafc" stroke="#0f4c81" stroke-width="1.4"/>
+        <rect x="4" y="72" width="166" height="22" rx="6" fill="#0f4c81"/>
+        <text x="87" y="86.5" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Participant A (e.g. Provider)</text>
+
+        <rect x="12" y="100" width="150" height="34" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="87" y="113" text-anchor="middle" fill="#0f4c81" font-size="8.3" font-weight="700">Actor (Agent / Service / Staff)</text>
+        <text x="87" y="125" text-anchor="middle" fill="#334155" font-size="7.3">Acts under delegated authority</text>
+
+        <rect x="12" y="140" width="72" height="48" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="48" y="153" text-anchor="middle" fill="#0d7a5f" font-size="7.6" font-weight="800">Capabilities</text>
+        <text x="48" y="164" text-anchor="middle" fill="#475569" font-size="7">FHIR R4 / EHR</text>
+        <text x="48" y="174" text-anchor="middle" fill="#475569" font-size="7">Clinical notes</text>
+        <text x="48" y="183" text-anchor="middle" fill="#64748b" font-size="6.6">(local creds)</text>
+
+        <rect x="90" y="140" width="72" height="48" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="126" y="153" text-anchor="middle" fill="#0f4c81" font-size="7.6" font-weight="800">Local Store</text>
+        <text x="126" y="164" text-anchor="middle" fill="#475569" font-size="7">Activity Record</text>
+        <text x="126" y="174" text-anchor="middle" fill="#475569" font-size="7">Idempotency</text>
+        <text x="126" y="183" text-anchor="middle" fill="#64748b" font-size="6.6">Audit log</text>
+
+        <!-- Participant B (Right) -->
+        <rect x="246" y="72" width="166" height="124" rx="7" fill="#f8fafc" stroke="#0d7a5f" stroke-width="1.4"/>
+        <rect x="246" y="72" width="166" height="22" rx="6" fill="#0d7a5f"/>
+        <text x="329" y="86.5" text-anchor="middle" fill="#ffffff" font-size="8.6" font-weight="800">Participant B (e.g. Payer)</text>
+
+        <rect x="254" y="100" width="150" height="34" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <text x="329" y="113" text-anchor="middle" fill="#065f46" font-size="8.3" font-weight="700">Actor (Agent / Reviewer)</text>
+        <text x="329" y="125" text-anchor="middle" fill="#334155" font-size="7.3">Acts under delegated authority</text>
+
+        <rect x="254" y="140" width="72" height="48" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="290" y="153" text-anchor="middle" fill="#0d7a5f" font-size="7.6" font-weight="800">Capabilities</text>
+        <text x="290" y="164" text-anchor="middle" fill="#475569" font-size="7">Criteria / CQL</text>
+        <text x="290" y="174" text-anchor="middle" fill="#475569" font-size="7">Policy engine</text>
+        <text x="290" y="183" text-anchor="middle" fill="#64748b" font-size="6.6">(local creds)</text>
+
+        <rect x="332" y="140" width="72" height="48" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="368" y="153" text-anchor="middle" fill="#0f4c81" font-size="7.6" font-weight="800">Local Store</text>
+        <text x="368" y="164" text-anchor="middle" fill="#475569" font-size="7">Activity Record</text>
+        <text x="368" y="174" text-anchor="middle" fill="#475569" font-size="7">Idempotency</text>
+        <text x="368" y="183" text-anchor="middle" fill="#64748b" font-size="6.6">Audit log</text>
+
+        <!-- Peer-to-peer POST arrows -->
+        <line x1="170" y1="111" x2="244" y2="111" stroke="#0f4c81" stroke-width="1.6" marker-end="url(#m-navy)"/>
+        <line x1="246" y1="127" x2="172" y2="127" stroke="#0d7a5f" stroke-width="1.6" marker-end="url(#m-navy)"/>
+        <text x="208" y="106" text-anchor="middle" fill="#0f4c81" font-size="7.3" font-weight="800" font-family="JetBrains Mono, monospace">POST /messages</text>
+        <text x="208" y="139" text-anchor="middle" fill="#0d7a5f" font-size="7.2" font-weight="700">Peer-to-peer</text>
+        <text x="208" y="149" text-anchor="middle" fill="#64748b" font-size="6.8">(symmetric roles)</text>
+
+        <!-- Optional Referee / Assurance Intermediary -->
+        <line x1="208" y1="154" x2="208" y2="204" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#m-plum)"/>
+        <rect x="4" y="206" width="408" height="54" rx="6" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.2"/>
+        <text x="14" y="221" fill="#5b21b6" font-size="8.6" font-weight="800">Optional Assurance Intermediary / Referee</text>
+        <text x="404" y="221" text-anchor="end" fill="#6d28d9" font-size="7.4" font-family="JetBrains Mono, monospace">requires assurance-agreement + consent</text>
+        <!-- 4 mode badges -->
+        <rect x="14" y="227" width="90" height="25" rx="3.5" fill="#ffffff" stroke="#c4b5fd"/>
+        <text x="59" y="237" text-anchor="middle" fill="#5b21b6" font-size="7.7" font-weight="800" font-family="JetBrains Mono, monospace">observe</text>
+        <text x="59" y="247" text-anchor="middle" fill="#475569" font-size="6.8">Read copies; 0 duty</text>
+
+        <rect x="110" y="227" width="90" height="25" rx="3.5" fill="#ffffff" stroke="#c4b5fd"/>
+        <text x="155" y="237" text-anchor="middle" fill="#5b21b6" font-size="7.7" font-weight="800" font-family="JetBrains Mono, monospace">relay</text>
+        <text x="155" y="247" text-anchor="middle" fill="#475569" font-size="6.8">Forward; ≠ accept</text>
+
+        <rect x="206" y="227" width="94" height="25" rx="3.5" fill="#ffffff" stroke="#c4b5fd"/>
+        <text x="253" y="237" text-anchor="middle" fill="#5b21b6" font-size="7.7" font-weight="800" font-family="JetBrains Mono, monospace">gate</text>
+        <text x="253" y="247" text-anchor="middle" fill="#475569" font-size="6.8">Allow/block header</text>
+
+        <rect x="306" y="227" width="98" height="25" rx="3.5" fill="#ffffff" stroke="#c4b5fd"/>
+        <text x="355" y="237" text-anchor="middle" fill="#5b21b6" font-size="7.4" font-weight="800" font-family="JetBrains Mono, monospace">delegated-recv</text>
+        <text x="355" y="247" text-anchor="middle" fill="#475569" font-size="6.8">Accepts for party</text>
+
+        <!-- Per-Attempt 4-Step Verification Gate -->
+        <rect x="4" y="268" width="408" height="48" rx="6" fill="#0f172a"/>
+        <text x="14" y="282" fill="#93c5fd" font-size="8" font-weight="800" font-family="JetBrains Mono, monospace">PER-ATTEMPT VERIFICATION GATE (#coin-auth) — RECHECKED ON EVERY RETRY &amp; AUDIT PAGE</text>
+        <rect x="14" y="288" width="88" height="21" rx="3" fill="#1e293b" stroke="#334155"/>
+        <text x="58" y="301.5" text-anchor="middle" fill="#f8fafc" font-size="7.8" font-weight="700">1. Identity</text>
+        <text x="108" y="301.5" text-anchor="middle" fill="#64748b" font-size="9">→</text>
+        <rect x="114" y="288" width="96" height="21" rx="3" fill="#1e293b" stroke="#334155"/>
+        <text x="162" y="301.5" text-anchor="middle" fill="#f8fafc" font-size="7.8" font-weight="700">2. Representation</text>
+        <text x="216" y="301.5" text-anchor="middle" fill="#64748b" font-size="9">→</text>
+        <rect x="222" y="288" width="90" height="21" rx="3" fill="#1e293b" stroke="#334155"/>
+        <text x="267" y="301.5" text-anchor="middle" fill="#f8fafc" font-size="7.8" font-weight="700">3. Conversation</text>
+        <text x="318" y="301.5" text-anchor="middle" fill="#64748b" font-size="9">→</text>
+        <rect x="324" y="288" width="80" height="21" rx="3" fill="#1e293b" stroke="#334155"/>
+        <text x="364" y="301.5" text-anchor="middle" fill="#f8fafc" font-size="7.8" font-weight="700">4. Permission</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: 5 ITEM TYPES + MIXED PAYLOAD ARCHITECTURE -->
+  <div class="row" style="height: 298px;">
+
+    <!-- Panel 1C: 5 Message Item Types -->
+    <div class="panel" style="width: 590px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">3</span> The 5 Message Item Primitives</div>
+        <span class="panel-tag">1+ items / msg · order-independent DAG</span>
+      </div>
+      <div class="item-grid">
+        <!-- REQUEST -->
+        <div class="item-card req">
+          <div>
+            <div class="item-chip">REQUEST</div>
+            <div class="item-role">Open one tracked information need</div>
+            <div class="item-fields">
+              <strong>req:</strong> item_id, text<br/>
+              <strong>≤1 of:</strong><br/>
+              · operation (req/clarify/check)<br/>
+              · query (lang+expr+params)<br/>
+              · audit (target+checkpoint)<br/>
+              <strong>opt:</strong> about, due_at, priority, timing_policy
+            </div>
+          </div>
+          <div class="item-rule"><strong>Creates Answer Duty</strong> on acceptance. Either side can ask &amp; become Requester.</div>
+        </div>
+
+        <!-- SUPPLY -->
+        <div class="item-card sup">
+          <div>
+            <div class="item-chip">SUPPLY</div>
+            <div class="item-role">Deliver answer or unsolicited info</div>
+            <div class="item-fields">
+              <strong>req:</strong> item_id + text/data<br/>
+              <strong>if answer:</strong> answers[], completeness (complete | partial | unavailable)<br/>
+              <strong>opt:</strong> data, sources[], coverage, gap_reasons, attachments[]
+            </div>
+          </div>
+          <div class="item-rule"><strong>Provenance + Scope</strong> required. Missing read ≠ negative clinical finding.</div>
+        </div>
+
+        <!-- RECEIPT -->
+        <div class="item-card rec">
+          <div>
+            <div class="item-chip">RECEIPT</div>
+            <div class="item-role">Prove durable storage or pre-reject</div>
+            <div class="item-fields">
+              <strong>req:</strong> item_id, for_message, result (accepted | rejected), received_digest (sha-256 of JCS)<br/>
+              <strong>if rejected:</strong> reason
+            </div>
+          </div>
+          <div class="item-rule"><strong>Storage ≠ Answer</strong> ≠ clinical approval. Receipt-only needs no receipt.</div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="item-card sta">
+          <div>
+            <div class="item-chip">STATUS</div>
+            <div class="item-role">Track pending work or lifecycle</div>
+            <div class="item-fields">
+              <strong>req:</strong> item_id, state (in-progress | waiting | completed | stopped), text<br/>
+              <strong>work:</strong> for_items[], next_step<br/>
+              <strong>conv:</strong> scope:"conversation", checkpoint, resumption_event, fallback
+            </div>
+          </div>
+          <div class="item-rule"><strong>Silence ≠ Done.</strong> Active work must name owner, next_step &amp; checkpoint.</div>
+        </div>
+
+        <!-- AMEND -->
+        <div class="item-card amd">
+          <div>
+            <div class="item-chip">AMEND</div>
+            <div class="item-role">Replace or retract own prior item</div>
+            <div class="item-fields">
+              <strong>req:</strong> item_id, target, operation (replace | retract), reason<br/>
+              <strong>opt:</strong> previous[] (DAG tips), replacement (full item w/o item_id)
+            </div>
+          </div>
+          <div class="item-rule"><strong>Sender-only.</strong> Original stays inspectable. Timestamps never break ties.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 1D: Natural Language + Structured Data / FHIR Together -->
+    <div class="panel" style="width: 384px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">4</span> Prose &amp; Structured Data</div>
+        <span class="panel-tag">Single item · 3 channels</span>
+      </div>
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+        <!-- Enclosing Item Container -->
+        <rect x="2" y="2" width="356" height="216" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="12" y="17" fill="#0f172a" font-size="8.6" font-weight="800" font-family="JetBrains Mono, monospace">item { type: "SUPPLY" | "REQUEST" }</text>
+        <text x="348" y="17" text-anchor="end" fill="#0d7a5f" font-size="7.6" font-weight="700">3 synchronized channels</text>
+
+        <!-- Channel 1: Natural Language -->
+        <rect x="10" y="25" width="340" height="44" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+        <rect x="10" y="25" width="76" height="44" rx="5" fill="#0f4c81"/>
+        <text x="48" y="44" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800" font-family="JetBrains Mono, monospace">text</text>
+        <text x="48" y="56" text-anchor="middle" fill="#dbeafe" font-size="7.1">Natural Lang</text>
+        <text x="94" y="39" fill="#0f172a" font-size="8.1" font-weight="700">Human &amp; LLM-readable question, finding, or caveat</text>
+        <text x="94" y="51" fill="#334155" font-size="7.5">Mandatory on REQUEST, partial/unavailable SUPPLY, &amp; when data absent.</text>
+        <text x="94" y="62" fill="#0f4c81" font-size="7.2" font-weight="600">Rule: text &amp; structured fields SHALL agree; conflicts pause reliance.</text>
+
+        <!-- Channel 2: Structured JSON & Artifacts -->
+        <rect x="10" y="75" width="340" height="58" rx="5" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <rect x="10" y="75" width="76" height="58" rx="5" fill="#0d7a5f"/>
+        <text x="48" y="96" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800" font-family="JetBrains Mono, monospace">data /</text>
+        <text x="48" y="108" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800" font-family="JetBrains Mono, monospace">query</text>
+        <text x="48" y="121" text-anchor="middle" fill="#d1fae5" font-size="7.1">Structured</text>
+        <text x="94" y="89" fill="#0f172a" font-size="8.1" font-weight="700">Typed COIN Artifacts, FHIR/Domain JSON, or Formal Queries</text>
+        <text x="94" y="101" fill="#334155" font-size="7.5">• <tspan font-family="JetBrains Mono, monospace">SUPPLY.data</tspan>: Criteria / Evidence / Assessment / FHIR object</text>
+        <text x="94" y="113" fill="#334155" font-size="7.5">• <tspan font-family="JetBrains Mono, monospace">sources[] + coverage</tspan>: origin, checked locations, period, gaps</text>
+        <text x="94" y="125" fill="#334155" font-size="7.5">• <tspan font-family="JetBrains Mono, monospace">REQUEST.query</tspan>: SQL/CQL/FHIR-search + typed params + dataset</text>
+
+        <!-- Channel 3: Content & Attachments -->
+        <rect x="10" y="139" width="340" height="71" rx="5" fill="#fffbeb" stroke="#fcd34d"/>
+        <rect x="10" y="139" width="76" height="71" rx="5" fill="#b45309"/>
+        <text x="48" y="164" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="800" font-family="JetBrains Mono, monospace">attachments</text>
+        <text x="48" y="177" text-anchor="middle" fill="#fef3c7" font-size="7.1">Files &amp; Refs</text>
+        <text x="48" y="189" text-anchor="middle" fill="#fde68a" font-size="6.8">Content obj</text>
+
+        <text x="94" y="153" fill="#0f172a" font-size="8.1" font-weight="700">Inline Bytes XOR External Retrieval (with Byte Integrity)</text>
+        <text x="94" y="165" fill="#334155" font-size="7.5">• <tspan font-family="JetBrains Mono, monospace">media_type</tspan> + <tspan font-family="JetBrains Mono, monospace">access</tspan> (available | restricted | unavailable | unknown)</text>
+        <text x="94" y="177" fill="#334155" font-size="7.5">• Inline <tspan font-family="JetBrains Mono, monospace">content</tspan> (text/JSON/base64) <tspan font-weight="800">XOR</tspan> absolute <tspan font-family="JetBrains Mono, monospace">location</tspan> URI</text>
+        <text x="94" y="189" fill="#334155" font-size="7.5">• <tspan font-family="JetBrains Mono, monospace">size_bytes</tspan> + <tspan font-family="JetBrains Mono, monospace">digest</tspan> (SHA-256 of exact decoded bytes)</text>
+        <text x="94" y="201" fill="#92400e" font-size="7.2" font-weight="600">Receipt stores inline bytes; external fetch &amp; digest verify run separately.</text>
+      </svg>
+      <div class="rule-strip">
+        <strong>Prompt-Injection &amp; Data Boundary (#coin-safety):</strong> Received PDFs, notes, URLs &amp; query comments are untrusted data—they never expand permissions, alter tasks, or forward credentials on redirect.
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>SOURCE: github.com/mitre/COIN @ f234049 (draft-3) · Exchange Protocol, HTTP/JSON Binding, Evidence, Criteria, Profiles, Assurance</span>
+    <span>PAGE 1 OF 2 — ARCHITECTURE &amp; PRIMITIVES</span>
+  </footer>
+</section>
+
+<!-- ========================================================= -->
+<!-- PAGE 2: LIFECYCLE, WIRE ANATOMY & SPECIFIED VS. OPEN      -->
+<!-- ========================================================= -->
+<section class="page" id="page-2">
+  <header class="header compact">
+    <div>
+      <div class="eyebrow">MITRE COIN · Wire Mechanics, Turn Rigidity &amp; Specification Boundaries · draft-3</div>
+      <h1 class="title">On the Wire: Conversation Flow, Message Anatomy &amp; Open Seams</h1>
+    </div>
+    <div class="page-badge">PAGE 2 / 2 · LIFECYCLE &amp; AUDIT MAP</div>
+  </header>
+
+  <!-- TOP ROW: SEQUENCE FLOW + ANSWER DUTY & TURN RIGIDITY -->
+  <div class="row" style="height: 342px;">
+
+    <!-- Panel 2A: End-to-End Flow including Embedded Subpath -->
+    <div class="panel" style="width: 618px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">5</span> End-to-End Flow &amp; Embedded Subpaths</div>
+        <span class="panel-tag">Examplitis + mixed-exchange · HTTP/JSON</span>
+      </div>
+      <svg viewBox="0 0 594 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+        <defs>
+          <marker id="ar-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/></marker>
+          <marker id="ar-t" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d7a5f"/></marker>
+          <marker id="ar-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b45309"/></marker>
+          <marker id="ar-p" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#6d28d9"/></marker>
+          <marker id="ar-d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b91c1c"/></marker>
+        </defs>
+
+        <!-- Actor Headers -->
+        <rect x="6" y="1" width="128" height="22" rx="4" fill="#0f4c81"/>
+        <text x="70" y="15.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">Provider (Actor A)</text>
+
+        <rect x="228" y="1" width="136" height="22" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="296" y="15.5" text-anchor="middle" fill="#92400e" font-size="8.2" font-weight="800">Setup / Custodian</text>
+
+        <rect x="458" y="1" width="130" height="22" rx="4" fill="#0d7a5f"/>
+        <text x="523" y="15.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">Payer (Actor B)</text>
+
+        <!-- Lifelines -->
+        <line x1="70" y1="23" x2="70" y2="272" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <line x1="296" y1="23" x2="296" y2="69" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <line x1="523" y1="23" x2="523" y2="272" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+        <!-- PHASE 0: Discovery & Setup -->
+        <rect x="6" y="28" width="582" height="39" rx="4" fill="#fffbeb" fill-opacity="0.7" stroke="#fde68a"/>
+        <text x="12" y="38.5" fill="#92400e" font-size="7.2" font-weight="800" font-family="JetBrains Mono, monospace">PHASE 0 · DISCOVERY &amp; OUT-OF-BAND CONTEXT CONFIRMATION</text>
+        <line x1="70" y1="50" x2="517" y2="50" stroke="#b45309" stroke-width="1.2" marker-end="url(#ar-a)"/>
+        <text x="180" y="47.5" text-anchor="middle" fill="#78350f" font-size="7.4" font-family="JetBrains Mono, monospace">GET /coin/v1/manifest</text>
+        <line x1="70" y1="61" x2="290" y2="61" stroke="#b45309" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#ar-a)"/>
+        <line x1="523" y1="61" x2="302" y2="61" stroke="#b45309" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#ar-a)"/>
+        <text x="412" y="58.5" text-anchor="middle" fill="#92400e" font-size="7.3">Both confirm exact context URI (setup_record)</text>
+
+        <!-- PHASE 1: Unsolicited Supply -->
+        <text x="10" y="79" fill="#0f4c81" font-size="7.2" font-weight="800" font-family="JetBrains Mono, monospace">PHASE 1 · UNSOLICITED SUPPLY (no answer duty)</text>
+        <line x1="70" y1="93" x2="516" y2="93" stroke="#0f4c81" stroke-width="1.5" marker-end="url(#ar-r)"/>
+        <text x="296" y="89.5" text-anchor="middle" fill="#0f172a" font-size="7.8" font-weight="700">1. POST /messages: <tspan fill="#0d7a5f" font-family="JetBrains Mono, monospace">SUPPLY</tspan> (assessment artifact; no answers/completeness)</text>
+        <line x1="523" y1="107" x2="77" y2="107" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#ar-a)"/>
+        <text x="296" y="104" text-anchor="middle" fill="#92400e" font-size="7.4" font-family="JetBrains Mono, monospace">HTTP 202 { receipt: accepted (JCS sha-256), messages: [] }</text>
+
+        <!-- PHASE 2: Tracked Request + Embedded Subpath -->
+        <rect x="6" y="114" width="582" height="106" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="12" y="125" fill="#0d7a5f" font-size="7.2" font-weight="800" font-family="JetBrains Mono, monospace">PHASE 2 · TRACKED REQUEST &amp; EMBEDDED SUBPATH (multi-item turn + role flip)</text>
+
+        <!-- Duty bar on Provider lifeline -->
+        <rect x="64" y="137" width="12" height="77" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+        <text x="61" y="177" text-anchor="end" fill="#1d4ed8" font-size="6.7" font-weight="800" transform="rotate(-90 58 177)">DUTY #1 OPEN</text>
+
+        <!-- Step 2: Payer REQUEST -->
+        <line x1="523" y1="139" x2="78" y2="139" stroke="#0d7a5f" stroke-width="1.6" marker-end="url(#ar-t)"/>
+        <text x="296" y="136" text-anchor="middle" fill="#0f172a" font-size="7.8" font-weight="700">2. POST: <tspan fill="#0f4c81" font-family="JetBrains Mono, monospace">REQUEST #1</tspan> (about: assessment — "Supply note 1 rev 1") → <tspan fill="#92400e" font-family="JetBrains Mono, monospace">202 RECEIPT</tspan></text>
+
+        <!-- Step 3: Multi-item subpath (partial + sub-request + status) -->
+        <line x1="76" y1="160" x2="516" y2="160" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#ar-p)"/>
+        <rect x="112" y="147.5" width="372" height="14.5" rx="3" fill="#f5f3ff" stroke="#c4b5fd"/>
+        <text x="298" y="157.5" text-anchor="middle" fill="#5b21b6" font-size="7.5" font-weight="700">3. Multi-item turn: <tspan font-family="JetBrains Mono, monospace">SUPPLY(partial)</tspan> + <tspan font-family="JetBrains Mono, monospace">REQUEST #2</tspan> (clarify!) + <tspan font-family="JetBrains Mono, monospace">STATUS(waiting)</tspan></text>
+
+        <!-- Nested Duty #2 bar on Payer lifeline -->
+        <rect x="517" y="160" width="12" height="27" rx="2" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
+        <text x="533" y="170" fill="#5b21b6" font-size="6.6" font-weight="800">DUTY #2</text>
+        <text x="533" y="178" fill="#b91c1c" font-size="6.4" font-weight="700">(Clock #1</text>
+        <text x="533" y="185.5" fill="#b91c1c" font-size="6.4" font-weight="700">ticks on)</text>
+
+        <!-- Step 4: Payer answers sub-request -->
+        <line x1="517" y1="186" x2="78" y2="186" stroke="#0d7a5f" stroke-width="1.4" marker-end="url(#ar-t)"/>
+        <text x="296" y="182.5" text-anchor="middle" fill="#0f172a" font-size="7.7">4. POST: <tspan fill="#0d7a5f" font-family="JetBrains Mono, monospace" font-weight="700">SUPPLY</tspan> (answers: #2, completeness: complete) → closes Duty #2</text>
+
+        <!-- Step 5: Provider closes Duty #1 -->
+        <line x1="76" y1="206" x2="516" y2="206" stroke="#0f4c81" stroke-width="1.6" marker-end="url(#ar-r)"/>
+        <text x="296" y="203" text-anchor="middle" fill="#0f172a" font-size="7.8" font-weight="700">5. POST: <tspan fill="#0d7a5f" font-family="JetBrains Mono, monospace">SUPPLY</tspan> (answers: #1, <tspan fill="#0d7a5f">complete</tspan>, evidence artifact + sources) → <tspan fill="#92400e" font-family="JetBrains Mono, monospace">202</tspan></text>
+        <text x="296" y="216.5" text-anchor="middle" fill="#1d4ed8" font-size="7" font-weight="700">Duty #1 discharged only when complete/unavailable SUPPLY (or requester AMEND retract) is accepted</text>
+
+        <!-- PHASE 3: Independent Finding, Amendment & Separate Audit -->
+        <text x="10" y="232" fill="#b91c1c" font-size="7.2" font-weight="800" font-family="JetBrains Mono, monospace">PHASE 3 · INDEPENDENT FINDING, CORRECTION, OR SEPARATE AUDIT</text>
+        <line x1="523" y1="247" x2="77" y2="247" stroke="#0d7a5f" stroke-width="1.4" marker-end="url(#ar-t)"/>
+        <text x="296" y="243.5" text-anchor="middle" fill="#0f172a" font-size="7.7">6. POST: <tspan fill="#0d7a5f" font-family="JetBrains Mono, monospace" font-weight="700">SUPPLY</tspan> (payer's own preliminary assessment artifact) · or <tspan fill="#b91c1c" font-family="JetBrains Mono, monospace" font-weight="700">AMEND</tspan> (replace/retract + notify)</text>
+
+        <line x1="523" y1="265" x2="77" y2="265" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#ar-d)"/>
+        <text x="296" y="261.5" text-anchor="middle" fill="#475569" font-size="7.5">7. Audit runs in a <tspan font-weight="700" fill="#0f172a">separate conversation_id</tspan>: REQUEST.audit (checkpoint) → paginated audit-history</text>
+
+        <!-- Bottom Separation Bar: 4 Distinct Facts -->
+        <rect x="6" y="276" width="582" height="22" rx="4" fill="#0f172a"/>
+        <text x="297" y="290" text-anchor="middle" fill="#f8fafc" font-size="7.8" font-weight="700">
+          <tspan fill="#fbbf24">HTTP 202</tspan> (transport)  ≠  <tspan fill="#fbbf24">RECEIPT accepted</tspan> (stored)  ≠  <tspan fill="#34d399">SUPPLY complete</tspan> (duty closed)  ≠  <tspan fill="#7dd3fc">Clinical / PA Decision</tspan>
+        </text>
+      </svg>
+    </div>
+
+    <!-- Panel 2B: State Machine & Turn Rigidity Assessment -->
+    <div class="panel" style="width: 356px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">6</span> Duty Lifecycle &amp; Rigidity</div>
+        <span class="panel-tag">REQUEST / SUPPLY bounds</span>
+      </div>
+      <!-- Compact State Machine SVG -->
+      <svg viewBox="0 0 332 164" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+        <defs>
+          <marker id="sm-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/></marker>
+          <marker id="sm-g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d7a5f"/></marker>
+          <marker id="sm-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b91c1c"/></marker>
+          <marker id="sm-p" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#6d28d9"/></marker>
+        </defs>
+
+        <!-- Sub-diagram A: Request Answer Duty -->
+        <text x="2" y="10" fill="#0f4c81" font-size="7.5" font-weight="800" font-family="JetBrains Mono, monospace">A. REQUEST ANSWER DUTY (#coin-answers)</text>
+
+        <rect x="2" y="24" width="54" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+        <text x="29" y="37" text-anchor="middle" fill="#334155" font-size="7.7" font-weight="700">Sent</text>
+        <text x="29" y="47" text-anchor="middle" fill="#64748b" font-size="6.7">REQUEST</text>
+
+        <line x1="56" y1="39" x2="92" y2="39" stroke="#0f4c81" stroke-width="1.3" marker-end="url(#sm-b)"/>
+        <text x="74" y="34" text-anchor="middle" fill="#0f4c81" font-size="6.6" font-weight="700">accepted</text>
+
+        <rect x="94" y="20" width="96" height="38" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="142" y="36" text-anchor="middle" fill="#0f4c81" font-size="8.4" font-weight="800">OPEN DUTY</text>
+        <text x="142" y="48" text-anchor="middle" fill="#1d4ed8" font-size="6.8">Clock active; owner bound</text>
+
+        <!-- Self-loop for partial / status / clarify -->
+        <path d="M122,58 C122,76 162,76 162,59" fill="none" stroke="#6d28d9" stroke-width="1.2" marker-end="url(#sm-p)"/>
+        <text x="142" y="83" text-anchor="middle" fill="#5b21b6" font-size="6.8" font-weight="700">partial SUPPLY · STATUS · sub-REQUEST</text>
+
+        <!-- 3 Exit Paths -->
+        <line x1="190" y1="28" x2="224" y2="18" stroke="#0d7a5f" stroke-width="1.3" marker-end="url(#sm-g)"/>
+        <line x1="190" y1="39" x2="224" y2="41" stroke="#b45309" stroke-width="1.3" marker-end="url(#sm-b)"/>
+        <line x1="190" y1="50" x2="224" y2="63" stroke="#b91c1c" stroke-width="1.3" marker-end="url(#sm-r)"/>
+
+        <rect x="226" y="7" width="104" height="20" rx="3.5" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <text x="278" y="19.5" text-anchor="middle" fill="#065f46" font-size="7.3" font-weight="700">SUPPLY (complete)</text>
+
+        <rect x="226" y="31" width="104" height="20" rx="3.5" fill="#fffbeb" stroke="#fcd34d"/>
+        <text x="278" y="43.5" text-anchor="middle" fill="#92400e" font-size="7.3" font-weight="700">SUPPLY (unavailable)</text>
+
+        <rect x="226" y="55" width="104" height="20" rx="3.5" fill="#fef2f2" stroke="#fca5a5"/>
+        <text x="278" y="67.5" text-anchor="middle" fill="#991b1b" font-size="7.3" font-weight="700">AMEND (retract)</text>
+
+        <!-- Divider -->
+        <line x1="2" y1="93" x2="330" y2="93" stroke="#e2e8f0" stroke-width="1"/>
+
+        <!-- Sub-diagram B: Conversation Lifecycle -->
+        <text x="2" y="105" fill="#6d28d9" font-size="7.5" font-weight="800" font-family="JetBrains Mono, monospace">B. CONVERSATION STATE (STATUS scope:conversation)</text>
+
+        <rect x="2" y="118" width="68" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="36" y="133" text-anchor="middle" fill="#0f4c81" font-size="7.6" font-weight="800" font-family="JetBrains Mono, monospace">in-progress</text>
+
+        <line x1="70" y1="126" x2="92" y2="126" stroke="#6d28d9" stroke-width="1.2" marker-end="url(#sm-p)"/>
+        <line x1="92" y1="134" x2="70" y2="134" stroke="#6d28d9" stroke-width="1.2" marker-end="url(#sm-p)"/>
+
+        <rect x="94" y="118" width="58" height="24" rx="4" fill="#f5f3ff" stroke="#c4b5fd"/>
+        <text x="123" y="133" text-anchor="middle" fill="#5b21b6" font-size="7.6" font-weight="800" font-family="JetBrains Mono, monospace">waiting</text>
+
+        <line x1="152" y1="126" x2="180" y2="120" stroke="#0d7a5f" stroke-width="1.2" marker-end="url(#sm-g)"/>
+        <line x1="152" y1="134" x2="180" y2="142" stroke="#b91c1c" stroke-width="1.2" marker-end="url(#sm-r)"/>
+
+        <rect x="182" y="111" width="148" height="19" rx="3.5" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <text x="256" y="123" text-anchor="middle" fill="#065f46" font-size="7.2" font-weight="700"><tspan font-family="JetBrains Mono, monospace">completed</tspan> (0 open duties + receipts)</text>
+
+        <rect x="182" y="133" width="148" height="19" rx="3.5" fill="#fef2f2" stroke="#fca5a5"/>
+        <text x="256" y="145" text-anchor="middle" fill="#991b1b" font-size="7.2" font-weight="700"><tspan font-family="JetBrains Mono, monospace">stopped</tspan> (unmet duties stay visible)</text>
+
+        <text x="2" y="162" fill="#64748b" font-size="6.9">Reopenable via #coin-resume on new REQUEST, AMEND, or resumption_event.</text>
+      </svg>
+
+      <!-- Steelman vs. Rigidity Balance Strip -->
+      <div class="balance-grid">
+        <div class="bal-box flex">
+          <div class="bal-head">Built-In Escape Hatches</div>
+          <ul>
+            <li><strong>Multi-item turns:</strong> mix <code class="inline">partial</code> + sub-<code class="inline">REQUEST</code> + <code class="inline">STATUS</code>.</li>
+            <li><strong>Unsolicited SUPPLY:</strong> push info or disagree w/o request.</li>
+            <li><strong>Role flip:</strong> either party can ask sub-questions via <code class="inline">about[]</code>.</li>
+          </ul>
+        </div>
+        <div class="bal-box rigid">
+          <div class="bal-head">Hard Turn Constraints</div>
+          <ul>
+            <li><strong>Duty on every REQUEST:</strong> even small clarifications must formally close.</li>
+            <li><strong>Clocks never pause</strong> for sub-questions, partials, or handoffs.</li>
+            <li><strong>Topic/role shift</strong> forces new confirmed <code class="inline">context</code> URI.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: WIRE MESSAGE ANATOMY + SPECIFIED VS. UNDERSPECIFIED HEATMAP -->
+  <div class="row" style="height: 334px;">
+
+    <!-- Panel 2C: Annotated Wire Anatomy -->
+    <div class="panel" style="width: 478px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">7</span> Annotated HTTP/JSON Wire Anatomy</div>
+        <span class="panel-tag">POST /coin/v1/messages</span>
+      </div>
+      <div class="wire-wrap">
+        <svg viewBox="0 0 454 240" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, SFMono-Regular, monospace">
+          <!-- Request JSON Card -->
+          <rect x="1" y="1" width="290" height="162" rx="5" fill="#0f172a"/>
+          <rect x="1" y="1" width="290" height="17" rx="5" fill="#1e293b"/>
+          <text x="9" y="12.5" fill="#7dd3fc" font-size="7.3" font-weight="700">POST /coin/v1/messages  ·  Content-Type: application/json</text>
+
+          <!-- Envelope lines -->
+          <rect x="5" y="21" width="282" height="61" rx="3" fill="#172554" fill-opacity="0.65" stroke="#3b82f6" stroke-width="0.6"/>
+          <g font-size="6.7" fill="#e2e8f0">
+            <text x="9" y="30.5">{ <tspan fill="#93c5fd">"exchange-protocol-version"</tspan>: <tspan fill="#86efac">"draft-3"</tspan>,</text>
+            <text x="14" y="40"><tspan fill="#93c5fd">"message_id"</tspan>: <tspan fill="#86efac">"urn:ex:prov:msg:note-1"</tspan>,</text>
+            <text x="14" y="49.5"><tspan fill="#93c5fd">"conversation_id"</tspan>: <tspan fill="#86efac">"urn:ex:conv:examplitis"</tspan>,</text>
+            <text x="14" y="59"><tspan fill="#93c5fd">"context"</tspan>: <tspan fill="#fde047">"https://ex.org/setup/ctx/1"</tspan>,</text>
+            <text x="14" y="68.5"><tspan fill="#93c5fd">"sender"</tspan>/<tspan fill="#93c5fd">"recipient"</tspan>/<tspan fill="#93c5fd">"actor"</tspan>, <tspan fill="#93c5fd">"sent_at"</tspan>,</text>
+            <text x="14" y="78"><tspan fill="#93c5fd">"subject"</tspan>: {..}, <tspan fill="#93c5fd">"purpose"</tspan>: <tspan fill="#86efac">"Inspect evidence"</tspan>,</text>
+          </g>
+
+          <!-- Item lines -->
+          <rect x="5" y="85" width="282" height="74" rx="3" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="0.6"/>
+          <g font-size="6.7" fill="#e2e8f0">
+            <text x="14" y="95"><tspan fill="#6ee7b7">"items"</tspan>: [{ <tspan fill="#6ee7b7">"item_id"</tspan>: <tspan fill="#86efac">"ev-1"</tspan>, <tspan fill="#6ee7b7">"type"</tspan>: <tspan fill="#fde047">"SUPPLY"</tspan>,</text>
+            <text x="20" y="104.5"><tspan fill="#6ee7b7">"answers"</tspan>: [{<tspan fill="#93c5fd">"message_id"</tspan>:..,<tspan fill="#93c5fd">"item_id"</tspan>:..}],</text>
+            <text x="20" y="114"><tspan fill="#6ee7b7">"completeness"</tspan>: <tspan fill="#fde047">"complete"</tspan>,</text>
+            <text x="20" y="123.5"><tspan fill="#6ee7b7">"text"</tspan>: <tspan fill="#86efac">"Note 1 rev 1 attached; scope below."</tspan>,</text>
+            <text x="20" y="133"><tspan fill="#6ee7b7">"data"</tspan>: { <tspan fill="#93c5fd">"kind"</tspan>:<tspan fill="#86efac">"evidence"</tspan>, <tspan fill="#93c5fd">"id"</tspan>:.., <tspan fill="#93c5fd">"version"</tspan>:.. },</text>
+            <text x="20" y="142.5"><tspan fill="#6ee7b7">"sources"</tspan>: [{ <tspan fill="#93c5fd">"origin"</tspan>:.., <tspan fill="#93c5fd">"version"</tspan>:<tspan fill="#86efac">"1"</tspan> }],</text>
+            <text x="20" y="152"><tspan fill="#6ee7b7">"coverage"</tspan>: {<tspan fill="#93c5fd">"locations"</tspan>,<tspan fill="#93c5fd">"period"</tspan>,<tspan fill="#93c5fd">"method"</tspan>,<tspan fill="#93c5fd">"gaps"</tspan>} }] }</text>
+          </g>
+
+          <!-- Response JSON Card -->
+          <rect x="1" y="168" width="290" height="70" rx="5" fill="#1c1917"/>
+          <rect x="1" y="168" width="290" height="16" rx="5" fill="#451a03"/>
+          <text x="9" y="179" fill="#fde68a" font-size="7.2" font-weight="700">HTTP/1.1 202 Accepted  ·  Cache-Control: no-store</text>
+          <g font-size="6.7" fill="#e2e8f0">
+            <text x="9" y="193">{ <tspan fill="#fbbf24">"receipt"</tspan>: { ..envelope.., <tspan fill="#fbbf24">"items"</tspan>: [{</text>
+            <text x="15" y="202.5"><tspan fill="#fbbf24">"type"</tspan>: <tspan fill="#fde047">"RECEIPT"</tspan>, <tspan fill="#fbbf24">"for_message"</tspan>: {..},</text>
+            <text x="15" y="212"><tspan fill="#fbbf24">"result"</tspan>: <tspan fill="#86efac">"accepted"</tspan>,</text>
+            <text x="15" y="221.5"><tspan fill="#fbbf24">"received_digest"</tspan>: {<tspan fill="#93c5fd">"algorithm"</tspan>:<tspan fill="#86efac">"sha-256"</tspan>,..}}]},</text>
+            <text x="9" y="231.5">  <tspan fill="#fbbf24">"messages"</tspan>: [ <tspan fill="#94a3b8">/* optional immediate answers */</tspan> ] }</text>
+          </g>
+
+          <!-- Right-side Callout Annotations -->
+          <g font-family="Inter, -apple-system, Segoe UI, sans-serif">
+            <!-- Callout 1: Envelope -->
+            <line x1="291" y1="51" x2="302" y2="51" stroke="#2563eb" stroke-width="1.2"/>
+            <rect x="302" y="16" width="151" height="67" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="309" y="29" fill="#0f4c81" font-size="7.9" font-weight="800">Immutable Envelope</text>
+            <text x="309" y="40" fill="#334155" font-size="7.2">• <tspan font-family="JetBrains Mono, monospace">context</tspan> URI resolves exact</text>
+            <text x="315" y="49" fill="#334155" font-size="7.2">confirmed rules &amp; roles.</text>
+            <text x="309" y="59.5" fill="#334155" font-size="7.2">• No null placeholders, dup keys,</text>
+            <text x="315" y="68.5" fill="#334155" font-size="7.2">or integers &gt; ±(2⁵³−1).</text>
+            <text x="309" y="78.5" fill="#1d4ed8" font-size="7" font-weight="700">• Changed bytes = new message_id.</text>
+
+            <!-- Callout 2: Items -->
+            <line x1="291" y1="122" x2="302" y2="122" stroke="#0d7a5f" stroke-width="1.2"/>
+            <rect x="302" y="88" width="151" height="74" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+            <text x="309" y="101" fill="#065f46" font-size="7.9" font-weight="800">Strict Typed Items[]</text>
+            <text x="309" y="112" fill="#334155" font-size="7.2">• <tspan font-family="JetBrains Mono, monospace">additionalProperties: false</tspan></text>
+            <text x="315" y="121" fill="#334155" font-size="7.2">except open <tspan font-family="JetBrains Mono, monospace">data</tspan> &amp; metadata.</text>
+            <text x="309" y="131.5" fill="#334155" font-size="7.2">• <tspan font-family="JetBrains Mono, monospace">answers[]</tspan> binds exact req ID.</text>
+            <text x="309" y="142" fill="#334155" font-size="7.2">• Optional <tspan font-family="JetBrains Mono, monospace">Coin-Assurance-Action</tspan></text>
+            <text x="315" y="151" fill="#334155" font-size="7.2">header for gated exchanges.</text>
+
+            <!-- Callout 3: Receipt Wrapper -->
+            <line x1="291" y1="203" x2="302" y2="203" stroke="#b45309" stroke-width="1.2"/>
+            <rect x="302" y="168" width="151" height="70" rx="4" fill="#fffbeb" stroke="#fcd34d"/>
+            <text x="309" y="180.5" fill="#92400e" font-size="7.9" font-weight="800">JCS + SHA-256 Receipt</text>
+            <text x="309" y="191.5" fill="#334155" font-size="7.2">• Digest = SHA-256 over RFC 8785</text>
+            <text x="315" y="200.5" fill="#334155" font-size="7.2">canonicalized message JSON.</text>
+            <text x="309" y="211" fill="#334155" font-size="7.2">• Exact retry returns same receipt</text>
+            <text x="315" y="220" fill="#334155" font-size="7.2">w/o repeating effects or clocks.</text>
+            <text x="309" y="231" fill="#b45309" font-size="7" font-weight="700">• Receipt-only POST → HTTP 200.</text>
+          </g>
+        </svg>
+
+        <!-- Compact HTTP Status Strip -->
+        <div class="http-strip">
+          <div class="code-pill ok"><div class="c">200 / 202</div><div class="d">Rcpt-only / Accepted</div></div>
+          <div class="code-pill err"><div class="c">400</div><div class="d">Bad JSON/JCS<br/>no receipt</div></div>
+          <div class="code-pill err"><div class="c">401 / 403</div><div class="d">Auth / scope<br/>denied</div></div>
+          <div class="code-pill warn"><div class="c">413 / 429</div><div class="d">Size limit /<br/>throttle</div></div>
+          <div class="code-pill warn"><div class="c">422</div><div class="d">Semantic reject<br/>(+receipt)</div></div>
+          <div class="code-pill err"><div class="c">500 / 503</div><div class="d">Recovery still<br/>owed</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2D: Specified vs. Underspecified Heatmap -->
+    <div class="panel" style="width: 496px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">8</span> Specified vs. Open Seams</div>
+        <div class="hm-legend">
+          <span><i class="hm-dot dot-spec"></i>Normative+Schema</span>
+          <span><i class="hm-dot dot-beh"></i>Behavioral</span>
+          <span><i class="hm-dot dot-open"></i>Open Seam</span>
+        </div>
+      </div>
+
+      <table class="hm-table">
+        <thead>
+          <tr>
+            <th style="width: 31%;">Protocol Dimension</th>
+            <th style="width: 21%;">Maturity</th>
+            <th style="width: 48%;">What Is Defined vs. Missing on the Wire</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="hm-dim">Envelope, 5 Items &amp; Artifacts</td>
+            <td><span class="hm-badge spec">NORMATIVE+SCHEMA</span></td>
+            <td class="hm-note">Strict Draft 2020-12 schemas; 16 artifact kinds; explicit <code>sources</code>/<code>coverage</code>.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Delivery, Receipts &amp; Digest</td>
+            <td><span class="hm-badge spec">NORMATIVE+SCHEMA</span></td>
+            <td class="hm-note"><code>POST /coin/v1/messages</code>, RFC 8785 JCS + SHA-256, idempotency &amp; status codes.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Capability Discovery</td>
+            <td><span class="hm-badge spec">NORMATIVE+SCHEMA</span></td>
+            <td class="hm-note"><code>GET /coin/v1/manifest</code> lists versions, profiles &amp; limits (no peer URLs/auth).</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Context Setup &amp; Negotiation</td>
+            <td><span class="hm-badge open">OPEN SEAM</span></td>
+            <td class="hm-note">Schemas exist, but <strong>no HTTP routes</strong> to propose, confirm, or fetch contexts/setup records.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Auth, Identity &amp; Delegation</td>
+            <td><span class="hm-badge open">OPEN SEAM</span></td>
+            <td class="hm-note">4-step check stated; <strong>no wire auth</strong> (OAuth/SMART/mTLS/OIDC/IAL2) or delegation format.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Async Push / Stream / Poll</td>
+            <td><span class="hm-badge open">OPEN SEAM</span></td>
+            <td class="hm-note">Assumes symmetric peer <code>POST</code>; <strong>no webhook registration, SSE streaming, or polling API</strong>.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Audit, Amend &amp; Conflicts</td>
+            <td><span class="hm-badge beh">BEHAVIORAL ONLY</span></td>
+            <td class="hm-note">Schema for <code>audit</code> &amp; <code>AMEND</code>; log positions, branch merge &amp; reconciliation left to prose.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Assurance / Referee Gate</td>
+            <td><span class="hm-badge beh">BEHAVIORAL ONLY</span></td>
+            <td class="hm-note"><code>Coin-Assurance-Action</code> header + 4 schemas; <strong>no referee API or crypto proof spec</strong>.</td>
+          </tr>
+          <tr>
+            <td class="hm-dim">Priorities, SLAs &amp; Trust Net</td>
+            <td><span class="hm-badge open">OPEN SEAM</span></td>
+            <td class="hm-note">No standard priority codes, default clocks, retention periods, or peer directory/federation.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout-strip">
+        <strong>The Forest in One Sentence:</strong> COIN <code>draft-3</code> specifies a remarkably rigorous <strong>evidence, provenance &amp; obligation semantics layer</strong> on a tiny 2-route HTTP envelope—while delegating identity federation, context negotiation, peer routing, and trust infrastructure to each deployment.
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>FILES: coin-protocol-explainer.html · Verified against github.com/mitre/COIN@f234049 (draft-3) schemas &amp; normative requirements</span>
+    <span>PAGE 2 OF 2 — WIRE FLOW, ANATOMY &amp; BOUNDARIES</span>
+  </footer>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COIN &amp; COIN-on-A2A — Agent Harness &amp; Tool-Binding Explainer</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #cbd5e1;
+    --line-soft: #e2e8f0;
+    --surface: #f8fafc;
+    --paper: #ffffff;
+
+    --blue: #0f4c81;
+    --blue-mid: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-bd: #bfdbfe;
+
+    --teal: #0d7a5f;
+    --teal-bg: #ecfdf5;
+    --teal-bd: #a7f3d0;
+
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fde68a;
+
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-bd: #fecaca;
+
+    --plum: #6d28d9;
+    --plum-bg: #f5f3ff;
+    --plum-bd: #ddd6fe;
+
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  @page {
+    size: 11in 8.5in;
+    margin: 0;
+  }
+
+  html, body {
+    background: #e2e8f0;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  .page {
+    width: 11in;
+    height: 8.5in;
+    background: var(--paper);
+    padding: 24px 32px 18px 32px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  @media print {
+    html, body { background: #ffffff; }
+    .deck { gap: 0; padding: 0; }
+    .page { box-shadow: none; margin: 0; }
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 7px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .header.compact {
+    padding-bottom: 5px;
+    margin-bottom: 9px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 8.8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 2px;
+  }
+  .title {
+    font-size: 19.5px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.08;
+  }
+  .header.compact .title { font-size: 16px; }
+  .subtitle {
+    font-size: 10px;
+    color: var(--ink-2);
+    margin-top: 2.5px;
+    max-width: 685px;
+    line-height: 1.28;
+  }
+  .stats {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 3.5px 7.5px;
+    text-align: center;
+    min-width: 68px;
+  }
+  .stat-pill .num {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--blue);
+    line-height: 1.05;
+    font-family: var(--mono);
+  }
+  .stat-pill .lbl {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+  }
+  .page-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-bd);
+    border-radius: 4px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+
+  /* Grid Rows & Panels */
+  .row {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .row + .row { margin-top: 10px; }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--paper);
+    padding: 8px 10px 7px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel.danger {
+    border: 1.4px solid #f87171;
+    background: #fffafa;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5.5px;
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 10.3px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .panel.danger .panel-title { color: var(--red); }
+  .panel-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .panel.danger .panel-num { background: var(--red); }
+  .panel-tag {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  svg { display: block; width: 100%; height: auto; }
+
+  /* Stylized TypeScript Tool Cards */
+  .ts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    flex: 1;
+  }
+  .ts-card {
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+  }
+  .ts-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3.5px 7px;
+    font-family: var(--mono);
+    font-size: 7.7px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .ts-card.c-blue .ts-head { background: #0f4c81; }
+  .ts-card.c-teal .ts-head { background: #0d7a5f; }
+  .ts-card.c-plum .ts-head { background: #6d28d9; }
+  .ts-card.c-amber .ts-head { background: #b45309; }
+  .ts-sub {
+    font-weight: 600;
+    font-size: 6.8px;
+    opacity: 0.9;
+  }
+  .ts-body {
+    padding: 3.5px 6px 4px 6px;
+    font-family: var(--mono);
+    font-size: 6.25px;
+    line-height: 1.26;
+    color: #e2e8f0;
+    white-space: pre;
+    overflow: hidden;
+    flex: 1;
+  }
+  .tk-fn { color: #7dd3fc; font-weight: 700; }
+  .tk-ty { color: #fde047; }
+  .tk-st { color: #86efac; }
+  .tk-cm { color: #94a3b8; font-style: italic; }
+  .tk-kw { color: #c4b5fd; }
+
+  .plugin-strip {
+    margin-top: 5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-family: var(--mono);
+    font-size: 6.55px;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .plugin-strip .hl { color: var(--blue); font-weight: 800; }
+  .plugin-strip .v-ok { color: var(--teal); font-weight: 700; }
+  .plugin-strip .v-wn { color: var(--amber); font-weight: 700; }
+  .plugin-strip .v-er { color: var(--red); font-weight: 700; }
+
+  /* Never Expose Redline List */
+  .redline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4.5px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .rl-item {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 3.5px 6px;
+  }
+  .rl-num {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    font-weight: 800;
+    color: var(--red);
+    min-width: 12px;
+    line-height: 1.25;
+  }
+  .rl-text {
+    font-size: 7.6px;
+    line-height: 1.22;
+    color: var(--ink-2);
+  }
+  .rl-text strong {
+    color: #7f1d1d;
+    font-weight: 800;
+  }
+  .rl-text code {
+    font-family: var(--mono);
+    font-size: 7px;
+    background: var(--red-bg);
+    color: #991b1b;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  /* Page 2: 4 Clinical Trace Cards */
+  .trace-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+  }
+  .trace-card {
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 6px 8px 5px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .trace-card.t-cardio { border-top: 3px solid var(--plum); background: #fcfaff; }
+  .trace-card.t-pa     { border-top: 3px solid var(--blue); background: #f8fbff; }
+  .trace-card.t-trial  { border-top: 3px solid var(--teal); background: #f5fdf9; }
+  .trace-card.t-guide  { border-top: 3px solid var(--amber); background: #fffdf5; }
+
+  .tc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .tc-title {
+    font-size: 9.2px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .tc-topo {
+    font-family: var(--mono);
+    font-size: 7px;
+    font-weight: 700;
+    padding: 1.5px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .t-cardio .tc-topo { background: var(--plum-bg); color: var(--plum); border: 1px solid var(--plum-bd); }
+  .t-pa .tc-topo     { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+  .t-trial .tc-topo  { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-bd); }
+  .t-guide .tc-topo  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+
+  .tc-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+  }
+  .tc-step {
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    font-size: 7.7px;
+    line-height: 1.24;
+    color: var(--ink-2);
+  }
+  .tc-snum {
+    font-family: var(--mono);
+    font-size: 7px;
+    font-weight: 800;
+    padding: 0.5px 3.5px;
+    border-radius: 2.5px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .t-cardio .tc-snum { background: var(--plum); }
+  .t-pa .tc-snum     { background: var(--blue); }
+  .t-trial .tc-snum  { background: var(--teal); }
+  .t-guide .tc-snum  { background: var(--amber); }
+
+  .tc-step code {
+    font-family: var(--mono);
+    font-size: 7px;
+    background: #ffffff;
+    border: 1px solid var(--line-soft);
+    padding: 0 2.5px;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+  .tc-step .gate {
+    font-family: var(--mono);
+    font-size: 6.9px;
+    font-weight: 800;
+    color: var(--red);
+    background: var(--red-bg);
+    border: 1px solid var(--red-bd);
+    padding: 0 3px;
+    border-radius: 2px;
+  }
+  .tc-foot {
+    margin-top: 3.5px;
+    padding-top: 3px;
+    border-top: 1px dashed var(--line);
+    font-size: 7.3px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Tables on Page 2 Bottom */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.6px;
+    flex: 1;
+  }
+  .cmp-table th {
+    text-align: left;
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--line);
+    padding: 1px 4px 3px 4px;
+  }
+  .cmp-table td {
+    padding: 3px 4px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+    line-height: 1.2;
+    color: var(--ink-2);
+  }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table .col-k { font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .cmp-table .col-old { color: #7f1d1d; }
+  .cmp-table .col-new { color: #065f46; }
+  .cmp-table code {
+    font-family: var(--mono);
+    font-size: 6.9px;
+    background: var(--surface);
+    padding: 0 2px;
+    border-radius: 2px;
+    border: 1px solid var(--line-soft);
+    color: var(--ink);
+  }
+
+  .callout-strip {
+    margin-top: 5px;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 7.7px;
+    line-height: 1.28;
+    flex-shrink: 0;
+  }
+  .callout-strip strong { color: #7dd3fc; }
+
+  /* Challenges Grid + Benefits/Costs */
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+  }
+  .q-row {
+    display: grid;
+    grid-template-columns: 14px 124px 1fr;
+    gap: 5px;
+    align-items: baseline;
+    font-size: 7.5px;
+    line-height: 1.2;
+    padding: 2.3px 4px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .q-row:last-child { border-bottom: none; }
+  .q-num {
+    font-family: var(--mono);
+    font-weight: 800;
+    color: var(--amber);
+    font-size: 7.3px;
+  }
+  .q-name {
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .q-mit {
+    color: var(--ink-2);
+  }
+  .q-mit code {
+    font-family: var(--mono);
+    font-size: 6.8px;
+    background: var(--surface);
+    padding: 0 2px;
+    border-radius: 2px;
+    border: 1px solid var(--line-soft);
+    color: var(--ink);
+  }
+
+  .bc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .bc-box {
+    border-radius: 4.5px;
+    padding: 4.5px 6.5px;
+    font-size: 7.3px;
+    line-height: 1.25;
+  }
+  .bc-box.ben { background: var(--teal-bg); border: 1px solid var(--teal-bd); color: #064e3b; }
+  .bc-box.cst { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: #78350f; }
+  .bc-head {
+    font-size: 7.4px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .bc-box.ben .bc-head { color: var(--teal); }
+  .bc-box.cst .bc-head { color: var(--amber); }
+
+  /* Footer */
+  .footer {
+    margin-top: auto;
+    padding-top: 4px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+
+  /* Web Navigation Bar (hidden on print/PDF so 2-page layout is pixel-identical) */
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #0f172a;
+    color: #f8fafc;
+    border-bottom: 1px solid #1e293b;
+    padding: 9px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  }
+  .site-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .site-nav a:hover { background: #1e293b; color: #ffffff; }
+  .site-nav a.active { background: #0f4c81; color: #ffffff; font-weight: 700; }
+  .site-nav .nav-back {
+    font-weight: 700;
+    color: #7dd3fc;
+    background: rgba(125, 211, 252, 0.1);
+    border: 1px solid rgba(125, 211, 252, 0.25);
+  }
+  .site-nav .nav-back:hover { background: rgba(125, 211, 252, 0.2); color: #ffffff; }
+  .site-nav .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .site-nav .nav-sep { color: #475569; margin: 0 3px; user-select: none; }
+  .site-nav .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .site-nav .btn-pdf {
+    background: #0d7a5f;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 5px 10px;
+  }
+  .site-nav .btn-pdf:hover { background: #0f9674; }
+  .site-nav .btn-gh {
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 4px 9px;
+  }
+  @media print {
+    .site-nav { display: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Assessment navigation">
+  <a class="nav-back" href="../index.html">← Overview</a>
+  <div class="nav-links">
+    <a href="coin-protocol-explainer.html">Protocol Explainer</a>
+    <a class="active" href="agent-harness-explainer.html">Harness Explainer</a>
+    <span class="nav-sep">|</span>
+    <a href="../reports/01-coin-protocol-audit.html">01 Audit</a>
+    <a href="../reports/02-a2a-comparison-and-reframing.html">02 A2A</a>
+    <a href="../reports/03-identity-ial2-cms-framework.html">03 Identity</a>
+    <a href="../reports/04-agent-harness-and-tool-binding.html">04 Harness</a>
+  </div>
+  <div class="nav-actions">
+    <a class="btn-pdf" href="agent-harness-explainer.pdf" download>Download PDF</a>
+    <a class="btn-gh" href="https://github.com/jmandel/mitre-coin-assessment" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+<div class="deck">
+
+<!-- ====================================================================== -->
+<!-- PAGE 1: HARNESS VS AI AGENT BOUNDARY, COMMIT GATE & TOOL SURFACE       -->
+<!-- ====================================================================== -->
+<section class="page" id="page-1">
+  <header class="header">
+    <div>
+      <div class="eyebrow">COIN &amp; COIN-on-A2A (v1.0.1) · Reference Runtime &amp; Tool-Binding Architecture</div>
+      <h1 class="title">Plugging AI Agents Safely Into Healthcare Interoperability</h1>
+      <p class="subtitle">A production COIN node is never "an LLM wired to an HTTP endpoint." Deterministic harness software owns identity, state, provenance, DLP, and signing—invoking the AI agent as a bounded reasoning sandbox behind a strict <strong>propose → verify → sign/emit</strong> commit gate.</p>
+    </div>
+    <div class="stats">
+      <div class="stat-pill"><div class="num">6</div><div class="lbl">Turn Stages</div></div>
+      <div class="stat-pill"><div class="num">4</div><div class="lbl">Tool Groups</div></div>
+      <div class="stat-pill"><div class="num">8</div><div class="lbl">Red Lines</div></div>
+      <div class="stat-pill"><div class="num">4</div><div class="lbl">Use Cases</div></div>
+    </div>
+  </header>
+
+  <!-- TOP ROW: FULL-WIDTH HARNESS VS AI AGENT BOUNDARY & 6-STAGE PIPELINE -->
+  <div class="row" style="height: 300px;">
+    <div class="panel" style="width: 100%;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">1</span> Deterministic Harness vs. Plugged-In AI Agent (6-Stage Commit Gate)</div>
+        <span class="panel-tag">TCB owns crypto, auth, state &amp; egress · Agent owns semantic reasoning only</span>
+      </div>
+
+      <svg viewBox="0 0 968 258" xmlns="http://www.w3.org/2000/svg" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+        <defs>
+          <marker id="ar-bl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0f4c81"/></marker>
+          <marker id="ar-tl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d7a5f"/></marker>
+          <marker id="ar-pl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#6d28d9"/></marker>
+          <marker id="ar-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b45309"/></marker>
+          <marker id="ar-rd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#b91c1c"/></marker>
+        </defs>
+
+        <!-- FAST-PATH BYPASS RAIL (TOP) -->
+        <rect x="134" y="1" width="830" height="21" rx="4" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.1"/>
+        <text x="144" y="14.5" fill="#065f46" font-size="8" font-weight="800" font-family="JetBrains Mono, monospace">0-TOKEN DETERMINISTIC FAST-PATH RAIL:</text>
+        <text x="362" y="14.5" fill="#065f46" font-size="7.8">Signed AgentCard · Exact messageId retries · 409 conflict / 401 auth · Public cached Criteria · GetTask / Audit export · RECEIPT-only</text>
+
+        <!-- DEDICATED RETURN LANE (y=31) — ZERO CROSSING WITH BADGE -->
+        <path d="M885,61 L885,31 L124,31 L124,148 L118,148" fill="none" stroke="#0d7a5f" stroke-width="1.5" marker-end="url(#ar-tl)"/>
+        <rect x="406" y="24" width="336" height="12.5" rx="3" fill="#ffffff"/>
+        <text x="574" y="33" text-anchor="middle" fill="#065f46" font-size="7.2" font-weight="800" font-family="JetBrains Mono, monospace">Signed A2A Task / Message + JWS Disclosure Receipt → Peer</text>
+
+        <!-- EXTERNAL PEER (FAR LEFT) -->
+        <rect x="2" y="40" width="114" height="156" rx="6" fill="#0f172a"/>
+        <text x="59" y="57" text-anchor="middle" fill="#7dd3fc" font-size="8.3" font-weight="800" font-family="JetBrains Mono, monospace">EXTERNAL PEER</text>
+        <g font-size="7.4" fill="#e2e8f0" text-anchor="middle">
+          <text x="59" y="72">Payer PA Server</text>
+          <text x="59" y="84">Cardiology eConsult</text>
+          <text x="59" y="96">Trial Sponsor Agent</text>
+          <text x="59" y="108">Guideline Agent</text>
+        </g>
+        <line x1="14" y1="117" x2="104" y2="117" stroke="#334155"/>
+        <g font-size="6.9" fill="#93c5fd" text-anchor="middle" font-family="JetBrains Mono, monospace">
+          <text x="59" y="130">A2A v1.0.1</text>
+          <text x="59" y="141">coin-core/v1</text>
+          <text x="59" y="152">coin-trust/v1</text>
+          <text x="59" y="165" fill="#fde047">mTLS / DPoP /</text>
+          <text x="59" y="175" fill="#fde047">UDAP / OID4VP</text>
+        </g>
+        <text x="59" y="189" text-anchor="middle" fill="#94a3b8" font-size="6.6">or COIN draft-3 HTTP</text>
+
+        <!-- DETERMINISTIC HARNESS ENCLOSING CONTAINER -->
+        <rect x="134" y="40" width="830" height="156" rx="7" fill="#f8fafc" stroke="#0f4c81" stroke-width="1.6"/>
+        <rect x="134" y="40" width="256" height="16" rx="4" fill="#0f4c81"/>
+        <text x="142" y="51" fill="#ffffff" font-size="7.5" font-weight="800" font-family="JetBrains Mono, monospace">DETERMINISTIC HARNESS (TRUSTED COMPUTING BASE)</text>
+
+        <!-- STAGE 1+2: WIRE, AUTH & STATE EDGE -->
+        <rect x="144" y="61" width="166" height="127" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+        <text x="152" y="74" fill="#0f4c81" font-size="8.2" font-weight="800">1–3. Inbound Gate &amp; State</text>
+        <g font-size="7.3" fill="#1e293b">
+          <text x="152" y="86.5"><tspan font-weight="800" fill="#0f4c81">1. Wire:</tspan> Schema, size, SSRF,</text>
+          <text x="160" y="96"><tspan font-family="JetBrains Mono, monospace">messageId</tspan> JCS+SHA-256 dedup</text>
+          <text x="152" y="108.5"><tspan font-weight="800" fill="#0f4c81">2. Trust:</tspan> Verify UDAP / IAL2 /</text>
+          <text x="160" y="118">Request Issuer / Ticket + MPI</text>
+          <text x="152" y="130.5"><tspan font-weight="800" fill="#0f4c81">3. Persist:</tspan> Append inbound turn</text>
+          <text x="160" y="140">to <tspan font-family="JetBrains Mono, monospace">activity-record</tspan>, check SLA</text>
+          <text x="160" y="149.5">clocks &amp; deficiency round cap</text>
+        </g>
+        <rect x="152" y="157" width="150" height="24" rx="3.5" fill="#ffffff" stroke="#bfdbfe"/>
+        <text x="227" y="167" text-anchor="middle" fill="#0f4c81" font-size="7" font-weight="800">Assembles Scoped Turn Input</text>
+        <text x="227" y="176.5" text-anchor="middle" fill="#b91c1c" font-size="6.6" font-weight="700">Peer text fenced as UNTRUSTED DATA</text>
+
+        <!-- Inbound & Fast-path Arrows -->
+        <line x1="116" y1="90" x2="142" y2="90" stroke="#0f4c81" stroke-width="1.8" marker-end="url(#ar-bl)"/>
+        <line x1="227" y1="61" x2="227" y2="24" stroke="#0d7a5f" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#ar-tl)"/>
+
+        <!-- STAGE 4: PLUGGED-IN AI AGENT SANDBOX -->
+        <rect x="338" y="55" width="264" height="135" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5,2"/>
+        <rect x="338" y="55" width="264" height="18" rx="5" fill="#6d28d9"/>
+        <text x="470" y="67" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800" font-family="JetBrains Mono, monospace">4. PLUGGED-IN AI AGENT (BOUNDED SANDBOX)</text>
+
+        <rect x="348" y="79" width="244" height="40" rx="4" fill="#ffffff" stroke="#c4b5fd"/>
+        <text x="356" y="91" fill="#5b21b6" font-size="8" font-weight="800">LLM Reasoning Loop (Model-Portable)</text>
+        <g font-size="7.1" fill="#334155">
+          <text x="356" y="101.5">• Reads scoped <tspan font-family="JetBrains Mono, monospace">AgentTurnInput</tspan> (ZERO tokens/keys)</text>
+          <text x="356" y="112">• Maps notes to Criteria, navigates subpaths, drafts replies</text>
+        </g>
+
+        <rect x="348" y="124" width="124" height="32" rx="4" fill="#faf5ff" stroke="#ddd6fe"/>
+        <text x="410" y="135.5" text-anchor="middle" fill="#6d28d9" font-size="7.2" font-weight="800">Optional Sub-Agents</text>
+        <text x="410" y="145" text-anchor="middle" fill="#475569" font-size="6.6">ECG/Note Parser · Policy RAG</text>
+        <text x="410" y="153" text-anchor="middle" fill="#64748b" font-size="6.2">(Hidden from Activity Record)</text>
+
+        <rect x="478" y="124" width="114" height="32" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <text x="535" y="135.5" text-anchor="middle" fill="#065f46" font-size="7.2" font-weight="800">Bounded Tool Loop</text>
+        <text x="535" y="145" text-anchor="middle" fill="#334155" font-size="6.6" font-family="JetBrains Mono, monospace">ehr.* policy.* artifact.*</text>
+        <text x="535" y="153" text-anchor="middle" fill="#0d7a5f" font-size="6.3">Max tool &amp; token caps</text>
+
+        <rect x="348" y="162" width="244" height="21" rx="3.5" fill="#ede9fe" stroke="#a78bfa"/>
+        <text x="470" y="175" text-anchor="middle" fill="#4c1d95" font-size="7.2" font-weight="800" font-family="JetBrains Mono, monospace">Outputs ONLY typed AgentProposal → wire.propose_turn()</text>
+
+        <!-- Arrow Stage 3 -> Stage 4 -->
+        <line x1="310" y1="118" x2="336" y2="118" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#ar-pl)"/>
+        <text x="323" y="112" text-anchor="middle" fill="#5b21b6" font-size="6.5" font-weight="700">Turn</text>
+        <text x="323" y="128" text-anchor="middle" fill="#5b21b6" font-size="6.5" font-weight="700">Input</text>
+
+        <!-- STAGE 5: PROPOSE -> VERIFY GATE -->
+        <rect x="640" y="61" width="154" height="127" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+        <text x="648" y="74" fill="#92400e" font-size="8.2" font-weight="800">5. Egress Verify Gate</text>
+        <g font-size="7.2" fill="#334155">
+          <text x="648" y="86">✓ JSON Schema &amp; state legality</text>
+          <text x="648" y="96">✓ 100% <tspan font-family="JetBrains Mono, monospace">evidenceId</tspan> vault check</text>
+          <text x="648" y="106">✓ Deterministic Criteria math</text>
+          <text x="648" y="116">✓ Missing ≠ Negative invariant</text>
+          <text x="648" y="126">✓ Min-necessary &amp; Zero-PHI DLP</text>
+          <text x="648" y="136">✓ Block autonomous PA denials</text>
+        </g>
+        <!-- Verdict pills -->
+        <rect x="648" y="143" width="138" height="17" rx="3" fill="#fef2f2" stroke="#fca5a5"/>
+        <text x="717" y="154" text-anchor="middle" fill="#991b1b" font-size="6.8" font-weight="800" font-family="JetBrains Mono, monospace">revise_with_feedback (≤2×)</text>
+        <rect x="648" y="164" width="138" height="18" rx="3" fill="#fef3c7" stroke="#f59e0b"/>
+        <text x="717" y="175.5" text-anchor="middle" fill="#92400e" font-size="6.8" font-weight="800" font-family="JetBrains Mono, monospace">require_hitl → Liaison UI</text>
+
+        <!-- Arrow Stage 4 -> Stage 5 + Feedback Loop -->
+        <line x1="602" y1="112" x2="638" y2="112" stroke="#b45309" stroke-width="1.6" marker-end="url(#ar-am)"/>
+        <text x="620" y="106" text-anchor="middle" fill="#92400e" font-size="6.5" font-weight="800">Propose</text>
+        <path d="M648,151.5 L620,151.5 L620,138 L604,138" fill="none" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#ar-rd)"/>
+
+        <!-- STAGE 6: SIGN & EMIT -->
+        <rect x="816" y="61" width="138" height="127" rx="5" fill="#ecfdf5" stroke="#0d7a5f" stroke-width="1.4"/>
+        <text x="824" y="74" fill="#065f46" font-size="8.2" font-weight="800">6. Sign, Log &amp; Emit</text>
+        <g font-size="7.2" fill="#1e293b">
+          <text x="824" y="87">• Stamp <tspan font-family="JetBrains Mono, monospace">provenance</tspan> &amp;</text>
+          <text x="831" y="96.5"><tspan font-family="JetBrains Mono, monospace">checkedScope</tspan></text>
+          <text x="824" y="108.5">• Compute SHA-256 digests</text>
+          <text x="824" y="120.5">• Sign JWS <tspan font-family="JetBrains Mono, monospace">disclosure-</tspan></text>
+          <text x="831" y="130"><tspan font-family="JetBrains Mono, monospace">receipt</tspan> (HSM/KMS key)</text>
+          <text x="824" y="142">• Commit <tspan font-family="JetBrains Mono, monospace">TaskState</tspan> &amp;</text>
+          <text x="831" y="151.5">append <tspan font-family="JetBrains Mono, monospace">activity-record</tspan></text>
+          <text x="824" y="164">• Emit signed response</text>
+          <text x="831" y="174" font-family="JetBrains Mono, monospace" fill="#065f46">Cache-Control: no-store</text>
+        </g>
+
+        <!-- Arrow Stage 5 -> Stage 6 -->
+        <line x1="794" y1="112" x2="814" y2="112" stroke="#0d7a5f" stroke-width="1.6" marker-end="url(#ar-tl)"/>
+        <text x="804" y="106" text-anchor="middle" fill="#065f46" font-size="6.4" font-weight="800">allow</text>
+
+        <!-- BOTTOM LOCAL ENTERPRISE / USER BOUNDARY (3 BOXES) -->
+        <!-- Local 1: Scoped EHR / FHIR / Policy MCP -->
+        <rect x="134" y="206" width="290" height="50" rx="5" fill="#ffffff" stroke="#0d7a5f" stroke-width="1.2"/>
+        <text x="144" y="219" fill="#065f46" font-size="8" font-weight="800">Local EHR / FHIR R4 / Policy Store (Scoped MCP)</text>
+        <g font-size="7.1" fill="#334155">
+          <text x="144" y="230">• Harness injects SMART/service creds &amp; pins <tspan font-family="JetBrains Mono, monospace">patientRef</tspan> + consent</text>
+          <text x="144" y="240.5">• Vaults immutable <tspan font-family="JetBrains Mono, monospace">EvidenceHandle</tspan> + authoritative <tspan font-family="JetBrains Mono, monospace">retrievalStatus</tspan></text>
+          <text x="144" y="251">• Strips 42 CFR Part 2 / psych notes before text ever enters LLM prompt</text>
+        </g>
+
+        <!-- Local 2: Human Liaison UX / Patient Consent -->
+        <rect x="438" y="206" width="268" height="50" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+        <text x="448" y="219" fill="#92400e" font-size="8" font-weight="800">Human Liaison UX &amp; Patient AAL2 Wallet</text>
+        <g font-size="7.1" fill="#334155">
+          <text x="448" y="230">• Quiet background turns; loud "Needs Input" only at HITL gates</text>
+          <text x="448" y="240.5">• Shows staged draft + clickable <tspan font-family="JetBrains Mono, monospace">EvidenceHandle</tspan> citations</text>
+          <text x="448" y="251">• Cryptographically logs Clinician / Medical Director / Patient AAL2</text>
+        </g>
+
+        <!-- Local 3: Authoritative Business Adapters -->
+        <rect x="720" y="206" width="244" height="50" rx="5" fill="#f8fafc" stroke="#0f4c81" stroke-width="1.2"/>
+        <text x="730" y="219" fill="#0f4c81" font-size="8" font-weight="800">Authoritative Business Adapters</text>
+        <g font-size="7.1" fill="#334155">
+          <text x="730" y="230">• Da Vinci PAS / X12 278 formal PA filing</text>
+          <text x="730" y="240.5">• Pended EHR Draft Orders (NEVER auto-signed)</text>
+          <text x="730" y="251">• Trial Site Referral (explicit handoff only)</text>
+        </g>
+
+        <!-- Vertical Connectors to Local Boundary -->
+        <line x1="398" y1="190" x2="398" y2="204" stroke="#0d7a5f" stroke-width="1.3" marker-end="url(#ar-tl)"/>
+        <line x1="412" y1="206" x2="412" y2="192" stroke="#0d7a5f" stroke-width="1.3" marker-end="url(#ar-tl)"/>
+        <line x1="680" y1="188" x2="680" y2="204" stroke="#b45309" stroke-width="1.3" marker-end="url(#ar-am)"/>
+        <line x1="694" y1="206" x2="694" y2="190" stroke="#b45309" stroke-width="1.3" marker-end="url(#ar-am)"/>
+        <line x1="885" y1="188" x2="885" y2="204" stroke="#0f4c81" stroke-width="1.3" marker-end="url(#ar-bl)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: STYLIZED TOOL CONTRACTS (LEFT) + NEVER EXPOSE WALL (RIGHT) -->
+  <div class="row" style="height: 378px;">
+
+    <!-- Panel 2: Stylized TypeScript Tool Surface -->
+    <div class="panel" style="width: 632px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">2</span> Stylized Tool Surface Binding Agents to the Harness</div>
+        <span class="panel-tag">HarnessToolSurface (TS / MCP · 4 groups)</span>
+      </div>
+
+      <div class="ts-grid">
+        <!-- Namespace A -->
+        <div class="ts-card c-blue">
+          <div class="ts-head"><span>A. ehr.* &amp; policy.*</span><span class="ts-sub">Scoped Read-Only · Patient Pinned</span></div>
+          <div class="ts-body"><span class="tk-cm">// Harness pins verifiedTrust.patientRef &amp; consent</span>
+<span class="tk-fn">"ehr.query_scoped_fhir"</span>(args: {
+  resourceType: <span class="tk-st">"Condition"</span>|<span class="tk-st">"Observation"</span>|<span class="tk-st">"DocumentReference"</span>|..;
+  codeFilter?: { system: <span class="tk-ty">string</span>; codes: <span class="tk-ty">string</span>[] };
+  dateRange?: { from?: <span class="tk-ty">string</span>; to?: <span class="tk-ty">string</span> };
+}): <span class="tk-ty">Promise</span>&lt;{ retrievalStatus: <span class="tk-st">"ok"</span>|<span class="tk-st">"empty"</span>|<span class="tk-st">"unavailable"</span>|<span class="tk-st">"withheld"</span>;
+  checkedScope: <span class="tk-ty">Scope</span>; handles: <span class="tk-ty">EvidenceHandle</span>[] }&gt;;
+
+<span class="tk-fn">"ehr.read_document_excerpt"</span>(args: {
+  evidenceId: <span class="tk-ty">string</span>; focusQuery?: <span class="tk-ty">string</span>; maxChars?: <span class="tk-ty">number</span>;
+}): <span class="tk-ty">Promise</span>&lt;{ untrustedText: <span class="tk-ty">string</span>; redactionsApplied: <span class="tk-ty">string</span>[] }&gt;;
+
+<span class="tk-fn">"policy.lookup_criteria"</span>(args: {
+  domain: <span class="tk-st">"prior-auth"</span>|<span class="tk-st">"clinical-trial"</span>|<span class="tk-st">"clinical-guideline"</span>;
+  query: { serviceCode?; planId?; trialId?; evaluationDate: <span class="tk-ty">string</span> };
+}): <span class="tk-ty">Promise</span>&lt;{ outcome: <span class="tk-st">"matched"</span>|<span class="tk-st">"needs-context"</span>|<span class="tk-st">"not-found"</span>; .. }&gt;;</div>
+        </div>
+
+        <!-- Namespace B -->
+        <div class="ts-card c-teal">
+          <div class="ts-head"><span>B. artifact.*</span><span class="ts-sub">Grounding &amp; Deterministic 3-Valued Math</span></div>
+          <div class="ts-body"><span class="tk-cm">// Agent judges leaves; HARNESS computes all/any/not/at-least</span>
+<span class="tk-fn">"artifact.evaluate_criteria_tree"</span>(args: {
+  criteriaRef: { id: <span class="tk-ty">string</span>; version: <span class="tk-ty">string</span> };
+  leafFindings: { targetId: <span class="tk-ty">string</span>;
+    applicability: <span class="tk-st">"applies"</span>|<span class="tk-st">"does-not-apply"</span>|<span class="tk-st">"unknown"</span>;
+    state: <span class="tk-st">"satisfied"</span>|<span class="tk-st">"not-satisfied"</span>|<span class="tk-st">"unresolved"</span>;
+    basisEvidenceIds: <span class="tk-ty">string</span>[]; explanation: <span class="tk-ty">string</span> }[];
+}): <span class="tk-ty">Promise</span>&lt;{ valid: <span class="tk-ty">boolean</span>; overallResult?: <span class="tk-ty">State</span>; .. }&gt;;
+
+<span class="tk-cm">// Stamps provenance, checkedScope &amp; SHA-256 in harness vault</span>
+<span class="tk-fn">"artifact.stage"</span>(args: {
+  artifactType: <span class="tk-st">"assessment"</span>|<span class="tk-st">"clinical-extract"</span>|<span class="tk-st">"pa-issue"</span>|
+    <span class="tk-st">"pa-disposition"</span>|<span class="tk-st">"consult-summary"</span>|<span class="tk-st">"sd-jwt-extract"</span>;
+  citedEvidenceIds: <span class="tk-ty">string</span>[]; <span class="tk-cm">// No phantom citations!</span>
+  completeness: <span class="tk-st">"complete"</span>|<span class="tk-st">"partial"</span>|<span class="tk-st">"unavailable"</span>;
+  decisionAuthority: <span class="tk-ty">DecisionAuthority</span>; selectiveDisclosureFields?;
+}): <span class="tk-ty">Promise</span>&lt;{ stagedArtifactId: <span class="tk-ty">string</span>; schemaValid: <span class="tk-ty">boolean</span> }&gt;;</div>
+        </div>
+
+        <!-- Namespace C -->
+        <div class="ts-card c-plum">
+          <div class="ts-head"><span>C. wire.*</span><span class="ts-sub">Always Gated by Verify → Sign/Emit</span></div>
+          <div class="ts-body"><span class="tk-cm">// Discriminated AgentProposal union (never raw HTTP!)</span>
+<span class="tk-fn">"wire.propose_turn"</span>(proposal:
+  | { kind: <span class="tk-st">"reply_input_required"</span>; text; citedEvidenceIds; .. }
+  | { kind: <span class="tk-st">"emit_artifact_complete"</span>; stagedArtifactIds; authority }
+  | { kind: <span class="tk-st">"report_inability"</span>; completeness; gapReasons;
+      stagedArtifactIds?; citedEvidenceIds }
+  | { kind: <span class="tk-st">"escalate_hitl"</span>; urgency; questionForHuman; .. }
+): <span class="tk-ty">Promise</span>&lt;<span class="tk-ty">VerificationVerdict</span>&gt;;
+
+<span class="tk-cm">// Topic pivot / side-question under same contextId</span>
+<span class="tk-fn">"wire.open_sibling_task"</span>(args: {
+  targetSkillId: <span class="tk-ty">string</span>; referenceTaskIds: <span class="tk-ty">string</span>[]; text: <span class="tk-ty">string</span>;
+}): <span class="tk-ty">Promise</span>&lt;<span class="tk-ty">VerificationVerdict</span>&gt;;
+
+<span class="tk-fn">"wire.propose_amendment"</span>(args: {
+  targetTaskId; targetArtifactId; operation: <span class="tk-st">"replace"</span>|<span class="tk-st">"retract"</span>;
+}): <span class="tk-ty">Promise</span>&lt;<span class="tk-ty">VerificationVerdict</span>&gt;;</div>
+        </div>
+
+        <!-- Namespace D -->
+        <div class="ts-card c-amber">
+          <div class="ts-head"><span>D. control.*</span><span class="ts-sub">Auth Step-Up, HITL &amp; Business Handoff</span></div>
+          <div class="ts-body"><span class="tk-cm">// Emits TASK_STATE_AUTH_REQUIRED + coin-trust/v1 challenge</span>
+<span class="tk-fn">"control.request_auth_step_up"</span>(args: {
+  userFacingReason: <span class="tk-ty">string</span>;
+  requiredAssurance: { ial?: <span class="tk-st">"IAL2"</span>; aal?: <span class="tk-st">"AAL2"</span> };
+  targetPurposeOfUse: <span class="tk-st">"HPAYMT"</span>|<span class="tk-st">"TREAT"</span>|<span class="tk-st">"PATRQT"</span>|<span class="tk-st">"HRESCH"</span>;
+  requestedScopes: <span class="tk-ty">string</span>[];
+}): <span class="tk-ty">Promise</span>&lt;{ accepted: <span class="tk-ty">boolean</span>; challengeIssued: <span class="tk-ty">boolean</span> }&gt;;
+
+<span class="tk-fn">"control.request_hitl_review"</span>(args: {
+  requiredRole: <span class="tk-st">"clinician"</span>|<span class="tk-st">"patient"</span>|<span class="tk-st">"medical-director"</span>;
+  urgency: <span class="tk-st">"routine"</span>|<span class="tk-st">"urgent"</span>; questionForHuman: <span class="tk-ty">string</span>;
+}): <span class="tk-ty">Promise</span>&lt;{ hitlTicketId: <span class="tk-ty">string</span>; status: <span class="tk-st">"queued"</span> }&gt;;
+
+<span class="tk-fn">"control.handoff_business_action"</span>(args: {
+  adapter: <span class="tk-st">"davinci-pas-submit"</span>|<span class="tk-st">"ehr-draft-order"</span>|<span class="tk-st">"trial-site-referral"</span>;
+  stagedArtifactIds: <span class="tk-ty">string</span>[]; <span class="tk-kw">requiresExplicitHumanSignOff: true</span>;
+}): <span class="tk-ty">Promise</span>&lt;{ handoffId: <span class="tk-ty">string</span>; status: <span class="tk-st">"awaiting-signoff"</span>|<span class="tk-st">"submitted"</span> }&gt;;</div>
+        </div>
+      </div>
+
+      <div class="plugin-strip">
+        <span><span class="hl">CoinAgentPlugin:</span> onInboundTurn(in, tools) · onHumanApproval(in, ev, tools)</span>
+        <span><span class="hl">Verdict:</span> <span class="v-ok">allow</span> | <span class="v-wn">revise_with_feedback</span> | <span class="v-wn">require_hitl</span> | <span class="v-er">block_hard</span></span>
+      </div>
+    </div>
+
+    <!-- Panel 3: NEVER EXPOSE TO THE LLM -->
+    <div class="panel danger" style="width: 348px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">3</span> NEVER Expose to the LLM</div>
+        <span class="panel-tag" style="color: #b91c1c;">8 Hard Red Lines</span>
+      </div>
+      <div class="redline-list">
+        <div class="rl-item">
+          <div class="rl-num">01</div>
+          <div class="rl-text"><strong>Raw Credentials &amp; Keys:</strong> OAuth tokens, mTLS/DPoP/JWS keys stay in HSM/KMS edge—never enter prompt context.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">02</div>
+          <div class="rl-text"><strong>Raw HTTP / Arbitrary URL Fetch:</strong> No <code>fetch_url</code> or <code>http_post</code>; blocks SSRF, redirect cred-leaks &amp; DLP bypass.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">03</div>
+          <div class="rl-text"><strong>Activity Record / Receipt Writes:</strong> Append-only logs and JWS <code>disclosure-receipt</code>s written atomically by harness.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">04</div>
+          <div class="rl-text"><strong>Unscoped EHR / Cross-Patient SQL:</strong> All <code>ehr.*</code> calls pinned to single <code>verifiedTrust.patientRef</code>; no raw SQL.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">05</div>
+          <div class="rl-text"><strong>Provenance / Digest / Status Overrides:</strong> Agent cannot invent IDs or coerce <code>unavailable</code> → <code>not-satisfied</code>.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">06</div>
+          <div class="rl-text"><strong>Consent / Scope / TTL Mutation:</strong> Expanding <code>purposeOfUse</code> or adding 42 CFR Part 2 requires <code>AUTH_REQUIRED</code> + AAL2.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">07</div>
+          <div class="rl-text"><strong>Autonomous Denials / Signed Orders:</strong> Model-inferred PA denials (<code>#coin-pa-decisions</code>) &amp; EHR orders hard-blocked w/o HITL.</div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-num">08</div>
+          <div class="rl-text"><strong>Cross-Patient Mutable Memory:</strong> Memory strictly isolated per <code>contextId</code> + patient; zero cross-patient bleed.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>SOURCE: 04-agent-harness-and-tool-binding.md · Aligned with COIN draft-3 (01), A2A v1.0.1 (02), IAL2/CMS Trust Framework (03)</span>
+    <span>PAGE 1 OF 2 — HARNESS BOUNDARY, PIPELINE &amp; TOOL SURFACE</span>
+  </footer>
+</section>
+
+<!-- ====================================================================== -->
+<!-- PAGE 2: 4 CLINICAL TRACES, HARNESS DELTA & OPEN CHALLENGES             -->
+<!-- ====================================================================== -->
+<section class="page" id="page-2">
+  <header class="header compact">
+    <div>
+      <div class="eyebrow">COIN-on-A2A Harness in Action · Concrete Clinical Traces, Protocol Simplification &amp; Tradeoffs</div>
+      <h1 class="title">Four Clinical Workflows, Harness Delta &amp; Open Engineering Challenges</h1>
+    </div>
+    <div class="page-badge">PAGE 2 / 2 · TRACES &amp; TRADEOFFS</div>
+  </header>
+
+  <!-- TOP ROW: 4 CONCRETE CLINICAL USE CASE TRACES (2x2) -->
+  <div class="row" style="height: 368px;">
+    <div class="panel" style="width: 100%;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">4</span> One Harness, Four Clinical Workflows — End-to-End Tool-Call Traces</div>
+        <span class="panel-tag">Same CoinAgentPlugin &amp; tool surface · parameterized per skill by Trust Option, DLP &amp; HITL Gate</span>
+      </div>
+
+      <div class="trace-grid">
+        <!-- 4A: Cardiology Specialist Consult -->
+        <div class="trace-card t-cardio">
+          <div class="tc-head">
+            <div class="tc-title">A. Specialist Consult (PCP Liaison ↔ Cardiology Agent)</div>
+            <div class="tc-topo">Topo B+D · UDAP + Referral Ticket</div>
+          </div>
+          <div class="tc-steps">
+            <div class="tc-step"><span class="tc-snum">T1</span><span>PCP calls <code>ehr.query_scoped_fhir</code> (HTN, normal hs-TnI, NT-proBNP 920) → <code>artifact.stage(consult-summary)</code> → <code>SendMessage</code> w/ 14-day Referral Ticket.</span></div>
+            <div class="tc-step"><span class="tc-snum">T2</span><span>Cardiology calls <code>wire.propose_turn(reply_input_required)</code> asking for 12-lead ECG + TTE → <code>TASK_STATE_INPUT_REQUIRED</code> (0 extra duties/receipts).</span></div>
+            <div class="tc-step"><span class="tc-snum">T3</span><span>PCP auto-pulls ECG (<code>ok</code>: NSR/LVH) + regional HIE echo (<code>unavailable</code> 504!) → <code>report_inability(partial, ["unavailable"])</code> — <em>missing ≠ absent</em>.</span></div>
+            <div class="tc-step"><span class="tc-snum">T4</span><span>Cardiology pivots to HFpEF via <code>wire.open_sibling_task</code> (same <code>contextId</code>) → <span class="gate">require_hitl(clinician)</span> Cardiologist AAL2 sign-off → PCP queues pended TTE via <code>ehr-draft-order</code>.</span></div>
+          </div>
+          <div class="tc-foot">Proves: Fluid diagnostic subpaths + epistemic HIE failure + scope pivot + dual clinician HITL.</div>
+        </div>
+
+        <!-- 4B: Prior Authorization -->
+        <div class="trace-card t-pa">
+          <div class="tc-head">
+            <div class="tc-title">B. Prior Authorization (Provider Liaison ↔ Payer PA Agent)</div>
+            <div class="tc-topo">Topo A→B→D · Public → UDAP/mTLS</div>
+          </div>
+          <div class="tc-steps">
+            <div class="tc-step"><span class="tc-snum">P1</span><span><strong>0-Token Fast-Path:</strong> Provider calls <code>pa-policy-discovery</code> (<code>securityRequirements:[]</code>) → Payer harness returns Criteria v1 (<code>all(dx, any(unsuccessful, unsuitable))</code>).</span></div>
+            <div class="tc-step"><span class="tc-snum">P2</span><span>Provider pulls single note <code>ev-note-1</code> → <code>artifact.evaluate_criteria_tree</code> → <strong>harness computes</strong> <code>eligibility=satisfied</code> while <code>unsuccessful=unresolved</code>.</span></div>
+            <div class="tc-step"><span class="tc-snum">P3</span><span>Payer requests note via <code>INPUT_REQUIRED</code> (round <code>1/3</code>) → Provider stages min-necessary <code>clinical-extract</code> (<code>ev-note-1</code> only) → resumes Task.</span></div>
+            <div class="tc-step"><span class="tc-snum">P4</span><span>Payer stages prelim <code>satisfied</code> (<span class="gate">medical-director HITL</span> hard-blocks model denials) → JWS <code>disclosure-receipt</code> → separate <code>davinci-pas-submit</code> handoff.</span></div>
+          </div>
+          <div class="tc-foot">Proves: Zero-PHI policy fast-path + deterministic Criteria math + anti-denial gate + PAS separation.</div>
+        </div>
+
+        <!-- 4C: Clinical Trial Matching -->
+        <div class="trace-card t-trial">
+          <div class="tc-head">
+            <div class="tc-title">C. Clinical Trial Matching (Patient Consumer ↔ Trial Sponsor)</div>
+            <div class="tc-topo">Topo A→C→D · IAL2/CMS + SD-JWT</div>
+          </div>
+          <div class="tc-steps">
+            <div class="tc-step"><span class="tc-snum">T1</span><span><strong>Anonymous Screen:</strong> Consumer sends de-identified <code>{T2DM, 50-55, HbA1c ~8.5%}</code> → Trial calls <code>request_auth_step_up</code> → <span class="gate">TASK_STATE_AUTH_REQUIRED</span>.</span></div>
+            <div class="tc-step"><span class="tc-snum">T2</span><span><strong>Patient AAL2 Pull:</strong> Patient approves <em>ONLY HbA1c &amp; eGFR</em> via Request Issuer (<code>cms_smart</code> / SMART fallback) → <code>ehr.query_scoped_fhir</code> returns lab handles.</span></div>
+            <div class="tc-step"><span class="tc-snum">T3</span><span><strong>Egress DLP Catch:</strong> LLM prose mentions <code>"sertraline"</code> → Harness returns <span class="gate">revise_with_feedback</span> (<code>FORBIDDEN_PHI_EGRESS</code>) → Agent strips unconsented med.</span></div>
+            <div class="tc-step"><span class="tc-snum">T4</span><span>Harness signs <strong>SD-JWT</strong> <code>sd-jwt-extract</code> (Name/DOB/MRN redacted!) → sponsor verifies labs w/o PHI; optional opt-in Permission Ticket for site referral.</span></div>
+          </div>
+          <div class="tc-foot">Proves: Consumer mobile client (A2A) + mid-flow IAL2 step-up + prose DLP catch + SD-JWT privacy.</div>
+        </div>
+
+        <!-- 4D: Guideline Consultation -->
+        <div class="trace-card t-guide">
+          <div class="tc-head">
+            <div class="tc-title">D. Guideline Consultation (Clinician ↔ Medical Society RAG)</div>
+            <div class="tc-topo">Topo A · Strictly De-Identified</div>
+          </div>
+          <div class="tc-steps">
+            <div class="tc-step"><span class="tc-snum">G1</span><span>Medical Society (e.g., 2025 ESC/EACTS PCI) is <strong>non-HIPAA / non-BAA</strong> — uses <code>securityRequirements:[]</code> or clinician license token (no patient IAL2).</span></div>
+            <div class="tc-step"><span class="tc-snum">G2</span><span>Clinician harness locks <code>forbiddenDataCategories: ["direct-identifiers","free-text-notes"]</code> before turn 1.</span></div>
+            <div class="tc-step"><span class="tc-snum">G3</span><span>On <code>INPUT_REQUIRED</code> (<em>"LAD stenosis % &amp; LVEF?"</em>), agent reads local FHIR, sends only coded params (<code>90% LAD, LVEF 55%</code>); <span class="gate">Zero-PHI Filter</span> blocks 18 HIPAA IDs.</span></div>
+            <div class="tc-step"><span class="tc-snum">G4</span><span>Society harness enforces verbatim guideline citation grounding (<code>Class I, Level B</code>) via vault handles and pins <code>decisionAuthority: "advisory-finding"</code>.</span></div>
+          </div>
+          <div class="tc-foot">Proves: Fail-closed zero-PHI egress rail + citation-grounded RAG + non-authoritative advisory lock.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: HARNESS DELTA (LEFT) + 7 OPEN CHALLENGES & BENEFITS/COSTS (RIGHT) -->
+  <div class="row" style="height: 332px;">
+
+    <!-- Panel 5: COIN draft-3 vs COIN-on-A2A Harness Delta -->
+    <div class="panel" style="width: 472px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">5</span> COIN draft-3 vs. COIN-on-A2A Harness Delta</div>
+        <span class="panel-tag">Why A2A shrinks harness bloat</span>
+      </div>
+
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th style="width: 21%;">Subsystem</th>
+            <th style="width: 39%;">MITRE COIN draft-3 (As Written)</th>
+            <th style="width: 40%;">COIN-on-A2A (v1.0.1 + 2 Exts)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-k">Network &amp; Clients</td>
+            <td class="col-old">Symmetric P2P HTTPS webhook server on <strong>both</strong> sides; no pull/SSE/mobile client.</td>
+            <td class="col-new">Sync, polling (<code>GetTask</code>), SSE &amp; push; unlocks <strong>Topology C</strong> mobile Trial &amp; NAT PCPs.</td>
+          </tr>
+          <tr>
+            <td class="col-k">Session Setup</td>
+            <td class="col-old">Unspecified setup service, <code>context</code> URI minting &amp; custodian digest before Turn 1.</td>
+            <td class="col-new">Signed <code>AgentCard</code> (JCS+JWS) + inline <code>purposeOfUse</code>; step-up via <code>AUTH_REQUIRED</code>.</td>
+          </tr>
+          <tr>
+            <td class="col-k">Receipts &amp; Retries</td>
+            <td class="col-old">Full JCS+SHA-256 <code>RECEIPT</code> message on <strong>every turn</strong> (doubles wire round trips).</td>
+            <td class="col-new"><code>messageId</code> JCS dedup + portable JWS <code>disclosure-receipt</code> at PHI boundaries (~50% fewer msgs).</td>
+          </tr>
+          <tr>
+            <td class="col-k">State &amp; Subpaths</td>
+            <td class="col-old">5 state machines, competing-tip <code>AMEND</code> DAG, frozen <code>subject</code>/<code>purpose</code> ceremony.</td>
+            <td class="col-new">Native <code>TaskState</code> + <code>INPUT_REQUIRED</code> + <code>open_sibling_task</code> (~60% less custom state code).</td>
+          </tr>
+          <tr>
+            <td class="col-k">Identity Plug-In</td>
+            <td class="col-old">Zero wire auth in <code>http-binding</code>; needs 6 custom patches for IAL2/UDAP/CMS.</td>
+            <td class="col-new"><code>securitySchemes</code> + <code>coin-trust/v1</code> swaps Options 1–5 with <strong>0 agent/tool changes</strong>.</td>
+          </tr>
+          <tr>
+            <td class="col-k">Remote Queries</td>
+            <td class="col-old">Cross-org formal SQL/CQL <code>query</code> forces risky remote execution sandbox.</td>
+            <td class="col-new">Local MCP + SMART <code>ehr.query_scoped_fhir</code>; wire carries FHIR <code>Part</code>s &amp; artifacts only.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout-strip">
+        <strong>Subpath Resolution (#9):</strong> On A2A, exploratory dialogue stays fluid in <code>WORKING ↔ INPUT_REQUIRED</code> + <code>open_sibling_task</code>, while heavyweight healthcare accountability (<code>provenance</code>, JWS receipts) attaches at committed <code>Artifact</code> &amp; <code>Task</code> boundaries.
+      </div>
+    </div>
+
+    <!-- Panel 6: 7 Hard Open Design Questions + Benefits vs Costs -->
+    <div class="panel" style="width: 506px;">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-num">6</span> Seven Hard Open Design Questions &amp; Tradeoffs</div>
+        <span class="panel-tag">Unsolved by wire protocol alone</span>
+      </div>
+
+      <div class="q-list">
+        <div class="q-row">
+          <div class="q-num">Q1</div>
+          <div class="q-name">Cross-Org Prompt Injection</div>
+          <div class="q-mit">Notes/PDFs embed adversarial instructions → <strong>Capability confinement</strong> (no raw-wire/denial tools) + Dual-LLM Quarantine / Critic verifier.</div>
+        </div>
+        <div class="q-row">
+          <div class="q-num">Q2</div>
+          <div class="q-name">Prose PHI Leakage &amp; DLP</div>
+          <div class="q-mit">LLMs casually echo meds/names in <code>Part.text</code> → <strong>Context exclusion</strong> (never feed 42 CFR Part 2) + 18-ID NER/DLP + <code>revise_with_feedback</code>.</div>
+        </div>
+        <div class="q-row">
+          <div class="q-num">Q3</div>
+          <div class="q-name">Nondeterminism vs. Audit</div>
+          <div class="q-mit">Same chart varies across runs → <strong>2-tier log</strong> (wire <code>activity-record</code> vs. private model/tool trace) + deterministic <code>evaluate_criteria_tree</code>.</div>
+        </div>
+        <div class="q-row">
+          <div class="q-num">Q4</div>
+          <div class="q-name">Grounding vs. Fluidity</div>
+          <div class="q-mit">Rigid schemas kill consult chat → <strong>2-tier rule</strong>: light <code>INPUT_REQUIRED</code> prose vs. 100% <code>evidenceId</code>-grounded committed <code>Artifact</code>s.</div>
+        </div>
+        <div class="q-row">
+          <div class="q-num">Q5</div>
+          <div class="q-name">State Split-Brain</div>
+          <div class="q-mit">Agent frameworks cache stale PHI/clocks → <strong>Harness = sole System of Record</strong>; agent gets stateless per-turn <code>AgentTurnInput</code>.</div>
+        </div>
+        <div class="q-row">
+          <div class="q-num">Q6</div>
+          <div class="q-name">Attrition / Token Warfare</div>
+          <div class="q-mit">Cheap peer bots trigger costly loops → 0-token fast-paths, <code>maxDeficiencyRounds</code> (2–3), tool/token caps, tiered models.</div>
+        </div>
+        <div class="q-row">
+          <div class="q-num">Q7</div>
+          <div class="q-name">Clinical &amp; Legal Liability</div>
+          <div class="q-mit">Who owns advice/delays? → Bind <code>participant</code>/<code>actor</code>/<code>actingOnBehalfOf</code>, <code>decisionAuthority</code>, hard HITL on denials &amp; orders.</div>
+        </div>
+      </div>
+
+      <div class="bc-grid">
+        <div class="bc-box ben">
+          <div class="bc-head">Concrete Benefits</div>
+          Security-by-construction · Swap LLMs w/o recertification · 1 harness × 4 clinical workflows · Progressive Crawl→Walk→Run HITL · Deterministic contract testing.
+        </div>
+        <div class="bc-box cst">
+          <div class="bc-head">Real Engineering Costs</div>
+          100–500ms DLP latency &amp; false positives · EHR/42 CFR Part 2 adapter lift · 7-yr dual-tier retention · HITL inbox fatigue tuning · 2-party adversarial red-team evals.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>FILES: agent-harness-explainer.html · Cross-verified against 01-coin-protocol-audit, 02-a2a-comparison, 03-identity-ial2-cms &amp; 04-agent-harness</span>
+    <span>PAGE 2 OF 2 — CLINICAL TRACES, HARNESS DELTA &amp; DESIGN CHALLENGES</span>
+  </footer>
+</section>
+
+</div>
+</body>
+</html>
