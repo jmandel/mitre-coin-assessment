@@ -611,9 +611,9 @@
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-eyebrow">Independent Technical Assessment · MITRE COIN draft-3 (f234049) · A2A v1.0.1 · NIST SP 800-63-4 &amp; CMS-Aligned Networks</div>
-    <h1>MITRE COIN <code>draft-3</code>: Building a Courthouse Before a Telephone</h1>
+    <h1>MITRE COIN <code>draft-3</code>: Technical Assessment &amp; Architecture Options</h1>
     <p class="hero-lead">
-      A bottom-up architectural audit of MITRE's 11,176-line Conversational Interoperability specification—separating <strong>genuine clinical-evidence and accountability insights</strong> from reinvented wire plumbing, reframing COIN as a thin two-extension profile over Google/LF <strong>A2A v1.0.1</strong>, mapping realistic <strong>IAL2 / CMS-Aligned Network</strong> trust options, and specifying the deterministic <strong>Agent Harness &amp; Tool-Binding</strong> boundary.
+      A constructive bottom-up technical review of MITRE's 11,176-line Conversational Interoperability specification—recognizing its <strong>strong clinical-evidence and accountability primitives</strong> (3-valued <code>Criteria</code>, missing-vs.-negative epistemics, PA reciprocal accountability, untrusted-content boundaries, and message-scoped Activity Records), documenting concrete wire and schema findings, and exploring practical architecture options over Google/LF <strong>A2A v1.0.1</strong>, <strong>NIST SP 800-63-4 IAL2 / CMS-Aligned Networks</strong>, and a deterministic <strong>Agent Harness</strong>.
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="explainers/coin-protocol-explainer.html">Open 2-Page Protocol Explainer →</a>
@@ -623,14 +623,14 @@
 
     <div class="hero-stats">
       <div class="hstat">
-        <div class="hstat-num">2 Routes / 0 Auth</div>
-        <div class="hstat-lbl">Wire Surface vs. Omissions</div>
-        <div class="hstat-sub"><code>/coin/v1/manifest</code> &amp; <code>/coin/v1/messages</code>; zero OAuth, SMART, mTLS, IAL2, A2A, or MCP.</div>
+        <div class="hstat-num">2 HTTP Routes</div>
+        <div class="hstat-lbl">Minimal Wire Surface</div>
+        <div class="hstat-sub"><code>/coin/v1/manifest</code> &amp; <code>/coin/v1/messages</code>; wire auth, setup &amp; federation deferred to deployments.</div>
       </div>
       <div class="hstat">
-        <div class="hstat-num">9 Contradictions</div>
+        <div class="hstat-num">9 Schema Findings</div>
         <div class="hstat-lbl">Prose vs. Strict JSON Schema</div>
-        <div class="hstat-sub">Plus 5 unfulfilled Exchange Protocol <code>SHALL</code>s punted by <code>http-binding</code>.</div>
+        <div class="hstat-sub">Concrete prose-vs-schema discrepancies plus 5 Exchange Protocol binding <code>SHALL</code>s deferred by <code>http-binding</code>.</div>
       </div>
       <div class="hstat">
         <div class="hstat-num">2 A2A Extensions</div>
@@ -688,8 +688,8 @@
           <rect x="8" y="114" width="240" height="76" rx="8" fill="#ffffff" stroke="#0f4c81" stroke-width="1.4"/>
           <text x="18" y="132" fill="#0f4c81" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace">REPORT 01 · BOTTOM-UP AUDIT</text>
           <text x="18" y="148" fill="#0f172a" font-size="11" font-weight="800">COIN draft-3 Wire Reality</text>
-          <text x="18" y="163" fill="#334155" font-size="9.5">9 prose-vs-schema defects, 5 punted</text>
-          <text x="18" y="177" fill="#334155" font-size="9.5">SHALLs &amp; REQUEST/SUPPLY stress test.</text>
+          <text x="18" y="163" fill="#334155" font-size="9.5">9 schema/prose findings, 5 deferred</text>
+          <text x="18" y="177" fill="#334155" font-size="9.5">binding SHALLs &amp; subpath analysis.</text>
         </a>
 
         <!-- Vertical link between Explainer & 01 -->
@@ -838,12 +838,12 @@
           <h3>MITRE COIN Protocol Bottom-Up Audit</h3>
         </div>
         <p class="rep-summary">
-          Full inventory of <code>mitre/COIN@f234049</code> separating machine-checkable wire schemas from aspirational prose, contradictions, and real domain insights worth keeping.
+          Full inventory of <code>mitre/COIN@f234049</code> separating machine-checkable wire schemas from behavioral prose, documenting schema/prose discrepancies, and highlighting domain insights worth preserving.
         </p>
         <ul class="rep-findings">
           <li><strong>Wire reality:</strong> Only 2 HTTP routes, symmetric push-only, 1 error code, and <strong>0 mentions</strong> of A2A, MCP, OAuth, SMART, mTLS, IAL2, UDAP, TEFCA, or SSE.</li>
-          <li><strong>Verified defects:</strong> 9 hard prose-vs-schema contradictions under <code>additionalProperties: false</code> plus 5 unfulfilled Exchange Protocol <code>SHALL</code>s.</li>
-          <li><strong><code>REQUEST</code>/<code>SUPPLY</code> verdict:</strong> Real escape hatches exist, yet mandatory Answer Duties, non-pausing clocks &amp; frozen contexts overconstrain embedded subpaths.</li>
+          <li><strong>Schema/prose findings:</strong> 9 concrete prose-vs-schema discrepancies under <code>additionalProperties: false</code> plus 5 deferred Exchange Protocol binding <code>SHALL</code>s.</li>
+          <li><strong><code>REQUEST</code>/<code>SUPPLY</code> trade-off:</strong> Real escape hatches exist, yet mandatory Answer Duties, non-pausing clocks &amp; pre-confirmed contexts add friction on embedded subpaths.</li>
         </ul>
         <div class="rep-links">
           <a class="btn-sm solid-blue" href="reports/01-coin-protocol-audit.html">Read Web Report →</a>
@@ -960,7 +960,7 @@
               Anon screen → patient IAL2/AAL2 <code>cms_smart</code> + Request Issuer (or SMART) → <strong>SD-JWT</strong> to non-covered sponsor.
             </td>
             <td>
-              Requires mobile/browser client (impossible on COIN's symmetric P2P push) + mid-flow <code>TASK_STATE_AUTH_REQUIRED</code> step-up.
+              Requires mobile/browser client (not supported by symmetric P2P push alone) + mid-flow <code>TASK_STATE_AUTH_REQUIRED</code> step-up.
             </td>
             <td>
               Prose egress DLP catches unconsented meds (e.g., SSRI / 42 CFR Part 2); SD-JWT redacts Name/DOB/MRN; opt-in Permission Ticket for site referral.

@@ -1103,7 +1103,7 @@
     <div class="panel" style="width: 472px;">
       <div class="panel-head">
         <div class="panel-title"><span class="panel-num">5</span> COIN draft-3 vs. COIN-on-A2A Harness Delta</div>
-        <span class="panel-tag">Why A2A shrinks harness bloat</span>
+        <span class="panel-tag">Layered over A2A v1.0.1</span>
       </div>
 
       <table class="cmp-table">
@@ -1122,7 +1122,7 @@
           </tr>
           <tr>
             <td class="col-k">Session Setup</td>
-            <td class="col-old">Unspecified setup service, <code>context</code> URI minting &amp; custodian digest before Turn 1.</td>
+            <td class="col-old">Out-of-band setup service, <code>context</code> URI minting &amp; custodian digest before Turn 1.</td>
             <td class="col-new">Signed <code>AgentCard</code> (JCS+JWS) + inline <code>purposeOfUse</code>; step-up via <code>AUTH_REQUIRED</code>.</td>
           </tr>
           <tr>
@@ -1132,17 +1132,17 @@
           </tr>
           <tr>
             <td class="col-k">State &amp; Subpaths</td>
-            <td class="col-old">5 state machines, competing-tip <code>AMEND</code> DAG, frozen <code>subject</code>/<code>purpose</code> ceremony.</td>
+            <td class="col-old">5 state machines, competing-tip <code>AMEND</code> DAG, pre-confirmed <code>subject</code>/<code>purpose</code> updates.</td>
             <td class="col-new">Native <code>TaskState</code> + <code>INPUT_REQUIRED</code> + <code>open_sibling_task</code> (~60% less custom state code).</td>
           </tr>
           <tr>
             <td class="col-k">Identity Plug-In</td>
-            <td class="col-old">Zero wire auth in <code>http-binding</code>; needs 6 custom patches for IAL2/UDAP/CMS.</td>
+            <td class="col-old">Wire auth deferred by <code>http-binding</code>; needs 6 profile additions for IAL2/UDAP/CMS.</td>
             <td class="col-new"><code>securitySchemes</code> + <code>coin-trust/v1</code> swaps Options 1–5 with <strong>0 agent/tool changes</strong>.</td>
           </tr>
           <tr>
             <td class="col-k">Remote Queries</td>
-            <td class="col-old">Cross-org formal SQL/CQL <code>query</code> forces risky remote execution sandbox.</td>
+            <td class="col-old">Cross-org formal SQL/CQL <code>query</code> requires a remote query execution sandbox.</td>
             <td class="col-new">Local MCP + SMART <code>ehr.query_scoped_fhir</code>; wire carries FHIR <code>Part</code>s &amp; artifacts only.</td>
           </tr>
         </tbody>
@@ -1179,7 +1179,7 @@
         <div class="q-row">
           <div class="q-num">Q4</div>
           <div class="q-name">Grounding vs. Fluidity</div>
-          <div class="q-mit">Rigid schemas kill consult chat → <strong>2-tier rule</strong>: light <code>INPUT_REQUIRED</code> prose vs. 100% <code>evidenceId</code>-grounded committed <code>Artifact</code>s.</div>
+          <div class="q-mit">Rigid schemas slow consult chat → <strong>2-tier rule</strong>: light <code>INPUT_REQUIRED</code> prose vs. 100% <code>evidenceId</code>-grounded committed <code>Artifact</code>s.</div>
         </div>
         <div class="q-row">
           <div class="q-num">Q5</div>
@@ -1188,8 +1188,8 @@
         </div>
         <div class="q-row">
           <div class="q-num">Q6</div>
-          <div class="q-name">Attrition / Token Warfare</div>
-          <div class="q-mit">Cheap peer bots trigger costly loops → 0-token fast-paths, <code>maxDeficiencyRounds</code> (2–3), tool/token caps, tiered models.</div>
+          <div class="q-name">Attrition &amp; Token Loops</div>
+          <div class="q-mit">Automated peer loops drive cost → 0-token fast-paths, <code>maxDeficiencyRounds</code> (2–3), tool/token caps, tiered models.</div>
         </div>
         <div class="q-row">
           <div class="q-num">Q7</div>

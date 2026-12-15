@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MITRE COIN (draft-3): Bottom-Up Technical Protocol Audit — MITRE COIN Assessment</title>
-  <meta name="description" content="Complete wire-level audit of mitre/COIN@f234049 (11,176 lines of prose + 7 Draft 2020-12 JSON schemas): 9 prose-vs-schema contradictions, 5 unfulfilled HTTP binding SHALLs, and a 4-workflow rigidity stress test." />
+  <meta name="description" content="Wire-level review of mitre/COIN@f234049 (11,176 lines of prose + 7 Draft 2020-12 JSON schemas): core clinical-governance strengths, 9 prose-vs.-schema inconsistencies, 5 deferred HTTP binding obligations, and a 4-workflow subpath analysis." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -58,13 +58,13 @@
 <li class="toc-item level-2"><a href="#4-deep-dive-steelmanning-stress-testing-request-supply-against-real-world-conversational-subpaths">4. Deep Dive: Steelmanning &amp; Stress-Testing REQUEST / SUPPLY Against Real-World Conversational Subpaths</a></li>
 <li class="toc-item level-3"><a href="#41-steelmanning-coin-the-escape-hatches-that-actually-exist">4.1 Steelmanning COIN: The Escape Hatches That Actually Exist</a></li>
 <li class="toc-item level-3"><a href="#42-stress-testing-coin-against-six-real-world-conversational-subpaths">4.2 Stress-Testing COIN Against Six Real-World Conversational Subpaths</a></li>
-<li class="toc-item level-3"><a href="#43-bottom-line-verdict-on-the-rigidity-hypothesis">4.3 Bottom-Line Verdict on the Rigidity Hypothesis</a></li>
+<li class="toc-item level-3"><a href="#43-summary-assessment-of-the-rigidity-trade-off">4.3 Summary Assessment of the Rigidity Trade-Off</a></li>
 <li class="toc-item level-2"><a href="#5-internal-contradictions-schema-vs-prose-defects-underspecified-seams">5. Internal Contradictions, Schema-vs-Prose Defects &amp; Underspecified Seams</a></li>
 <li class="toc-item level-3"><a href="#51-hard-prose-vs-schema-contradictions">5.1 Hard Prose-vs-Schema Contradictions</a></li>
 <li class="toc-item level-3"><a href="#52-exchange-protocol-obligations-unfulfilled-by-the-httpjson-binding">5.2 Exchange Protocol Obligations Unfulfilled by the HTTP/JSON Binding</a></li>
 <li class="toc-item level-3"><a href="#53-minor-structural-editorial-hygiene-issues">5.3 Minor Structural &amp; Editorial Hygiene Issues</a></li>
-<li class="toc-item level-2"><a href="#6-reinvented-plumbing-vs-real-domain-insights-worth-preserving">6. Reinvented Plumbing vs. Real Domain Insights Worth Preserving</a></li>
-<li class="toc-item level-3"><a href="#61-reinvented-plumbing-strong-candidates-to-replace-with-open-ecosystem-standards">6.1 Reinvented Plumbing (Strong Candidates to Replace with Open Ecosystem Standards)</a></li>
+<li class="toc-item level-2"><a href="#6-candidate-infrastructure-to-delegate-vs-core-domain-insights-to-preserve">6. Candidate Infrastructure to Delegate vs. Core Domain Insights to Preserve</a></li>
+<li class="toc-item level-3"><a href="#61-transport-envelope-infrastructure-strong-candidates-to-delegate-to-open-ecosystem-standards">6.1 Transport &amp; Envelope Infrastructure (Strong Candidates to Delegate to Open Ecosystem Standards)</a></li>
 <li class="toc-item level-3"><a href="#62-real-healthcare-domain-insights-worth-preserving">6.2 Real Healthcare &amp; Domain Insights Worth Preserving</a></li>
 </ul>
       <div class="toc-footer">
@@ -82,7 +82,7 @@
           <span class="badge badge-amber">draft-3</span>
         </div>
         <h1 class="report-banner-title">MITRE COIN (draft-3): Bottom-Up Technical Protocol Audit</h1>
-        <p class="report-banner-sub">Complete wire-level audit of mitre/COIN@f234049 (11,176 lines of prose + 7 Draft 2020-12 JSON schemas): 9 prose-vs-schema contradictions, 5 unfulfilled HTTP binding SHALLs, and a 4-workflow rigidity stress test.</p>
+        <p class="report-banner-sub">Wire-level review of mitre/COIN@f234049 (11,176 lines of prose + 7 Draft 2020-12 JSON schemas): core clinical-governance strengths, 9 prose-vs.-schema inconsistencies, 5 deferred HTTP binding obligations, and a 4-workflow subpath analysis.</p>
         <div class="report-banner-actions">
           <a class="banner-btn primary" href="../explainers/coin-protocol-explainer.html">Open Protocol Explainer</a>
           <a class="banner-btn" href="../explainers/coin-protocol-explainer.pdf">Download Explainer PDF</a>
@@ -112,13 +112,13 @@
 <li class="toc-item level-2"><a href="#4-deep-dive-steelmanning-stress-testing-request-supply-against-real-world-conversational-subpaths">4. Deep Dive: Steelmanning &amp; Stress-Testing REQUEST / SUPPLY Against Real-World Conversational Subpaths</a></li>
 <li class="toc-item level-3"><a href="#41-steelmanning-coin-the-escape-hatches-that-actually-exist">4.1 Steelmanning COIN: The Escape Hatches That Actually Exist</a></li>
 <li class="toc-item level-3"><a href="#42-stress-testing-coin-against-six-real-world-conversational-subpaths">4.2 Stress-Testing COIN Against Six Real-World Conversational Subpaths</a></li>
-<li class="toc-item level-3"><a href="#43-bottom-line-verdict-on-the-rigidity-hypothesis">4.3 Bottom-Line Verdict on the Rigidity Hypothesis</a></li>
+<li class="toc-item level-3"><a href="#43-summary-assessment-of-the-rigidity-trade-off">4.3 Summary Assessment of the Rigidity Trade-Off</a></li>
 <li class="toc-item level-2"><a href="#5-internal-contradictions-schema-vs-prose-defects-underspecified-seams">5. Internal Contradictions, Schema-vs-Prose Defects &amp; Underspecified Seams</a></li>
 <li class="toc-item level-3"><a href="#51-hard-prose-vs-schema-contradictions">5.1 Hard Prose-vs-Schema Contradictions</a></li>
 <li class="toc-item level-3"><a href="#52-exchange-protocol-obligations-unfulfilled-by-the-httpjson-binding">5.2 Exchange Protocol Obligations Unfulfilled by the HTTP/JSON Binding</a></li>
 <li class="toc-item level-3"><a href="#53-minor-structural-editorial-hygiene-issues">5.3 Minor Structural &amp; Editorial Hygiene Issues</a></li>
-<li class="toc-item level-2"><a href="#6-reinvented-plumbing-vs-real-domain-insights-worth-preserving">6. Reinvented Plumbing vs. Real Domain Insights Worth Preserving</a></li>
-<li class="toc-item level-3"><a href="#61-reinvented-plumbing-strong-candidates-to-replace-with-open-ecosystem-standards">6.1 Reinvented Plumbing (Strong Candidates to Replace with Open Ecosystem Standards)</a></li>
+<li class="toc-item level-2"><a href="#6-candidate-infrastructure-to-delegate-vs-core-domain-insights-to-preserve">6. Candidate Infrastructure to Delegate vs. Core Domain Insights to Preserve</a></li>
+<li class="toc-item level-3"><a href="#61-transport-envelope-infrastructure-strong-candidates-to-delegate-to-open-ecosystem-standards">6.1 Transport &amp; Envelope Infrastructure (Strong Candidates to Delegate to Open Ecosystem Standards)</a></li>
 <li class="toc-item level-3"><a href="#62-real-healthcare-domain-insights-worth-preserving">6.2 Real Healthcare &amp; Domain Insights Worth Preserving</a></li>
 </ul>
       </details>
@@ -131,13 +131,13 @@
 <strong>Repository Footprint:</strong> 17 specification pages (<code>content/*/index.md</code>), 7 JSON Schema Draft 2020-12 files (<code>static/schemas/*.json</code>), 52 base normative requirement groups (<code>data/requirements.yaml</code>) + 9 Prior Authorization profile requirement groups (<code>content/prior-authorization/index.md</code>), 16 example bundles/fixtures (<code>static/examples/*.json</code>), and 5 Criteria examples (<code>content/criteria/examples/*.json</code>).</p>
 <hr />
 <h2 id="executive-summary">Executive Summary<a class="heading-anchor" href="#executive-summary" aria-label="Link to section">#</a></h2>
-<p><strong>What MITRE COIN <code>draft-3</code> actually is:</strong> Despite its name (<em>Conversational Interoperability</em>), MITRE's <code>draft-3</code> specification is <strong>not</strong> a lightweight LLM-to-LLM conversational fabric like the paradigm Josh Mandel and early HL7 Connectathon participants sketched in <a href="https://joshuamandel.com/blog/posts/fulfilling-the-cures-act-conversational-interop-as-a-successor-technology/">fulfilling-the-cures-act-conversational-interop-as-a-successor-technology</a> or <a href="https://joshuamandel.com/blog/posts/conversational-interoperability-takes-shape-a-read-out-from-the-hl7-connectathon/">conversational-interoperability-takes-shape-a-read-out-from-the-hl7-connectathon</a>. Instead, COIN <code>draft-3</code> is a <strong>high-ceremony, accountable obligation-ledger and clinical-evidence governance protocol</strong> built from scratch on top of two bare HTTPS JSON routes.</p>
+<p><strong>What MITRE COIN <code>draft-3</code> actually is:</strong> Despite its name (<em>Conversational Interoperability</em>), MITRE's <code>draft-3</code> specification is <strong>not</strong> a lightweight LLM-to-LLM conversational fabric like the paradigm Josh Mandel and early HL7 Connectathon participants sketched in <a href="https://joshuamandel.com/blog/posts/fulfilling-the-cures-act-conversational-interop-as-a-successor-technology/">fulfilling-the-cures-act-conversational-interop-as-a-successor-technology</a> or <a href="https://joshuamandel.com/blog/posts/conversational-interoperability-takes-shape-a-read-out-from-the-hl7-connectathon/">conversational-interoperability-takes-shape-a-read-out-from-the-hl7-connectathon</a>. Instead, COIN <code>draft-3</code> is a <strong>formal, accountable obligation-ledger and clinical-evidence governance protocol</strong> built on two custom HTTPS JSON routes.</p>
 <ol>
 <li><strong>Zero integration with existing agent or healthcare trust standards:</strong> Across all 11,176 lines of normative spec prose (<code>content/**/*.md</code>: 6,584 lines) and JSON schemas (<code>static/schemas/*.json</code>: 4,592 lines), COIN contains <strong>0 mentions</strong> of A2A, MCP, OAuth, OIDC, SMART, mTLS, JWT, JWS, IAL2, TEFCA, UDAP, CMS-0057-F, CMS-Aligned Networks, HIPAA, SSE, WebSockets, or JSON-RPC (<code>CMS</code> appears only 5 times inside 2 Criteria example JSONs — <code>content/criteria/examples/{bariatric-surgery,multiple-myeloma}.json</code> — citing Medicare NCDs 100.1 and 110.23). FHIR is mentioned only 8 times (mostly to note that FHIR is <em>not</em> required).</li>
 <li><strong>A sharp split between rigid JSON envelopes and missing wire plumbing:</strong> The 7 JSON schemas (<code>static/schemas/*.json</code>) are internally tight and consistent — every static example and inline JSON block validates cleanly under Draft 2020-12 and every SHA-256 JCS digest matches its payload. Yet <strong>critical wire mechanics are completely omitted</strong>: there are <strong>no HTTP routes</strong> for conversation setup/confirmation, <strong>no auth/credential/key-verification mechanism</strong>, <strong>no pull/polling/SSE/client-only mode</strong> (both peers must run pre-configured HTTPS webhook servers), <strong>no endpoint URLs in the discovery manifest</strong>, and <strong>no wire representation for observer/monitoring copies</strong>.</li>
-<li><strong>The HTTP/JSON binding fails four normative <code>SHALL</code> obligations imposed by its own Exchange Protocol:</strong> <code>content/exchange-protocol/index.md</code> mandates that bindings specify credential verification/identity mapping (<code>#coin-auth</code>), authenticated context setup (<code>#coin-context</code>), lifecycle declaration authority (<code>#coin-lifecycle</code>), and audit log-position semantics (<code>#coin-audit</code>), all of which <code>content/http-binding/index.md</code> punts to deployment configuration or opaque strings.</li>
+<li><strong>The HTTP/JSON binding fails four normative <code>SHALL</code> obligations imposed by its own Exchange Protocol:</strong> <code>content/exchange-protocol/index.md</code> mandates that bindings specify credential verification/identity mapping (<code>#coin-auth</code>), authenticated context setup (<code>#coin-context</code>), lifecycle declaration authority (<code>#coin-lifecycle</code>), and audit log-position semantics (<code>#coin-audit</code>), all of which <code>content/http-binding/index.md</code> currently defers to deployment configuration or opaque strings.</li>
 <li><strong>Hard schema-vs-prose contradictions exist:</strong> At least 9 concrete defects contradict normative prose under strict <code>additionalProperties: false</code> schemas — including hardcoded <code>operation.name</code> enums (<code>requirements|clarify|check</code>) blocking Profile-defined operations, missing <code>previous</code> field on <code>pa-disposition</code>, missing <code>audience</code>/<code>validity</code> on <code>assurance-action</code>, missing <code>capabilities</code> on <code>assurance-agreement</code>, forbidden inline confirmation signatures, and missing <code>policies</code>/inline <code>activity-record</code> slots in <code>audit-history</code>.</li>
-<li><strong>Verdict on the <code>REQUEST</code>/<code>SUPPLY</code> rigidity hypothesis:</strong> COIN is <em>more flexible than its labels suggest</em> (roles flip per item, messages bundle multiple item types, unsolicited <code>SUPPLY</code> items and <code>about</code> links exist), <strong>but that critique is fundamentally fair</strong>. Every <code>REQUEST</code> triggers a formal, non-pausing Answer Duty with mandatory JCS-hashed receipts and strict closure semantics, while <code>subject</code>/<code>purpose</code>/participants are frozen behind an out-of-band multi-party setup contract. The result is an awkward cliff between zero-tracking prose (<code>SUPPLY</code> without <code>answers</code>) and bureaucratic ticket choreography (<code>REQUEST</code> + <code>RECEIPT</code> + <code>STATUS</code> + <code>AMEND</code> + <code>SUPPLY</code>).</li>
+<li><strong>Assessment of the <code>REQUEST</code>/<code>SUPPLY</code> flexibility trade-off:</strong> COIN is <em>more flexible than its labels suggest</em> (roles flip per item, messages bundle multiple item types, unsolicited <code>SUPPLY</code> items and <code>about</code> links exist), <strong>yet significant structural friction remains</strong>. Every <code>REQUEST</code> triggers a formal, non-pausing Answer Duty with mandatory JCS-hashed receipts and strict closure semantics, while <code>subject</code>/<code>purpose</code>/participants are fixed inside an out-of-band multi-party setup contract. The result is a sharp cliff between unlinked prose (<code>SUPPLY</code> without <code>answers</code>) and heavyweight obligation tracking (<code>REQUEST</code> + <code>RECEIPT</code> + <code>STATUS</code> + <code>AMEND</code> + <code>SUPPLY</code>).</li>
 <li><strong>Genuine healthcare insights worth preserving:</strong> COIN's <strong>Criteria</strong> format (3-valued logic + readable statements + terminology bindings), its <strong>epistemic separation</strong> of failed read vs. empty search vs. clinical absence, its <strong>Prior Authorization reciprocal-accountability artifacts</strong> (<code>pa-issue</code>, <code>pa-disposition</code>, <code>pa-submission</code>, <code>pa-decision</code>, <code>pa-decision-effect</code>, finite automated deficiency budgets), its <strong>untrusted-content prompt-injection boundary</strong>, and its <strong>message-scoped Activity Record</strong> are genuinely strong domain primitives that deserve to be extracted and layered onto an open agent transport (like A2A) and real healthcare identity fabric.</li>
 </ol>
 <hr />
@@ -155,7 +155,7 @@
 <tr>
 <td><strong>Core thesis</strong></td>
 <td>Conversational Interop as a Cures Act &quot;successor technology&quot; for the long tail: short, flexible natural-language dialogue wrapping narrow structured APIs (FHIR, CMS-0057-F Layer 2 policies) (<a href="https://joshuamandel.com/blog/posts/fulfilling-the-cures-act-conversational-interop-as-a-successor-technology/">fulfilling-the-cures-act</a>, <a href="https://joshuamandel.com/blog/posts/open-data-agents-and-the-next-era-of-prior-authorization-in-cms-0057-f/">open-data-agents</a>).</td>
-<td>Domain-agnostic, legalistic accountable-exchange protocol with pre-confirmed conversation contracts, durable JCS-hashed receipts, formal amendment DAGs, timing clocks, and optional referee gates (<code>content/exchange-protocol/index.md</code>).</td>
+<td>Domain-agnostic, contract-oriented accountable-exchange protocol with pre-confirmed conversation contracts, durable JCS-hashed receipts, formal amendment DAGs, timing clocks, and optional referee gates (<code>content/exchange-protocol/index.md</code>).</td>
 </tr>
 <tr>
 <td><strong>Underlying transport</strong></td>
@@ -198,7 +198,7 @@
 <td><code>content/exchange-protocol/index.md</code>, <code>content/prior-authorization/index.md</code>, <code>content/assurance/index.md</code>, <code>content/conformance/index.md</code>, <code>data/requirements.yaml</code></td>
 </tr>
 <tr>
-<td><strong>3. Unspecified / Punted Infrastructure Seams (Prose Placeholders Only)</strong></td>
+<td><strong>3. Deferred / Underspecified Infrastructure Seams (Prose Placeholders Only)</strong></td>
 <td>Out-of-band authenticated conversation setup &amp; confirmation protocol; authentication/credential/token/key verification &amp; delegation registry; peer endpoint URL discovery; pull/polling/streaming/browser-client transport; monitoring-copy wire delivery to observers; log-position syntax for checkpoints; referee action-lookup/signing protocol; FHIR/CRD/DTR/PAS adapter bindings.</td>
 <td>Deferred to &quot;configured channel&quot;, &quot;agreed peer authentication mechanism&quot;, or &quot;deployment configuration&quot; (<code>content/http-binding/index.md#L59-L63</code>, <code>#L333-L338</code>, <code>#L499-L501</code>; <code>content/security/index.md#L160-L163</code>).</td>
 </tr>
@@ -417,8 +417,8 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 <tr>
 <th>Conversational Subpath</th>
 <th>Concrete Healthcare Foil</th>
-<th>How COIN Forces You to Express It</th>
-<th>Exact Spec / Schema Constraint That Bites</th>
+<th>How COIN Represents It</th>
+<th>Governing Spec / Schema Constraint</th>
 <th>Severity</th>
 </tr>
 </thead>
@@ -427,7 +427,7 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 <td><strong>1. Embedded clarification &amp; nested sub-questions</strong></td>
 <td><strong>Cardiology Consult:</strong> PCP agent asks cardiologist agent to evaluate post-PCI antiplatelet therapy; cardiologist agent asks for baseline renal function, bleeding history, and stent type; PCP asks back whether a 6-month-old creatinine suffices.</td>
 <td>Each clarification requires a reverse <code>REQUEST</code> (<code>about</code> parent <code>REQUEST</code>) + a <code>waiting</code> <code>STATUS</code> (<code>for_items</code>, <code>next_step</code>, <code>owner</code>, <code>due_at</code>); peer sends <code>RECEIPT</code>, then <code>SUPPLY(complete)</code> answering the sub-request; original supplier sends <code>RECEIPT</code>, <code>STATUS(in-progress)</code>, then <code>SUPPLY</code>.</td>
-<td>Every <code>REQUEST</code> triggers a full formal <strong>Answer Duty</strong> (<code>#coin-answers</code>, <code>exchange-protocol/index.md#L805-L809</code>), mandatory JCS-hashed <code>RECEIPT</code> (<code>#coin-receipts</code>), and <strong>non-pausing SLA clocks</strong> (<code>#coin-deadlines</code>, <code>#L125</code>, <code>#L1109</code>: <em>&quot;Clarification, amendments, retries, handoffs... SHALL NOT silently reset or extend a deadline&quot;</em>). Even in MITRE's 1-line record + 1-line date clarification (<code>static/examples/domain-priority.json</code>), the exchange balloons to <strong>10 full COIN messages (440 lines of JSON)</strong>. Worse, refining the parent ask after a clarification requires both answering the sub-<code>REQUEST</code> AND <code>AMEND</code>ing (or retracting + re-issuing) the parent <code>REQUEST</code>.</td>
+<td>Every <code>REQUEST</code> triggers a full formal <strong>Answer Duty</strong> (<code>#coin-answers</code>, <code>exchange-protocol/index.md#L805-L809</code>), mandatory JCS-hashed <code>RECEIPT</code> (<code>#coin-receipts</code>), and <strong>non-pausing SLA clocks</strong> (<code>#coin-deadlines</code>, <code>#L125</code>, <code>#L1109</code>: <em>&quot;Clarification, amendments, retries, handoffs... SHALL NOT silently reset or extend a deadline&quot;</em>). Even in MITRE's 1-line record + 1-line date clarification (<code>static/examples/domain-priority.json</code>), the exchange expands to <strong>10 full COIN messages (440 lines of JSON)</strong>. Worse, refining the parent ask after a clarification requires both answering the sub-<code>REQUEST</code> AND <code>AMEND</code>ing (or retracting + re-issuing) the parent <code>REQUEST</code>.</td>
 <td><strong>High</strong></td>
 </tr>
 <tr>
@@ -454,7 +454,7 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 <tr>
 <td><strong>5. Proposals, counter-offers &amp; scheduling/deadline negotiation</strong></td>
 <td><strong>Cardiology Consult / Trial Matching:</strong> <em>&quot;Can we schedule a 10-minute peer-to-peer call at 3pm?&quot;</em> or <em>&quot;Trial A excludes this patient, would you like me to screen against Trial B instead?&quot;</em></td>
-<td>No native <code>PROPOSE</code> / <code>ACCEPT</code> / <code>COUNTER</code> item type (closed 5-type enum in <code>message.schema.json#L59-L76</code>). Must smuggle proposals into prose inside a <code>REQUEST</code> (creating an info-answer duty) or unsolicited <code>SUPPLY</code> (creating no reply duty), and deadline/policy changes require separate explicit agreement (<code>#L978-L979</code>, <code>#L1108</code>).</td>
+<td>No native <code>PROPOSE</code> / <code>ACCEPT</code> / <code>COUNTER</code> item type (closed 5-type enum in <code>message.schema.json#L59-L76</code>). Proposals must be carried in prose inside a <code>REQUEST</code> (creating an info-answer duty) or unsolicited <code>SUPPLY</code> (creating no reply duty), and deadline/policy changes require separate explicit agreement (<code>#L978-L979</code>, <code>#L1108</code>).</td>
 <td>Overloading <code>REQUEST</code> (defined as <em>&quot;Ask for one tracked information need&quot;</em>, <code>#L706</code>) to carry workflow/scheduling negotiations conflates information retrieval with action/commitment negotiation.</td>
 <td><strong>Medium–High</strong></td>
 </tr>
@@ -467,11 +467,11 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 </tr>
 </tbody>
 </table></div>
-<h3 id="43-bottom-line-verdict-on-the-rigidity-hypothesis">4.3 Bottom-Line Verdict on the Rigidity Hypothesis<a class="heading-anchor" href="#43-bottom-line-verdict-on-the-rigidity-hypothesis" aria-label="Link to section">#</a></h3>
+<h3 id="43-summary-assessment-of-the-rigidity-trade-off">4.3 Summary Assessment of the Rigidity Trade-Off<a class="heading-anchor" href="#43-summary-assessment-of-the-rigidity-trade-off" aria-label="Link to section">#</a></h3>
 <p><strong>The critique is fundamentally fair — with one important calibration.</strong></p>
 <ul>
-<li><strong>Where a naive critique would be uncharitable:</strong> COIN does <em>not</em> force a strict turn-taking ping-pong where only one side asks questions. Its per-item <code>Requester</code>/<code>Supplier</code> reversal, multi-item composite messages, <code>about</code> pointers, and unsolicited <code>SUPPLY</code> items genuinely allow bidirectional clarifications and commentary to be represented on the wire.</li>
-<li><strong>Where the rigidity critique hits the bullseye:</strong> COIN mistakes <strong>every conversational turn</strong> for a <strong>binding auditable ticket</strong>. Because the protocol elevates <em>every</em> <code>REQUEST</code> into a formal answer duty with non-pausing deadlines, mandatory JCS-hashed receipts, strict 3-way completeness closure (<code>complete|partial|unavailable</code>), and immutable pre-confirmed <code>subject</code>/<code>purpose</code> contracts, <strong>organic conversational subpaths incur massive protocol overhead or hit hard semantic walls</strong> (no lightweight sub-questions, no refusal/dispute closure, no mid-dialogue scope evolution, no proposal/counter-offer turn). COIN is architected like a <strong>formal regulatory correspondence &amp; SLA ledger</strong>, not a fluid conversational agent protocol.</li>
+<li><strong>Where COIN offers more flexibility than its labels imply:</strong> COIN does <em>not</em> force a strict turn-taking ping-pong where only one side asks questions. Its per-item <code>Requester</code>/<code>Supplier</code> reversal, multi-item composite messages, <code>about</code> pointers, and unsolicited <code>SUPPLY</code> items genuinely allow bidirectional clarifications and commentary to be represented on the wire.</li>
+<li><strong>Where structural friction remains:</strong> COIN treats <strong>every tracked conversational turn</strong> as a <strong>formal auditable obligation</strong>. Because the protocol elevates <em>every</em> <code>REQUEST</code> into a formal answer duty with non-pausing deadlines, mandatory JCS-hashed receipts, strict 3-way completeness closure (<code>complete|partial|unavailable</code>), and immutable pre-confirmed <code>subject</code>/<code>purpose</code> contracts, <strong>organic conversational subpaths incur massive protocol overhead or hit hard semantic walls</strong> (no lightweight sub-questions, no refusal/dispute closure, no mid-dialogue scope evolution, no proposal/counter-offer turn). COIN is architected like a <strong>formal regulatory correspondence &amp; SLA ledger</strong>, not a fluid conversational agent protocol.</li>
 </ul>
 <hr />
 <h2 id="5-internal-contradictions-schema-vs-prose-defects-underspecified-seams">5. Internal Contradictions, Schema-vs-Prose Defects &amp; Underspecified Seams<a class="heading-anchor" href="#5-internal-contradictions-schema-vs-prose-defects-underspecified-seams" aria-label="Link to section">#</a></h2>
@@ -542,7 +542,7 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 <td><strong><code>pa-decision</code> requires <code>validity</code> interval on denials</strong></td>
 <td><code>prior-authorization/index.md#L651-L653</code>: <code>outcomes</code> can be <code>approved</code>, <code>denied</code>, or <code>partially-approved</code>; <em>&quot;Decision validity is not the timestamp at which a decision became authoritative.&quot;</em></td>
 <td><code>artifact.schema.json#L963-L1018</code> makes <code>validity: {from, through}</code> unconditionally <strong>required</strong> on every outcome, even when <code>result: &quot;denied&quot;</code>.</td>
-<td>Forces payers to fabricate <code>from</code>/<code>through</code> timestamps on denied service lines.</td>
+<td>Requires payers to supply placeholder <code>from</code>/<code>through</code> timestamps on denied service lines.</td>
 </tr>
 <tr>
 <td><strong>9</strong></td>
@@ -557,9 +557,9 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 <p>Four times, <code>content/exchange-protocol/index.md</code> places a normative obligation directly on &quot;a binding&quot; (plus a fifth normative wire-marking requirement in <code>#coin-observation</code>), and <code>content/http-binding/index.md</code> leaves it unspecified:</p>
 <ol>
 <li><strong>Credential verification &amp; identity mapping (<code>exchange-protocol/index.md#L676</code>):</strong> <em>&quot;A binding SHALL specify how credentials are verified and mapped to identities.&quot;</em> → <code>http-binding/index.md#L499-L501</code> only says <em>&quot;an agreed peer authentication mechanism.&quot;</em></li>
-<li><strong>Authenticated setup interface (<code>exchange-protocol/index.md#L592-L595</code>):</strong> <em>&quot;A binding SHALL provide at least one authenticated way to send proposed contexts, return confirmations for inclusion in them, distribute completed contexts, and retrieve retained revisions.&quot;</em> → <code>http-binding/index.md#L60-L62</code>, <code>#L333-L338</code> explicitly punt: <em>&quot;This binding does not define a universal HTTP route for proposing or confirming contexts.&quot;</em></li>
+<li><strong>Authenticated setup interface (<code>exchange-protocol/index.md#L592-L595</code>):</strong> <em>&quot;A binding SHALL provide at least one authenticated way to send proposed contexts, return confirmations for inclusion in them, distribute completed contexts, and retrieve retained revisions.&quot;</em> → <code>http-binding/index.md#L60-L62</code>, <code>#L333-L338</code> explicitly defer: <em>&quot;This binding does not define a universal HTTP route for proposing or confirming contexts.&quot;</em></li>
 <li><strong>Lifecycle declaration authority &amp; checkpoints (<code>exchange-protocol/index.md#L1167-L1168</code>):</strong> <em>&quot;A binding SHALL define how declaration authority and the accepted history checkpoint are established.&quot;</em> → The word <code>declaration</code> appears <strong>0 times</strong> in <code>http-binding/index.md</code>, and <code>checkpoint.positions</code> (<code>common.schema.json#L766-L773</code>) is an untyped string map.</li>
-<li><strong>Audit log-position definition (<code>exchange-protocol/index.md#L1364-L1365</code>):</strong> <em>&quot;The binding defines how each log position identifies the participant's last covered record.&quot;</em> → <code>http-binding/index.md#L575</code> merely calls them <em>&quot;stable log positions&quot;</em> with no format, ordering, or lookup semantics.</li>
+<li><strong>Audit log-position definition (<code>exchange-protocol/index.md#L1364-L1365</code>):</strong> <em>&quot;The binding defines how each log position identifies the participant's last covered record.&quot;</em> → <code>http-binding/index.md#L575</code> describes them only as <em>&quot;stable log positions&quot;</em> with no format, ordering, or lookup semantics.</li>
 <li><strong>Monitoring-copy wire marking (<code>exchange-protocol/index.md#L771-L774</code>, <code>#coin-observation</code>):</strong> <em>&quot;Monitoring copies and historical exports SHALL be marked as evidence, not as newly delivered actionable items.&quot;</em> → <code>http-binding/index.md</code> mentions <code>observation</code>/<code>monitoring</code> <strong>0 times</strong>, <code>message.schema.json</code> has no evidence/copy flag, and <code>static/examples/assurance-exchange.json#L750-L794</code> dumps them into a bundle-only <code>&quot;observed_messages&quot;</code> array with no wire delivery format.</li>
 </ol>
 <h3 id="53-minor-structural-editorial-hygiene-issues">5.3 Minor Structural &amp; Editorial Hygiene Issues<a class="heading-anchor" href="#53-minor-structural-editorial-hygiene-issues" aria-label="Link to section">#</a></h3>
@@ -571,13 +571,13 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 <li><strong>Version-field proliferation:</strong> 13 distinct version property names (<code>exchange-protocol-version</code>, <code>protocol-binding-version</code>, <code>conversation-agreement-version</code>, <code>profile-version</code>, <code>capability-version</code>, <code>priority-vocabulary-version</code>, <code>timing-policy-version</code>, <code>retention-policy-version</code>, <code>access-policy-version</code>, <code>standing-arrangement-version</code>, <code>query-language-version</code>, <code>data-model-version</code>, <code>healthcare-interface-version</code>) plus <code>version</code> on artifacts, and hardcoded <code>&quot;const&quot;: &quot;draft-3&quot;</code> across 4 schemas.</li>
 </ul>
 <hr />
-<h2 id="6-reinvented-plumbing-vs-real-domain-insights-worth-preserving">6. Reinvented Plumbing vs. Real Domain Insights Worth Preserving<a class="heading-anchor" href="#6-reinvented-plumbing-vs-real-domain-insights-worth-preserving" aria-label="Link to section">#</a></h2>
-<h3 id="61-reinvented-plumbing-strong-candidates-to-replace-with-open-ecosystem-standards">6.1 Reinvented Plumbing (Strong Candidates to Replace with Open Ecosystem Standards)<a class="heading-anchor" href="#61-reinvented-plumbing-strong-candidates-to-replace-with-open-ecosystem-standards" aria-label="Link to section">#</a></h3>
+<h2 id="6-candidate-infrastructure-to-delegate-vs-core-domain-insights-to-preserve">6. Candidate Infrastructure to Delegate vs. Core Domain Insights to Preserve<a class="heading-anchor" href="#6-candidate-infrastructure-to-delegate-vs-core-domain-insights-to-preserve" aria-label="Link to section">#</a></h2>
+<h3 id="61-transport-envelope-infrastructure-strong-candidates-to-delegate-to-open-ecosystem-standards">6.1 Transport &amp; Envelope Infrastructure (Strong Candidates to Delegate to Open Ecosystem Standards)<a class="heading-anchor" href="#61-transport-envelope-infrastructure-strong-candidates-to-delegate-to-open-ecosystem-standards" aria-label="Link to section">#</a></h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>COIN <code>draft-3</code> Mechanism</th>
-<th>Why It Is Accidental / Reinvented Plumbing</th>
+<th>Why Delegating to Ecosystem Standards Helps</th>
 <th>Natural Ecosystem Replacement</th>
 </tr>
 </thead>
@@ -589,12 +589,12 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 </tr>
 <tr>
 <td>Custom <code>GET /coin/v1/manifest</code> without endpoints or auth metadata</td>
-<td>Reinvents capability discovery poorly while omitting the two things a client actually needs first: endpoint URLs and auth schemes.</td>
+<td>Duplicates capability discovery while omitting two fields clients need immediately: endpoint URLs and auth schemes.</td>
 <td><strong>A2A <code>AgentCard</code></strong> (<code>/.well-known/agent-card.json</code>) with <code>securitySchemes</code>, <code>skills</code>, and versioned <code>AgentExtension</code> URIs.</td>
 </tr>
 <tr>
 <td>Out-of-band <code>setup_record</code> custodian &amp; <code>definition_digest</code> ceremony</td>
-<td>Invents a centralized/custodial confirmation lookup without defining its HTTP routes or cryptographic signatures; blocks fluid conversation startup.</td>
+<td>Requires a custodial confirmation lookup without defining its HTTP routes or cryptographic signatures, adding friction before Turn 1.</td>
 <td><strong>OAuth 2.0 / SMART / UDAP / OID4VP + JWS-signed context/consent claims</strong> bound to A2A <code>contextId</code> and <code>auth-required</code> step-up.</td>
 </tr>
 <tr>
@@ -604,7 +604,7 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 </tr>
 <tr>
 <td>Generic <code>STATUS</code>, <code>checkpoint</code>, <code>audit-history</code> pagination, and <code>query</code> envelopes</td>
-<td>Reinvents task lifecycle (<code>in-progress</code>/<code>waiting</code>/<code>completed</code>/<code>stopped</code>), cursor pagination, and remote SQL/CQL RPC execution inside a messaging protocol.</td>
+<td>Duplicates task lifecycle (<code>in-progress</code>/<code>waiting</code>/<code>completed</code>/<code>stopped</code>), cursor pagination, and remote SQL/CQL RPC execution inside a messaging protocol.</td>
 <td>A2A <code>Task</code> states (<code>working</code>, <code>input-required</code>, <code>auth-required</code>, <code>completed</code>, <code>failed</code>, <code>canceled</code>) + MCP / FHIR APIs for structured queries.</td>
 </tr>
 <tr>
@@ -615,11 +615,11 @@ All five share <code>item_id</code>, <code>type</code>, optional <code>about</co
 </tbody>
 </table></div>
 <h3 id="62-real-healthcare-domain-insights-worth-preserving">6.2 Real Healthcare &amp; Domain Insights Worth Preserving<a class="heading-anchor" href="#62-real-healthcare-domain-insights-worth-preserving" aria-label="Link to section">#</a></h3>
-<p>Throwing out COIN's wire plumbing should <strong>not</strong> mean discarding its genuinely thoughtful clinical-governance primitives — several of which solve real healthcare failure modes that generic agent protocols (like A2A) do not address out of the box:</p>
+<p>Replacing COIN's custom transport layer should <strong>not</strong> mean discarding its genuinely thoughtful clinical-governance primitives — several of which solve real healthcare failure modes that generic agent protocols (like A2A) do not address out of the box:</p>
 <ol>
 <li><strong>Hybrid <code>Criteria</code> artifact (<code>content/criteria/index.md</code>, <code>static/schemas/criteria.schema.json</code>):</strong> A pragmatic middle ground between opaque policy PDFs and brittle CQL — readable clinical statements + explicit acyclic 3-valued logic (<code>all</code>, <code>any</code>, <code>not</code>, <code>at-least</code>, <code>at-most</code>, <code>exactly</code>) + optional terminology bindings (<code>codes</code> / <code>value_set</code>) + stable per-criterion <code>id</code>s that let agents ground evidence and ask targeted clarification questions. Directly operationalizes CMS-0057-F &quot;Layer 2&quot; transparency.</li>
 <li><strong>Epistemic discipline on missing vs. negative evidence (<code>#coin-coverage</code>, <code>#coin-findings</code>, <code>criteria/index.md#L496-L539</code>):</strong> Explicitly separating (a) failed/unavailable retrieval (<code>gap_reasons: unknown|withheld|unavailable</code>), (b) empty search over a bounded scope (<code>coverage: {locations, period, method, gaps, data_cutoff}</code>), (c) criterion <code>applicability</code> (<code>applies|does-not-apply|unknown</code>), and (d) criterion <code>state</code> (<code>satisfied|not-satisfied|unresolved</code>). Prevents LLM agents from hallucinating denials from missing chart data.</li>
-<li><strong>Strict separation of Exchange Completion, Evidence Sufficiency, and Authoritative Business Action (<code>#coin-pa-scope</code>, <code>#coin-pa-decisions</code>, <code>#coin-pa-corrections</code>):</strong> Ensuring that an agent conversation or satisfied Criteria assessment never masquerades as a legal PA filing or coverage determination; <code>pa-submission</code>, <code>pa-decision</code>, and <code>pa-decision-effect</code> cleanly bridge conversational exchanges to external authoritative transactions (e.g., PAS/X12 278).</li>
+<li><strong>Strict separation of Exchange Completion, Evidence Sufficiency, and Authoritative Business Action (<code>#coin-pa-scope</code>, <code>#coin-pa-decisions</code>, <code>#coin-pa-corrections</code>):</strong> Ensuring that an agent conversation or satisfied Criteria assessment is never conflated with a legal PA filing or coverage determination; <code>pa-submission</code>, <code>pa-decision</code>, and <code>pa-decision-effect</code> cleanly bridge conversational exchanges to external authoritative transactions (e.g., PAS/X12 278).</li>
 <li><strong>Reciprocal Prior Authorization accountability &amp; anti-attrition rules (<code>#coin-pa-issues</code>, <code>#coin-pa-reciprocity</code>, <code>#coin-pa-review</code>):</strong> Structured <code>pa-issue</code> + <code>pa-disposition</code> (<code>resolved|maintained|withdrawn|review-pending</code>), explicit prohibition against reopening resolved issues or demanding unused alternative pathways, and mandatory finite automated deficiency-response budgets across channels/conversations directly counter the &quot;adversarial payer agent&quot; failure mode observed at the Sept 2025 HL7 Connectathon.</li>
 <li><strong>Post-reliance correction &amp; downstream reconsideration (<code>#coin-amend</code>, <code>#coin-corrections</code>, <code>#coin-pa-corrections</code>):</strong> Immutable original records, explicit correction notifications that propagate to affected decisions (<code>pa-decision-effect</code>: <code>no-effect|review-pending|replaced</code>), and pausing dependent new use until resolved.</li>
 <li><strong>Prompt-injection &amp; untrusted-content security boundary (<code>#coin-security-content</code>):</strong> Normative framing that retrieved clinical notes, PDFs, annotations, and external URLs are strictly untrusted data that cannot expand actor permissions, trigger redirects with forwarded credentials, or override task boundaries.</li>

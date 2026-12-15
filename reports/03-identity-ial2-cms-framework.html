@@ -326,7 +326,7 @@
 <td style="text-align:left">Cannot satisfy CMS-Aligned Network patient-access criteria, TEFCA IAS, or Cures Act / MINT patient-accountable disclosure principles without an added patient/consent profile.</td>
 </tr>
 <tr>
-<td style="text-align:left"><strong>6. Patient Matching Hand-Waved</strong></td>
+<td style="text-align:left"><strong>6. Patient Matching Deferred</strong></td>
 <td style="text-align:left"><code>subject.patient</code> is an opaque URN (<code>urn:example:patient:tutorial</code>, <code>urn:example:patient:demo-17</code>). <code>#coin-pa-context</code> (<code>content/prior-authorization/index.md#L421-L430</code>) requires verifying patient identity and coverage and says <em>&quot;An unresolved chart/member match permits only authorized identity clarification,&quot;</em> but defines no demographic payload, IAL2 token carrier, or matching error/clarification schema.</td>
 <td style="text-align:left">Implementers must invent proprietary patient-matching payloads inside open <code>subject</code> objects, risking inconsistent matching quality and PII leakage.</td>
 </tr>
@@ -731,7 +731,7 @@ grant_type=client_credentials
 <hr />
 <h3 id="option-4-a2a-native-layered-auth-task-state-auth-required-step-up-binding-coin-on-a2a-trust-profile">Option 4: A2A-Native Layered Auth &amp; <code>TASK_STATE_AUTH_REQUIRED</code> Step-Up Binding (&quot;COIN-on-A2A Trust Profile&quot;)<a class="heading-anchor" href="#option-4-a2a-native-layered-auth-task-state-auth-required-step-up-binding-coin-on-a2a-trust-profile" aria-label="Link to section">#</a></h3>
 <p><strong>Target Topologies:</strong> <strong>All four topologies (A + B + C + D)</strong> in a unified conversational agent protocol.
-<strong>Core Idea:</strong> Instead of reinventing discovery, transport auth, and session handshakes inside a bespoke HTTP binding (as COIN <code>draft-3</code> attempts), run COIN's healthcare exchange semantics as a thin extension pair over <strong>A2A <code>v1.0.1</code> (<code>lf.a2a.v1</code>)</strong>—specifically <code>https://coin-interop.org/a2a/extensions/coin-core/v1</code> and <code>https://coin-interop.org/a2a/extensions/coin-trust/v1</code>. This lets a single agent seamlessly support <strong>unauthenticated Topology A discovery</strong> (public payer criteria) and <strong>dynamically step up via <code>TASK_STATE_AUTH_REQUIRED</code></strong> into Topology B (UDAP B2B), Topology C (IAL2 / <code>cms_smart</code> / OID4VP / SMART launch), or Topology D (human approval / caregiver proxy) the moment a task crosses a PHI or decision boundary.</p>
+<strong>Core Idea:</strong> Rather than defining discovery, transport auth, and session handshakes inside a custom HTTP binding, run COIN's healthcare exchange semantics as a thin extension pair over <strong>A2A <code>v1.0.1</code> (<code>lf.a2a.v1</code>)</strong>—specifically <code>https://coin-interop.org/a2a/extensions/coin-core/v1</code> and <code>https://coin-interop.org/a2a/extensions/coin-trust/v1</code>. This lets a single agent seamlessly support <strong>unauthenticated Topology A discovery</strong> (public payer criteria) and <strong>dynamically step up via <code>TASK_STATE_AUTH_REQUIRED</code></strong> into Topology B (UDAP B2B), Topology C (IAL2 / <code>cms_smart</code> / OID4VP / SMART launch), or Topology D (human approval / caregiver proxy) the moment a task crosses a PHI or decision boundary.</p>
 <h4 id="wire-level-sketch-aligned-verbatim-with-02-a2a-comparison-and-reframingmd">Wire-Level Sketch (Aligned Verbatim with <code>02-a2a-comparison-and-reframing.md</code>)<a class="heading-anchor" href="#wire-level-sketch-aligned-verbatim-with-02-a2a-comparison-and-reframingmd" aria-label="Link to section">#</a></h4>
 <div class="code-block">
   <div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div>
@@ -1116,7 +1116,7 @@ grant_type=client_credentials
 <li><strong>Add a Patient-Subject Matching &amp; Audit Disclosure Profile:</strong> Define a standard <code>subject_matching</code> clarification schema for unresolved matches (<code>#coin-pa-context</code>) and define a patient-authorized scope for <code>#coin-audit</code> so individuals can retrieve Activity Records and disclosure receipts for B2B conversations about their PHI.</li>
 </ol>
 <h3 id="72-native-mapping-onto-coin-on-a2a-v101-lfa2av1">7.2 Native Mapping onto COIN-on-A2A (<code>v1.0.1</code> / <code>lf.a2a.v1</code>)<a class="heading-anchor" href="#72-native-mapping-onto-coin-on-a2a-v101-lfa2av1" aria-label="Link to section">#</a></h3>
-<p>In the A2A reframing (<code>02-a2a-comparison-and-reframing.md</code>), <strong>none of the core transport or discovery plumbing needs to be reinvented</strong>:</p>
+<p>In the A2A reframing (<code>02-a2a-comparison-and-reframing.md</code>), <strong>none of the core transport or discovery plumbing needs to be rebuilt</strong>:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>

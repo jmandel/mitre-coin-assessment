@@ -910,7 +910,7 @@ TURN 2 (Cardiology Responder — Embedded Diagnostic Clarification Subpath)
          justification: "Need ECG and TTE to narrow dyspnea differential."
        })
        -&gt; Harness Verify: PASS -&gt; Emits A2A Task(id="task-c1", state="TASK_STATE_INPUT_REQUIRED")
-       (ZERO extra REQUEST Answer Duties, ZERO JCS RECEIPT ping-pong!)
+       (ZERO extra REQUEST Answer Duties, ZERO per-turn JCS RECEIPT round-trips!)
 
 TURN 3 (PCP Initiator — Epistemic Handling of Unavailable Outside Echo)
   PCP Harness receives TASK_STATE_INPUT_REQUIRED -&gt; invokes PCP Agent automatically (no clinician interruption yet):
@@ -1038,7 +1038,7 @@ TURN 3 — EGRESS DLP CATCHES LEAKAGE + SD-JWT SELECTIVE DISCLOSURE (Option 2)
 </ul>
 <hr />
 <h2 id="5-coin-as-written-vs-coin-on-a2a-harness-delta">5. COIN-as-Written vs. COIN-on-A2A Harness Delta<a class="heading-anchor" href="#5-coin-as-written-vs-coin-on-a2a-harness-delta" aria-label="Link to section">#</a></h2>
-<p>Rebasing COIN's healthcare governance semantics onto <strong>A2A <code>v1.0.1</code></strong> (<code>02</code>) and <strong>pluggable IAL2/UDAP/CMS-Aligned trust profiles</strong> (<code>03</code>) dramatically reduces deterministic harness bloat while making the AI agent <strong>more effective</strong> on real clinical dialogues.</p>
+<p>Rebasing COIN's healthcare governance semantics onto <strong>A2A <code>v1.0.1</code></strong> (<code>02</code>) and <strong>pluggable IAL2/UDAP/CMS-Aligned trust profiles</strong> (<code>03</code>) substantially reduces deterministic harness complexity while making the AI agent <strong>more effective</strong> on real clinical dialogues.</p>
 <h3 id="51-harness-complexity-component-delta">5.1 Harness Complexity &amp; Component Delta<a class="heading-anchor" href="#51-harness-complexity-component-delta" aria-label="Link to section">#</a></h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1099,9 +1099,9 @@ TURN 3 — EGRESS DLP CATCHES LEAKAGE + SD-JWT SELECTIVE DISCLOSURE (Option 2)
 </li>
 <li><strong>Under COIN-on-A2A, the harness-agent boundary aligns naturally with conversation vs. commitment:</strong>
 <ul>
-<li><strong>Exploratory dialogue &amp; clarifications</strong> stay fluid inside a single A2A <code>Task</code> oscillating between <code>TASK_STATE_WORKING</code> and <code>TASK_STATE_INPUT_REQUIRED</code> via <code>wire.propose_turn({ kind: &quot;reply_input_required&quot; })</code>. No Answer Duty ledger, no JCS receipt storm, no <code>AMEND(retract)</code> required to prune a conversational tangent.</li>
+<li><strong>Exploratory dialogue &amp; clarifications</strong> stay fluid inside a single A2A <code>Task</code> oscillating between <code>TASK_STATE_WORKING</code> and <code>TASK_STATE_INPUT_REQUIRED</code> via <code>wire.propose_turn({ kind: &quot;reply_input_required&quot; })</code>. No Answer Duty ledger, no per-turn JCS receipt overhead, no <code>AMEND(retract)</code> required to prune a conversational tangent.</li>
 <li><strong>Mid-stream clinical pivots</strong> (Cardiology chest pain → HFpEF; Prior Auth lumbar MRI → PT + X-ray) use <code>wire.open_sibling_task</code> under the same <code>contextId</code> with <code>referenceTaskIds</code>, triggering <code>TASK_STATE_AUTH_REQUIRED</code> <em>only</em> if the pivot crosses a patient/consent/trust boundary.</li>
-<li><strong>Heavyweight healthcare accountability</strong> (<code>provenance</code>, <code>checkedScope</code>, <code>decisionAuthority</code>, JWS <code>disclosure-receipt</code>, durable retention) attaches cleanly to <strong>committed <code>Artifact</code>s and <code>Task</code> boundaries</strong>, never choking turn-by-turn reasoning.</li>
+<li><strong>Heavyweight healthcare accountability</strong> (<code>provenance</code>, <code>checkedScope</code>, <code>decisionAuthority</code>, JWS <code>disclosure-receipt</code>, durable retention) attaches cleanly to <strong>committed <code>Artifact</code>s and <code>Task</code> boundaries</strong>, without burdening turn-by-turn reasoning.</li>
 </ul>
 </li>
 </ul>
@@ -1140,7 +1140,7 @@ TURN 3 — EGRESS DLP CATCHES LEAKAGE + SD-JWT SELECTIVE DISCLOSURE (Option 2)
 <tr>
 <td style="text-align:left"><strong>4</strong></td>
 <td style="text-align:left"><strong>Structured Evidence Grounding vs. Conversational Flexibility</strong></td>
-<td style="text-align:left">Requiring every claim in a Cardiology Consult to cite a rigid <code>EvidenceHandle</code> + JSON schema kills the fluid &quot;colleague-to-colleague&quot; reasoning that makes conversational interop valuable. Conversely, ungrounded prose invites hallucinated lab values and fabricated dates.</td>
+<td style="text-align:left">Requiring every claim in a Cardiology Consult to cite a rigid <code>EvidenceHandle</code> + JSON schema constrains the fluid &quot;colleague-to-colleague&quot; reasoning that makes conversational interop valuable. Conversely, ungrounded prose invites hallucinated lab values and fabricated dates.</td>
 <td style="text-align:left"><strong>Two-tier grounding rule:</strong> Lightweight <code>INPUT_REQUIRED</code> clarifying <code>Message</code>s require minimal provenance (only citing referenced handles if making factual claims), whereas committed <code>Artifact</code>s (<code>assessment</code>, <code>clinical-extract</code>, <code>pa-issue</code>, <code>consult-summary</code>) enforce <strong>100% <code>evidenceId</code> grounding</strong> verified by <code>artifact.stage</code>.</td>
 </tr>
 <tr>
@@ -1187,7 +1187,7 @@ TURN 3 — EGRESS DLP CATCHES LEAKAGE + SD-JWT SELECTIVE DISCLOSURE (Option 2)
 <li><strong>Panel 1 (Page 1 Top) — The Harness vs. AI Agent Boundary &amp; 6-Stage Commit Gate:</strong> Left-to-right visual flow showing <code>Wire &amp; Auth Edge → State/Fast-Path Router → Scoped AgentTurnInput (Untrusted Data Fence) → Plugged-In AI Agent (LLM + Sub-Agents) → Propose → Verify (Schema/Criteria/PHI DLP/HITL) → Sign &amp; Emit (JWS Receipt + Activity Record)</code>, highlighting the 0-token Deterministic Fast-Paths bypass rail.</li>
 <li><strong>Panel 2 (Page 1 Bottom) — Stylized Tool Surface &amp; Red-Line &quot;Never Expose&quot; Wall:</strong> Side-by-side stylized TypeScript interface cards for the 4 exposed tool namespaces (<code>ehr.*/policy.*</code>, <code>artifact.*</code>, <code>wire.*</code>, <code>control.*</code>) contrasted directly against a high-contrast red-bordered <strong>&quot;NEVER EXPOSE TO THE LLM&quot;</strong> wall (8 forbidden surfaces: raw keys/tokens, raw HTTP/SSRF, audit writes, unscoped EHR, provenance fabrication, scope mutation, autonomous denials/orders, cross-patient memory).</li>
 <li><strong>Panel 3 (Page 2 Top) — Concrete End-to-End Tool-Call Traces Across the 4 Clinical Use Cases:</strong> Compact visual swimlanes contrasting <strong>Cardiology Consult</strong> (<code>INPUT_REQUIRED</code> diagnostic subpath + unavailable HIE echo + sibling-task HFpEF pivot + clinician HITL), <strong>Prior Auth</strong> (Topology A fast-path <code>Criteria</code> + deterministic 3-valued eval + single-note disclosure + PAS handoff), <strong>Trial Matching</strong> (<code>TASK_STATE_AUTH_REQUIRED</code> IAL2/Request-Issuer step-up + egress DLP catch + SD-JWT), and <strong>Guideline Consult</strong> (strict zero-PHI de-identified rail).</li>
-<li><strong>Panel 4 (Page 2 Bottom) — COIN-as-Written vs. COIN-on-A2A Harness Delta + Top 7 Open Design Challenges:</strong> Tight visual delta strip (showing removed setup/receipt/DAG/SQL bloat and unlocked Topology C / fluid subpaths) alongside a compact risk/mitigation grid for the 7 hard open questions (prompt injection, prose PHI leakage, nondeterminism vs. audit, grounding vs. fluidity, state ownership, adversarial token economics, and liability boundaries).</li>
+<li><strong>Panel 4 (Page 2 Bottom) — COIN-as-Written vs. COIN-on-A2A Harness Delta + Top 7 Open Design Challenges:</strong> Tight visual delta strip (showing removed setup/receipt/DAG/SQL overhead and unlocked Topology C / fluid subpaths) alongside a compact risk/mitigation grid for the 7 hard open questions (prompt injection, prose PHI leakage, nondeterminism vs. audit, grounding vs. fluidity, state ownership, adversarial token economics, and liability boundaries).</li>
 </ol>
 
       </article>
