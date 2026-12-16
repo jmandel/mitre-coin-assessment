@@ -1,0 +1,12 @@
+{
+  "message": {
+    "messageId": "m-02",
+    "contextId": "c-17",
+    "role": "ROLE_AGENT",
+    "parts": [
+      {
+        "text": "Yes. I’ll get back to you by noon Eastern."
+      }
+    ]
+  }
+}

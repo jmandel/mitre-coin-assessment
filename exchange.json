@@ -1,0 +1,146 @@
+[
+  {
+    "request": {
+      "message": {
+        "messageId": "p1",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "What’s missing from authorization request PA-72?"
+          }
+        ]
+      }
+    },
+    "response": {
+      "message": {
+        "messageId": "i1",
+        "contextId": "c-72",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "We need the specialist’s report showing how the patient responded to therapy."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "message": {
+        "messageId": "p2",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "The report won’t be ready until Tuesday. Can we use the therapist’s discharge note instead?"
+          }
+        ],
+        "contextId": "c-72"
+      }
+    },
+    "response": {
+      "message": {
+        "messageId": "i2",
+        "contextId": "c-72",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Yes, if it shows the outcome and the dates of treatment."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "message": {
+        "messageId": "p3",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "The note describes the outcome. Can we send a visit log for the dates?"
+          }
+        ],
+        "contextId": "c-72"
+      }
+    },
+    "response": {
+      "message": {
+        "messageId": "i3",
+        "contextId": "c-72",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Yes. Please send both records for the same course of therapy."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "message": {
+        "messageId": "p4",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "Here are the discharge note and the visit log."
+          },
+          {
+            "filename": "note.txt",
+            "mediaType": "text/plain",
+            "raw": "Tm92ZW1iZXIgMjAuIFN5bXB0b21zIHBlcnNpc3RlZCBhZnRlciB0aGUgZmFsbCBjb3Vyc2Ugb2YgdGhlcmFweS4="
+          },
+          {
+            "filename": "spring.txt",
+            "mediaType": "text/plain",
+            "raw": "U3ByaW5nIHRoZXJhcHkgdmlzaXRzLCBBcHJpbCAxIHRocm91Z2ggTWF5IDEzLg=="
+          }
+        ],
+        "contextId": "c-72"
+      }
+    },
+    "response": {
+      "message": {
+        "messageId": "i4",
+        "contextId": "c-72",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "The note is from November. The log is from May. Can you check which visits the note covers?"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "message": {
+        "messageId": "p5",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "Please disregard the May log in p4. I attached the wrong file. Here is the fall log for the November discharge."
+          },
+          {
+            "filename": "fall.txt",
+            "mediaType": "text/plain",
+            "raw": "RmFsbCB0aGVyYXB5IHZpc2l0cywgT2N0b2JlciAxIHRocm91Z2ggTm92ZW1iZXIgMTIu"
+          }
+        ],
+        "contextId": "c-72"
+      }
+    },
+    "response": {
+      "message": {
+        "messageId": "i5",
+        "contextId": "c-72",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "The fall dates match the note. The paperwork is complete. Authorization is still pending."
+          }
+        ]
+      }
+    }
+  }
+]

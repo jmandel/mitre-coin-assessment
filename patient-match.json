@@ -1,0 +1,29 @@
+{
+  "message": {
+    "messageId": "m-04",
+    "contextId": "c-38",
+    "role": "ROLE_USER",
+    "parts": [
+      {
+        "text": "Here are the identifying details you requested for the member match."
+      },
+      {
+        "mediaType": "application/fhir+json",
+        "data": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "system": "https://plan.example/member",
+              "value": "123"
+            },
+            {
+              "system": "https://clinic.example/mrn",
+              "value": "456"
+            }
+          ],
+          "birthDate": "1975-03-12"
+        }
+      }
+    ]
+  }
+}
