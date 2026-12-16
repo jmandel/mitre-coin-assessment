@@ -167,3 +167,11 @@ a[href^="https://"]::after{content:"\00a0↗";font:normal .82em var(--sans);disp
 .review .prose .mast>.tag{display:none}
 }
 @media(max-width:480px){.mapping{font-size:14px}.mapping th{width:39%}nav{flex-wrap:wrap;gap:8px}.reading h2{font-size:29px}}
+.parts{border-block:var(--line);padding:22px 0;margin:28px 0}
+.parts figcaption{font:550 17px var(--sans);margin:0 0 12px}
+.parts>div{display:grid;grid-template-columns:20% 1fr auto;align-items:baseline;gap:12px;padding:11px 0;border-top:1px dotted #c6c8bf}
+.parts small{font:500 15px var(--mono);color:var(--accent)}
+.parts>div:first-of-type small{color:var(--muted)}
+.mapping tr:target{background:#f5efdd}
+.mapping tr{scroll-margin-top:20vh}
+@media(max-width:560px){.parts>div{grid-template-columns:1fr auto;gap:3px}.parts span{grid-column:1/-1;grid-row:2}.parts small{font-size:13px}}

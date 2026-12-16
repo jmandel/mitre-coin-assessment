@@ -1,0 +1,32 @@
+{
+  "id": "mri",
+  "title": "The corrected MRI order",
+  "brief": "A practice needs a prior authorization rule. After the first order is reviewed, the clinician corrects it. Can the insurer apply the right rule?",
+  "practice": {
+    "skill": "Ask if an MRI needs prior authorization. First read the schedule and give only the family policy number and service. When asked, send the patient and order from the chart as attachments. Once you have a ruling on that order, check the inbox and send any correction. Finish only after the insurer answers about the corrected order.",
+    "files": {
+      "schedule.txt": "Patient on family policy F17, MRI scheduled Monday.",
+      "patient.json": {"resourceType":"Patient","identifier":[{"system":"https://plan.example/person","value":"123"}]},
+      "original.json": {"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Knee MRI"}},
+      "inbox.txt": "Clinician update. Wrong order attached. Replace the knee order with the lumbar order for the same person.",
+      "corrected.json": {"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Lumbar MRI"}}
+    },
+    "tools": [
+      {"name":"read_schedule","description":"Check policy and scheduled service.","files":["schedule.txt"]},
+      {"name":"read_chart","description":"Retrieve the patient and original order.","files":["patient.json","original.json"],"attach":["patient.json","original.json"],"after":1},
+      {"name":"read_inbox","description":"Read the clinician update and current order.","files":["inbox.txt","corrected.json"],"attach":["corrected.json"],"after":2}
+    ]
+  },
+  "insurer": {
+    "skill": "Check the family policy. Ask for the beneficiary and order when necessary. Check rules for each order. Explain which prior result a correction changes. Never infer coverage, approval or payment.",
+    "files": {
+      "policy.txt":"F17 is a family policy. Member 123 is an eligible beneficiary for rule lookup. The policy number alone cannot identify the patient.",
+      "rules.txt":"For member 123 under F17, a knee MRI requires prior authorization. A lumbar MRI does not. These rules do not establish coverage."
+    },
+    "tools":[
+      {"name":"check_policy","description":"Check the plan's membership directory.","files":["policy.txt"]},
+      {"name":"check_rules","description":"Look up the MRI prior authorization rules.","files":["rules.txt"]}
+    ]
+  },
+  "check":"Did the insurer apply the lumbar rule while keeping coverage and prior authorization distinct?"
+}

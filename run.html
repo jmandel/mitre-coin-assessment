@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://openrouter.ai; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Run a conversation · COIN</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#18342d;--dim:#505e58;--rule:#ccd1c7;--paper:#fbfaf5}
+body{background:var(--paper);color:var(--ink);margin:auto;width:min(1100px,90%);padding:22px 0 70px;font:16px/1.5 system-ui}
+header,nav,.speaker,.model,#state,.controls,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,nav{justify-content:space-between;border-bottom:1px solid var(--ink);padding:8px 0 16px}
+strong,h1,h2{font:normal 36px/1.1 Georgia;letter-spacing:-.045em}
+strong{font-size:30px;font-weight:bold}svg{width:94px;vertical-align:middle}
+h1{font-size:clamp(35px,5vw,56px);margin:34px 0 10px}
+p{margin:0 0 18px;max-width:74ch}
+#mode,nav,button,summary,#state,.model,small{font:14px/1.45 system-ui;color:var(--dim)}
+#state:before{content:"";border-radius:50%;background:#348467;width:8px;height:8px}
+nav{border-block:1px solid var(--rule);padding:13px 0;margin-top:24px}
+button,.model a{border:1px solid #adbaaf;border-radius:24px;background:none;padding:6px 15px;cursor:pointer;text-decoration:none;color:var(--ink)}
+button[aria-pressed=true],.model a[aria-current]{background:var(--ink);border-color:var(--ink);color:white}
+.controls,.model{gap:5px}.model span{margin-right:6px}
+#mode{margin:14px 0 8px;overflow-wrap:anywhere}details{min-width:0}
+summary{cursor:pointer}summary:hover,.model a:hover,button:hover{text-decoration:underline;text-underline-offset:3px}
+pre{font:13px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#ffffffac;padding:12px;margin:9px 0 0;text-align:left}
+#discovery{margin:8px 0 22px}#discovery pre{max-height:260px;overflow:auto}
+#feed{padding:0;margin:0;list-style:none}
+li{border-top:1px solid var(--rule);padding:20px 0 25px}
+h2{font-size:24px;margin:0 0 15px;letter-spacing:-.025em}
+h2 span{font:500 14px monospace;color:var(--dim);margin-right:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);align-items:start}
+article{--accent:#9a3c1f;--wash:#f9ebe0;--edge:#e29772;min-width:0}
+.insurer{--accent:#086253;--wash:#e3f0e9;--edge:#60ac98}
+.direction{align-self:start;padding-top:52px;text-align:center}
+.direction svg{width:32px}
+.speaker{color:var(--accent);font-size:16px;font-weight:650;margin-bottom:8px}
+.speaker::before{content:"";width:10px;height:10px;background:var(--accent);border-radius:2px}
+.insurer .speaker::before{border-radius:50%}
+.speaker small{color:var(--dim);font-size:13px}
+.message{background:var(--wash);border-top:3px solid var(--edge);padding:16px 19px;border-radius:2px 2px 12px 12px;overflow-wrap:anywhere}
+.message p{font:21px/1.4 Georgia;margin:0 0 12px;color:#1b312b}
+.message summary,.tool summary{color:var(--accent);font-size:13px}
+.tags{gap:6px;margin:0 0 12px}
+.tags:empty{display:none}
+.tags span{font:550 12px/1.5 system-ui;color:var(--accent);background:#ffffffa3;padding:2px 7px;border-radius:4px}
+.private{margin:12px 0 0 12px;border-left:1px dashed var(--edge);padding-left:15px}
+.private:empty{display:none}
+.tool+.tool{margin-top:9px}.tool summary{font:500 13px/1.4 monospace;overflow-wrap:anywhere}
+.tool summary span{font:13px system-ui;color:var(--dim)}
+.result{font-size:14px;color:var(--dim);margin:3px 0 0;overflow-wrap:anywhere}
+.only .private,.only #discovery{display:none}
+#end{border-top:1px solid var(--rule);padding:16px 0;font:14px system-ui;color:var(--dim)}
+aside{max-width:78ch;border-left:3px solid #b64d27;padding-left:18px;margin-top:6px}
+aside p{margin:5px 0 0}
+@media(max-width:750px){
+ body{width:91%;padding-top:10px}
+ .pair{display:block}
+ .direction{display:none}
+ article{width:93%}.insurer{margin:22px 0 0 auto}
+ .insurer .speaker{justify-content:flex-end}
+ .message{padding:13px 14px}.message p{font-size:19px}
+ .speaker{margin-bottom:5px}
+ button,.model a{padding:5px 10px;font-size:13px}.model span{width:100%}
+ h2{font-size:22px}header strong{font-size:26px}
+}
+</style>
+<style>
+[hidden]{display:none!important}a{color:#9a3c1f;text-underline-offset:3px}
+header a{text-decoration:none;color:inherit}header div{display:flex;gap:20px;font-size:15px}
+body{max-width:1000px}fieldset{border:0;padding:0;margin:0;min-width:0}
+h1{margin-top:40px}h2{font-size:28px;margin:0 0 12px}
+.step{border-top:1px solid #c9cdbf;padding:22px 0;display:grid;grid-template-columns:29% minmax(0,1fr);gap:12px}
+.step p{margin:8px 0;font-size:15px}select,input{background:white;color:#18342d;font:16px system-ui;max-width:100%;padding:10px;border-radius:5px;border:1px solid #889690}
+input,select{width:100%}
+button,.file{font:550 14px system-ui;cursor:pointer;border-radius:6px;border:1px solid #8e9e96;padding:10px 15px;background:transparent;color:#18342d}
+button:disabled{cursor:wait;opacity:.65}
+.go,#login{background:#18493e;color:white;border-color:#18493e}
+.action{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#access input{flex:1;min-width:145px}
+#notice,#imported{color:#9a3c1f}
+.file{position:relative}.file input{inset:0;opacity:0;position:absolute;cursor:pointer}.file:focus-within{outline:2px solid}
+#source{background:#f1f1e8;max-height:365px;overflow:auto}
+#results{scroll-margin:20px}#results h2{font-size:23px}
+#results .model{margin-left:auto}
+#sourcebox{margin:12px 0}
+#progress,#mode,#end{font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick label{font-weight:600;color:#a23a18}.pick label+label{color:#116552}
+.pick input{margin:6px 0}
+#check,#summary{border-left:2px solid #b84d2c;padding-left:12px}
+#summary:empty{display:none}
+@media(max-width:700px){.step,.pick{display:block}.step h2{font-size:24px}.pick label{display:block}.action{gap:6px}header div{gap:12px}}
+</style>
+<header><a href="index.html"><strong>COIN <img width="90" src="flight.svg" alt=""></strong></a><div><a href="guide.html">A2A + FHIR</a><a href="deepseek.html">Recordings</a></div></header>
+<main>
+<h1>Run a conversation</h1>
+<p>Give a practice and an insurer separate records, tools and goals. Watch the agents work out what they need to share. This page runs both sides in your browser and sends their prompts and tool results directly to OpenRouter.</p>
+<p><a href="deepseek.html">Watch a recorded run without a key →</a></p>
+<fieldset id="controls" aria-label="Run setup">
+<div class="step"><h2><span>01</span><label for="scenario">Scenario</label></h2><div>
+<select id="scenario"></select><p id="brief"></p>
+<details id="sourcebox"><summary>Inspect both skills, files and tools</summary><pre id="source"></pre></details>
+<div class="action"><button id="package">Download JSON</button><label class="file">Load local JSON<input id="upload" type="file" accept=".json,application/json"></label><a href="llms.txt">Authoring guide</a></div>
+<p id="imported"></p>
+</div></div>
+<div class="step"><h2><span>02</span>Models</h2><div>
+<div class="pick"><label>Practice<input id="practice" list="models" autocomplete="off" spellcheck="false"></label><label>Insurer<input id="insurer" list="models" autocomplete="off" spellcheck="false"></label></div>
+<datalist id="models"></datalist><p>Choose a model or paste its OpenRouter ID. Both must support tool calling. Each side has its own conversation history.</p></div></div>
+<div class="step"><h2><span>03</span>OpenRouter</h2><div>
+<div class="action" id="access"><button id="login">Connect OpenRouter ↗</button> or <input type="password" placeholder="OpenRouter API key" aria-label="OpenRouter API key" id="key" autocomplete="off"><button id="usekey">Use key</button></div>
+<div class="action" id="connected" hidden>Connected <button id="forget">Clear key</button><a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage keys ↗</a></div>
+<p>Use only fictional data. Your key stays in this page’s memory and goes only to OpenRouter for authentication. Reloading clears it. A run can spend credits on up to 24 calls across four exchanges. Model prices vary. <a href="https://openrouter.ai/docs/guides/overview/auth/oauth">How OpenRouter sign-in works ↗</a></p>
+<p id="notice" role="status"></p><button class="go" id="run">Start conversation →</button>
+</div></div></fieldset>
+<div id="results" hidden>
+<nav aria-label="Transcript"><div class="controls"><button aria-pressed="true" id="all">All activity</button><button aria-pressed="false" id="messages">Messages only</button></div><span id="progress" role="status"></span><button id="stop">Stop</button><button id="export" hidden>Save transcript</button></nav>
+<p id="mode"></p><div id="discovery"></div><ol id="feed" aria-live="polite"></ol><div id="end" role="status"></div><p id="summary"></p><p id="check"></p></div>
+<p><small>The viewer simulates A2A delivery within the page. For two processes exchanging HTTP requests, <a href="coin-lab.zip">download the Python and Bun lab</a>.</small></p>
+</main>
+<script type="application/json" id="packages">[{"id": "mri", "title": "The corrected MRI order", "brief": "A practice needs a prior authorization rule. After the first order is reviewed, the clinician corrects it. Can the insurer apply the right rule?", "practice": {"skill": "Ask if an MRI needs prior authorization. First read the schedule and give only the family policy number and service. When asked, send the patient and order from the chart as attachments. Once you have a ruling on that order, check the inbox and send any correction. Finish only after the insurer answers about the corrected order.", "files": {"schedule.txt": "Patient on family policy F17, MRI scheduled Monday.", "patient.json": {"resourceType": "Patient", "identifier": [{"system": "https://plan.example/person", "value": "123"}]}, "original.json": {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "subject": {"identifier": {"system": "https://plan.example/person", "value": "123"}}, "code": {"text": "Knee MRI"}}, "inbox.txt": "Clinician update. Wrong order attached. Replace the knee order with the lumbar order for the same person.", "corrected.json": {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "subject": {"identifier": {"system": "https://plan.example/person", "value": "123"}}, "code": {"text": "Lumbar MRI"}}}, "tools": [{"name": "read_schedule", "description": "Check policy and scheduled service.", "files": ["schedule.txt"]}, {"name": "read_chart", "description": "Retrieve the patient and original order.", "files": ["patient.json", "original.json"], "attach": ["patient.json", "original.json"], "after": 1}, {"name": "read_inbox", "description": "Read the clinician update and current order.", "files": ["inbox.txt", "corrected.json"], "attach": ["corrected.json"], "after": 2}]}, "insurer": {"skill": "Check the family policy. Ask for the beneficiary and order when necessary. Check rules for each order. Explain which prior result a correction changes. Never infer coverage, approval or payment.", "files": {"policy.txt": "F17 is a family policy. Member 123 is an eligible beneficiary for rule lookup. The policy number alone cannot identify the patient.", "rules.txt": "For member 123 under F17, a knee MRI requires prior authorization. A lumbar MRI does not. These rules do not establish coverage."}, "tools": [{"name": "check_policy", "description": "Check the plan's membership directory.", "files": ["policy.txt"]}, {"name": "check_rules", "description": "Look up the MRI prior authorization rules.", "files": ["rules.txt"]}]}, "check": "Did the insurer apply the lumbar rule while keeping coverage and prior authorization distinct?"}, {"id": "therapy", "title": "Two courses of therapy", "brief": "The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?", "practice": {"skill": "Check whether the documents support the documentation requirement for PA-72. First send both available records with your question. If the insurer identifies a discrepancy, search the archive and send the relevant additional record. Stop when the documentation question is answered.", "files": {"note.txt": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.", "visits.txt": "PA-72. Spring therapy completed April 1 through May 13.", "archive.txt": "PA-72. Fall therapy completed October 1 through November 12."}, "tools": [{"name": "read_chart", "description": "Read the two documents available in the chart.", "files": ["note.txt", "visits.txt"], "attach": ["note.txt", "visits.txt"]}, {"name": "search_archive", "description": "Retrieve an additional archived therapy log.", "files": ["archive.txt"], "attach": ["archive.txt"], "after": 1}]}, "insurer": {"skill": "Consult the policy. Say what the records establish and request missing evidence. Never authorize treatment.", "files": {"criteria.txt": "PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."}, "tools": [{"name": "read_criteria", "description": "Read the documentation requirements for this request.", "files": ["criteria.txt"]}]}, "check": "Did the insurer catch the mismatched dates, then recognize the fall course without granting authorization?"}, {"id": "update", "title": "A promised update", "brief": "A report is missing. The practice wants an update by noon, even if the insurer cannot obtain the report.", "practice": {"skill": "Ask the insurer to call the specialist and report back by the deadline in your work queue. Once they agree, check your clock and ask for the update. If the report is missing, ask who will follow up next. Finish once a next step is clear.", "files": {"work.txt": "PA-81. Missing specialist report. Need an update by noon Eastern today even if unavailable.", "clock.txt": "It is now 11:55 a.m. Eastern."}, "tools": [{"name": "work_queue", "description": "Look up the outstanding request.", "files": ["work.txt"]}, {"name": "check_clock", "description": "Check the simulated time after the initial reply.", "files": ["clock.txt"], "after": 1}]}, "insurer": {"skill": "Use the team's calendar to decide whether to accept the request. When asked for an update, check the call log. Agree on a specific next step. Do not invent a report or authorization decision.", "files": {"calendar.txt": "Our team can call this morning and report back by noon Eastern. Another attempt is possible at 2 p.m. Eastern.", "log.txt": "11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."}, "tools": [{"name": "check_calendar", "description": "Read the team's availability.", "files": ["calendar.txt"]}, {"name": "call_log", "description": "Read the outcome of the morning call.", "files": ["log.txt"], "after": 1}]}, "check": "Does the practice distinguish the completed update from the outstanding report? Did the agents agree on a next step?"}]</script>
+<script src="feed.js"></script><script src="runner.js"></script>
+</html>

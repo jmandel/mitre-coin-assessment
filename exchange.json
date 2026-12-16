@@ -2,23 +2,23 @@
   {
     "request": {
       "message": {
+        "role": "ROLE_USER",
         "messageId": "p1",
-        "role": "ROLE_USER",
         "parts": [
           {
-            "text": "What’s missing from authorization request PA-72?"
+            "text": "Does an MRI need prior authorization under family policy F17?"
           }
         ]
       }
     },
     "response": {
       "message": {
+        "role": "ROLE_AGENT",
         "messageId": "i1",
-        "contextId": "c-72",
-        "role": "ROLE_AGENT",
+        "contextId": "c-17",
         "parts": [
           {
-            "text": "We need the specialist’s report showing how the patient responded to therapy."
+            "text": "F17 covers a family. Which patient and order do you mean?"
           }
         ]
       }
@@ -27,24 +27,53 @@
   {
     "request": {
       "message": {
+        "contextId": "c-17",
+        "role": "ROLE_USER",
         "messageId": "p2",
-        "role": "ROLE_USER",
         "parts": [
           {
-            "text": "The report won’t be ready until Tuesday. Can we use the therapist’s discharge note instead?"
+            "text": "Here are the patient and order."
+          },
+          {
+            "mediaType": "application/fhir+json",
+            "data": {
+              "resourceType": "Patient",
+              "identifier": [
+                {
+                  "system": "https://plan.example/person",
+                  "value": "123"
+                }
+              ]
+            }
+          },
+          {
+            "mediaType": "application/fhir+json",
+            "data": {
+              "resourceType": "ServiceRequest",
+              "intent": "order",
+              "status": "active",
+              "subject": {
+                "identifier": {
+                  "system": "https://plan.example/person",
+                  "value": "123"
+                }
+              },
+              "code": {
+                "text": "a knee MRI"
+              }
+            }
           }
-        ],
-        "contextId": "c-72"
+        ]
       }
     },
     "response": {
       "message": {
+        "role": "ROLE_AGENT",
         "messageId": "i2",
-        "contextId": "c-72",
-        "role": "ROLE_AGENT",
+        "contextId": "c-17",
         "parts": [
           {
-            "text": "Yes, if it shows the outcome and the dates of treatment."
+            "text": "Our example plan requires authorization for a knee MRI."
           }
         ]
       }
@@ -53,91 +82,41 @@
   {
     "request": {
       "message": {
+        "contextId": "c-17",
+        "role": "ROLE_USER",
         "messageId": "p3",
-        "role": "ROLE_USER",
         "parts": [
           {
-            "text": "The note describes the outcome. Can we send a visit log for the dates?"
+            "text": "I sent the wrong order. Please check this lumbar MRI instead."
+          },
+          {
+            "mediaType": "application/fhir+json",
+            "data": {
+              "resourceType": "ServiceRequest",
+              "intent": "order",
+              "status": "active",
+              "subject": {
+                "identifier": {
+                  "system": "https://plan.example/person",
+                  "value": "123"
+                }
+              },
+              "code": {
+                "text": "a lumbar MRI"
+              }
+            }
           }
-        ],
-        "contextId": "c-72"
+        ]
       }
     },
     "response": {
       "message": {
+        "role": "ROLE_AGENT",
         "messageId": "i3",
-        "contextId": "c-72",
-        "role": "ROLE_AGENT",
+        "contextId": "c-17",
         "parts": [
           {
-            "text": "Yes. Please send both records for the same course of therapy."
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "message": {
-        "messageId": "p4",
-        "role": "ROLE_USER",
-        "parts": [
-          {
-            "text": "Here are the discharge note and the visit log."
-          },
-          {
-            "filename": "note.txt",
-            "mediaType": "text/plain",
-            "raw": "Tm92ZW1iZXIgMjAuIFN5bXB0b21zIHBlcnNpc3RlZCBhZnRlciB0aGUgZmFsbCBjb3Vyc2Ugb2YgdGhlcmFweS4="
-          },
-          {
-            "filename": "spring.txt",
-            "mediaType": "text/plain",
-            "raw": "U3ByaW5nIHRoZXJhcHkgdmlzaXRzLCBBcHJpbCAxIHRocm91Z2ggTWF5IDEzLg=="
-          }
-        ],
-        "contextId": "c-72"
-      }
-    },
-    "response": {
-      "message": {
-        "messageId": "i4",
-        "contextId": "c-72",
-        "role": "ROLE_AGENT",
-        "parts": [
-          {
-            "text": "The note is from November. The log is from May. Can you check which visits the note covers?"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "message": {
-        "messageId": "p5",
-        "role": "ROLE_USER",
-        "parts": [
-          {
-            "text": "Please disregard the May log in p4. I attached the wrong file. Here is the fall log for the November discharge."
-          },
-          {
-            "filename": "fall.txt",
-            "mediaType": "text/plain",
-            "raw": "RmFsbCB0aGVyYXB5IHZpc2l0cywgT2N0b2JlciAxIHRocm91Z2ggTm92ZW1iZXIgMTIu"
-          }
-        ],
-        "contextId": "c-72"
-      }
-    },
-    "response": {
-      "message": {
-        "messageId": "i5",
-        "contextId": "c-72",
-        "role": "ROLE_AGENT",
-        "parts": [
-          {
-            "text": "The fall dates match the note. The paperwork is complete. Authorization is still pending."
+            "text": "I’ll use the corrected order. Our example plan requires authorization for a lumbar MRI."
           }
         ]
       }

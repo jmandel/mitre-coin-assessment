@@ -1,78 +1,116 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A2A and FHIR · COIN</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="wrap"><a class="brand" href="index.html">COIN<img src="flight.svg" alt=""></a><nav aria-label="Site"><a href="framework.html">Core model</a><a href="guide.html" aria-current="page">A2A + FHIR</a><a href="background.html">Background</a></nav></header>
-<main class="wrap guide" id="main"><div class="content"><div class="mast"><div class="tag">Implementation guide</div><h1>Mapping the core model to A2A and FHIR</h1><p class="lead">Agent2Agent (A2A) lets agents exchange messages. FHIR gives them a way to share healthcare records. Here’s how a practice and an insurer could use both to work through a treatment request.</p></div>
-<div class="book"><aside><strong>On this page</strong><a href="#s1">Overview</a><a href="#s2">Participants and actors</a><a href="#s3">Conversation</a><a href="#s4">Context</a><a href="#s5">Messages</a><a href="#s6">Requests and responses</a><a href="#s7">Commitments</a><a href="#s8">Evidence and decisions</a><a href="#s9">Corrections</a><a href="#s10">Worked example</a><a href="#s11">A2A messages</a><a href="#s12">Patient matching</a><a href="#s13">FHIR example</a><a href="#s14">When to add structure</a></aside><article><section id="s1"><h2>From the model to working software</h2>
-<p>Suppose a practice needs approval for treatment on Monday. The specialist’s report will be late. The practice can ask whether a discharge note will do, attach the note if requested and keep its own reminder to check for approval.</p>
-<p>Here’s how we’d implement the <a href="framework.html">core model</a> using <a href="https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md">A2A v1.0.1</a> and <a href="https://hl7.org/fhir/R4/">FHIR R4</a>. Each row gives a starting point. Use the links for details.</p>
-<table class="mapping"><thead><tr><th>Core model</th><th>One way to implement it</th></tr></thead><tbody><tr><th scope="row"><a href="#s2">Participants and actors</a></th><td>Authenticated service and existing delegation records</td></tr><tr><th scope="row"><a href="#s3">Conversation</a></th><td>A2A contextId for related messages</td></tr><tr><th scope="row"><a href="#s4">Context</a></th><td>Text, Patient, Coverage or ServiceRequest as needed</td></tr><tr><th scope="row"><a href="#s5">Messages</a></th><td>A2A Message with text, file or data parts</td></tr><tr><th scope="row"><a href="#s6">Requests and responses</a></th><td>Ordinary language, with a reference if needed</td></tr><tr><th scope="row"><a href="#s7">Commitments</a></th><td>Local reminders, optionally a shared A2A Task</td></tr><tr><th scope="row"><a href="#s8">Evidence and decisions</a></th><td>Source records and the authorized decision</td></tr><tr><th scope="row"><a href="#s9">Corrections</a></th><td>Identify and replace the earlier statement or record</td></tr></tbody></table>
-<p>Follow <a href="#s10">a complete exchange</a> or inspect the JSON for <a href="#s11">a request and reply</a> or <a href="#s12">a patient match</a>.</p>
-</section><section id="s2"><h2>Participants and actors</h2><p>The practice needs to find a service that can check paperwork and establish who can issue an approval.</p><dl><div><dt>A2A</dt><dd>Advertise “Check authorization paperwork” as an Agent Card skill. Describe inputs, outputs and access requirements. Use an A2A extension only for additional behavior that a caller has to support.</dd></div><div><dt>FHIR and local systems</dt><dd>Use existing identity and delegation controls. An Organization or PractitionerRole reference can identify a party. Verify its authority independently of the reference.</dd></div></dl>
- <p class="refs"><a href="framework.html#s2">Core model · Who can speak for whom?</a></p></section><section id="s3"><h2>Conversation</h2><p>The practice asks the insurer and the specialist different questions about the same treatment. Only the practice needs to connect the conversations.</p><dl><div><dt>A2A</dt><dd>Use a separate <code>contextId</code> for each conversation. Reuse the ID returned by the agent when sending a follow-up in that conversation.</dd></div><div><dt>FHIR and local systems</dt><dd>The practice can associate both conversations with one order in its own system. The insurer and specialist need no common conversation identifier.</dd></div></dl>
- <p class="refs"><a href="framework.html#s3">Core model · Which messages belong together?</a></p></section><section id="s4"><h2>Context</h2><p>The insurer needs enough information to match the patient and the order. A general policy question can often be answered without either.</p><dl><div><dt>A2A</dt><dd>Ask for missing details in text. Include a FHIR resource as a data part when the recipient can use it. A <code>contextId</code> alone tells you nothing about patient identity or permission to share records.</dd></div><div><dt>FHIR and local systems</dt><dd>Contribute a Patient, Coverage or ServiceRequest as needed. Each side checks the match. The practice may know the patient by chart number while the insurer knows a member number.</dd></div></dl>
- <p class="refs"><a href="framework.html#s4">Core model · What are we talking about?</a></p></section><section id="s5"><h2>Messages</h2><p>The practice can send a signed order along with a sentence explaining why it is sending it.</p><dl><div><dt>A2A</dt><dd>Send one <code>Message</code> with a text <code>Part</code> and a file or data part. Give the message a <code>messageId</code>. Identify the document separately when its version matters.</dd></div><div><dt>FHIR and local systems</dt><dd>Attach the order or supply a resolvable reference to the right version. A FHIR ServiceRequest can describe an order. A DocumentReference can identify a signed file.</dd></div></dl>
- <p class="refs"><a href="framework.html#s5">Core model · What can the participants send?</a></p></section><section id="s6"><h2>Requests and responses</h2><p>The insurer can confirm the order and ask about the report in one reply. The practice still needs to find out whether the report arrived.</p><dl><div><dt>A2A</dt><dd>Answer in text. Quote the question or cite the earlier message ID if the reply might be ambiguous. Ask explicitly about the report if the insurer mentions only the order.</dd></div><div><dt>FHIR and local systems</dt><dd>Mark the order received and keep the report on the practice’s list. The practice can track two questions even when they arrived in a single message.</dd></div></dl>
- <p class="refs"><a href="framework.html#s6">Core model · Which question did the reply answer?</a></p></section><section id="s7"><h2>Commitments</h2><p>The insurer agrees to update the practice by noon. Both agents can remember the deadline independently. Only the insurer needs to plan how to reach the specialist.</p><dl><div><dt>A2A</dt><dd>Use an A2A Task when the caller needs to follow work at the other end. The responding agent can create private subtasks, change their order or drop one without creating an A2A Task for every step. Finishing the call leaves the authorization decision open.</dd></div><div><dt>FHIR and local systems</dt><dd>Schedule follow-up in each organization’s existing work queue. A team that already uses FHIR Task can keep doing so. The other team does not have to use the same representation.</dd></div></dl>
- <p class="refs"><a href="framework.html#s7">Core model · Who has agreed to do what?</a></p></section><section id="s8"><h2>Evidence and decisions</h2><p>The practice sends a discharge note and a visit log. The insurer needs to explain which records support its finding and communicate any authorization decision separately from that finding.</p><dl><div><dt>A2A</dt><dd>Use text and file parts for the explanation and sources. A task Artifact can hold a reusable result. If a receiving system needs to import findings, test a shared result format for that use.</dd></div><div><dt>FHIR and local systems</dt><dd>Use ServiceRequest for an order, Observation for a measured result or DiagnosticReport for a diagnostic report when the source already provides them. Keep links to the exact evidence and policy revision. Record an actual authorization decision through the designated decision process.</dd></div></dl>
- <p class="refs"><a href="framework.html#s8">Core model · What does the evidence establish?</a></p></section><section id="s9"><h2>Corrections</h2><p>The practice replaces a visit log. The insurer needs to identify the old log, check who relied on it and revisit any affected finding.</p><dl><div><dt>A2A</dt><dd>Name the superseded log in the message and attach the replacement. Confirm the recipient got the correction if someone may rely on it. Do not assume A2A history is a complete audit log or that a retry is safe.</dd></div><div><dt>FHIR and local systems</dt><dd>Use a versioned FHIR DocumentReference when the recipient can resolve it. Keep the earlier version according to local policy and flag findings based on it for review.</dd></div></dl>
- <p class="refs"><a href="framework.html#s9">Core model · What changes when someone corrects an answer?</a></p></section>
-<section id="s10"><h2>When the wrong visit log arrives</h2>
-<p>The practice has permission to send records for request PA-72. Treatment is scheduled for Monday. The specialist has told the practice that the report won’t be ready in time.</p>
-<p class="refs"><a href="exchange.json" download>Download all five A2A requests and responses with fictional attachments ↓</a></p><div class="paper"><div class="line"><b>Practice · p1</b><span>“What’s missing from authorization request PA-72?”</span></div><div class="line"><b>Insurer · i1</b><span>“We need the specialist’s report showing how the patient responded to therapy.”</span></div></div><div class="paper"><div class="line"><b>Practice · p2</b><span>“The report won’t be ready until Tuesday. Can we use the therapist’s discharge note instead?”</span></div><div class="line"><b>Insurer · i2</b><span>“Yes, if it shows the outcome and the dates of treatment.”</span></div></div><div class="paper"><div class="line"><b>Practice · p3</b><span>“The note describes the outcome. Can we send a visit log for the dates?”</span></div><div class="line"><b>Insurer · i3</b><span>“Yes. Please send both records for the same course of therapy.”</span></div></div><div class="paper"><div class="line"><b>Practice · p4</b><span>“Here are the discharge note and the visit log.”</span></div><div class="line"><b>Insurer · i4</b><span>“The note is from November. The log is from May. Can you check which visits the note covers?”</span></div></div><div class="paper"><div class="line"><b>Practice · p5</b><span>“Please disregard the May log in p4. I attached the wrong file. Here is the fall log for the November discharge.”</span></div><div class="line"><b>Insurer · i5</b><span>“The fall dates match the note. The paperwork is complete. Authorization is still pending.”</span></div></div>
-<p>The practice sends two text files in <code>p4</code>. The insurer spots a mismatch. The practice replaces only the log in <code>p5</code>. Both agents can now distinguish complete paperwork from an approval.</p>
-<p>The download groups each <code>SendMessage</code> request with its direct response for easy reading. The insurer returns <code>contextId</code> in its first response. The practice reuses it for every follow-up. The practice’s conversation with the specialist stays separate.</p></section>
-<section id="s11"><div class="tag">02 / Exchange text</div><h2>A request and a reply</h2>
-<p>These are example JSON bodies for A2A v1.0.1 <code>SendMessage</code>. The practice has asked about a missing specialist’s report. It wants the insurer to call the specialist and report back by noon. The insurer answers directly and supplies a context ID. No COIN fields are required.</p>
-<div class="cols"><div><h3>Practice → Insurer</h3><pre><code>{
+<title>The COIN extension for A2A · COIN</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="wrap"><a class="brand" href="index.html">COIN<img src="flight.svg" alt=""></a><nav aria-label="Site"><a href="framework.html">Core model</a><a href="guide.html" aria-current="page">A2A + FHIR</a><a href="run.html">Try it</a><a href="background.html">Background</a></nav></header>
+<main class="wrap guide" id="main"><div class="content"><div class="mast"><div class="tag"></div><h1>COIN over A2A</h1><p class="lead">A practice and an insurer can exchange ordinary messages, attach FHIR records and ask each other about anything that’s unclear. How much more do they need to agree on?</p></div>
+<div class="book"><aside><strong>On this page</strong><a href="#s1">Overview</a><a href="#s2">One convention</a><a href="#s3">Opting in</a><a href="#s4">Patient and order</a><a href="#s5">Correcting the order</a><a href="#s6">Core model mapping</a><a href="#s7">Watch the agents</a><a href="#s8">Compare implementations</a></aside><article><section id="s1"><h2>Start with a question</h2>
+<p>A practice wants to know if an MRI requires prior authorization. The policy covers a family, so the insurer needs to identify the patient and the specific order.</p><div class="paper"><div class="line"><b>Practice</b><span>“Does an MRI need prior authorization under family policy F17?”</span></div><div class="line"><b>Insurer</b><span>“F17 covers a family. Which patient and order do you mean?”</span></div></div>
+<p>The practice can answer in words. It can also attach records the insurer’s software already knows how to read. The proposal below gives agents a way to advertise that capability.</p>
+<p><a href="run.html">Run your own conversation →</a> &nbsp; · &nbsp; <a href="deepseek.html">Watch a recording →</a></p></section>
+<section id="s2"><h2>What the extension means</h2>
+<p>We propose one optional <a href="https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md#46-extensions">A2A extension</a>. An agent offering this version can do three things in a patient-specific inquiry.</p>
+<ol><li>Read the question alongside FHIR R4 Patient and ServiceRequest resources sent as A2A data parts.</li>
+<li>Use the conversation so far to interpret follow-ups. If the order conflicts with the patient, pause and ask which record to use.</li>
+<li>Handle a correction in ordinary language. Identify what changed and explain whether the earlier answer still applies.</li></ol>
+<p>The agreement concerns how the recipient handles the exchange. It adds no mandatory fields to messages. The sender can still ask a general question before either party knows which records will be needed.</p></section>
+<section id="s3"><h2>How agents opt in</h2>
+<p>The insurer advertises the proposed versioned URI in its Agent Card. Here is the relevant fragment.</p><pre><code>{
+  &quot;capabilities&quot;: {
+    &quot;extensions&quot;: [
+      {
+        &quot;uri&quot;: &quot;https://joshuamandel.com/mitre-coin-assessment/coin/v1&quot;,
+        &quot;required&quot;: false
+      }
+    ]
+  }
+}</code></pre>
+<p>The practice opts in on each relevant HTTP request. Its question travels in a standard A2A <code>SendMessage</code> body.</p>
+<pre><code>POST /message:send HTTP/1.1
+Content-Type: application/a2a+json
+A2A-Version: 1.0
+A2A-Extensions: https://joshuamandel.com/mitre-coin-assessment/coin/v1</code></pre><pre><code>{
   &quot;message&quot;: {
-    &quot;messageId&quot;: &quot;m-01&quot;,
     &quot;role&quot;: &quot;ROLE_USER&quot;,
+    &quot;messageId&quot;: &quot;p1&quot;,
     &quot;parts&quot;: [
       {
-        &quot;text&quot;: &quot;Will you call the specialist this morning and tell me by noon how it went?&quot;
+        &quot;text&quot;: &quot;Does an MRI need prior authorization under family policy F17?&quot;
       }
     ]
   }
-}</code></pre><p><a download href="ask.json">Download request</a></p></div><div><h3>Insurer → Practice</h3><pre><code>{
+}</code></pre>
+<p>Under <a href="https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md#463-extension-versioning-and-compatibility">A2A v1.0.1</a> an unsupported optional extension may be ignored. If support is uncertain, check what the other party understood before relying on a record. Neither discovery nor opt-in establishes permission to exchange patient data.</p></section>
+<section id="s4"><h2>Send the patient and the order</h2><div class="paper"><div class="line"><b>Practice</b><span>“Here are the patient and order.”</span></div><div class="line"><b>Insurer</b><span>“Our example plan requires authorization for a knee MRI.”</span></div></div>
+<p>The insurer returned <code>contextId</code> <code>c-17</code>. The practice uses it for the follow-up. The resource types identify the attachments, and the order itself identifies its patient.</p><pre><code>{
   &quot;message&quot;: {
-    &quot;messageId&quot;: &quot;m-02&quot;,
     &quot;contextId&quot;: &quot;c-17&quot;,
-    &quot;role&quot;: &quot;ROLE_AGENT&quot;,
+    &quot;role&quot;: &quot;ROLE_USER&quot;,
+    &quot;messageId&quot;: &quot;p2&quot;,
     &quot;parts&quot;: [
       {
-        &quot;text&quot;: &quot;Yes. I’ll get back to you by noon Eastern.&quot;
-      }
-    ]
-  }
-}</code></pre><p><a download href="reply.json">Download response</a></p></div></div>
-<div class="note"><b>Arranging a callback.</b> For this example the insurer already has a way to contact the practice. Otherwise the agents could agree that the practice will check back in the same context at noon. A direct A2A reply alone creates no scheduled job or return channel.</div>
-<p>If the insurer needs time to perform a task, consider A2A’s <a href="https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md#35-task-update-delivery-mechanisms">task and delivery mechanisms</a> as appropriate. A completed task can mean the call was made while the authorization is still pending.</p></section>
-<section id="s12"><div class="tag">03 / Add healthcare information</div><h2>Matching a patient</h2>
-<div class="split"><div><p>A different conversation starts with a general policy inquiry. The practice later needs a patient-specific answer. Assume an authorized channel for identity matching.</p><p>The insurer can ask for one more fact in words. If a structured match is useful, the practice can send a FHIR Patient in an A2A data part.</p><p><a href="patient-match.json" download>Download the complete A2A request ↓</a></p></div><div class="paper"><div class="line"><b>Practice</b><span>“Does this plan require authorization for an MRI?”</span></div><div class="line"><b>Insurer</b><span>“It depends on the benefit. Which member are you asking about?”</span></div><div class="line"><b>Practice</b><span>“Member 123 under your plan.”</span></div><div class="line"><b>Insurer</b><span>“I can’t match that number uniquely. Can you confirm the date of birth?”</span></div></div></div></section>
-<section id="s13"><div class="split"><div><div class="tag">Synthetic example / FHIR R4</div><h2>A Patient resource in a data part</h2>
-<p>The plan and the practice can each assign the same person a different number. A <a href="https://hl7.org/fhir/R4/patient.html">Patient</a> can carry both with their respective identifier systems, along with demographics used for matching.</p>
-<p>Send only the details needed and permitted. In this example both IDs are fictional person identifiers. A subscriber number shared by a family belongs in the relevant <a href="https://hl7.org/fhir/R4/coverage.html">Coverage</a> context. Verify which beneficiary the question concerns.</p></div><pre><code>{
-  &quot;mediaType&quot;: &quot;application/fhir+json&quot;,
-  &quot;data&quot;: {
-    &quot;resourceType&quot;: &quot;Patient&quot;,
-    &quot;identifier&quot;: [
-      {
-        &quot;system&quot;: &quot;https://plan.example/member&quot;,
-        &quot;value&quot;: &quot;123&quot;
+        &quot;text&quot;: &quot;Here are the patient and order.&quot;
       },
       {
-        &quot;system&quot;: &quot;https://clinic.example/mrn&quot;,
-        &quot;value&quot;: &quot;456&quot;
+        &quot;mediaType&quot;: &quot;application/fhir+json&quot;,
+        &quot;data&quot;: {
+          &quot;resourceType&quot;: &quot;Patient&quot;,
+          &quot;identifier&quot;: [
+            {
+              &quot;system&quot;: &quot;https://plan.example/person&quot;,
+              &quot;value&quot;: &quot;123&quot;
+            }
+          ]
+        }
+      },
+      {
+        &quot;mediaType&quot;: &quot;application/fhir+json&quot;,
+        &quot;data&quot;: {
+          &quot;resourceType&quot;: &quot;ServiceRequest&quot;,
+          &quot;intent&quot;: &quot;order&quot;,
+          &quot;status&quot;: &quot;active&quot;,
+          &quot;subject&quot;: {
+            &quot;identifier&quot;: {
+              &quot;system&quot;: &quot;https://plan.example/person&quot;,
+              &quot;value&quot;: &quot;123&quot;
+            }
+          },
+          &quot;code&quot;: {
+            &quot;text&quot;: &quot;a knee MRI&quot;
+          }
+        }
       }
-    ],
-    &quot;birthDate&quot;: &quot;1975-03-12&quot;
+    ]
   }
-}</code></pre></div>
-<p class="note">If the recipient can resolve a <a href="https://hl7.org/fhir/R4/references.html">reference</a>, the sender may only need to identify the record. For an order, the practice might supply a <a href="https://hl7.org/fhir/R4/servicerequest.html">ServiceRequest</a>. A resource can clarify the discussion. It carries no proof that the parties have identified the right patient.</p></section>
-<section id="s14"><h2>When should we add more structure?</h2>
-<p>Start with ordinary conversation and existing data formats. Try them with independently built agents doing real work. Compare the results with how people do the same work today.</p>
-<p>Suppose agents sometimes confuse a child receiving care with the parent who holds the insurance policy. Before adding a field to every exchange, ask three questions.</p>
-<ul><li>Could the receiving agent use information it already has?</li><li>Could it ask which family member the question concerns?</li><li>Would an explicit reference to the patient prevent enough errors to justify the cost to both teams?</li></ul>
-<p>Try each approach on fresh examples. Count wrong matches, extra exchanges and the time it takes a new partner to connect. If the shared reference earns its keep, publish it as an optional <a href="https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md#46-extensions">A2A extension</a> for teams that need it.</p></section></article></div></div>
+}</code></pre>
+<p>The <a href="https://hl7.org/fhir/R4/patient.html">Patient</a> can carry several identifiers or demographics if needed for matching. Here the member number is specific to one person. The <a href="https://hl7.org/fhir/R4/servicerequest.html">ServiceRequest</a> uses the same identifier in its own <code>subject</code>. The insurer can check that link directly.</p>
+<p><a href="patient-match.json" download>Download the request ↓</a></p></section>
+<section id="s5"><h2>Correct the order</h2><div class="paper"><div class="line"><b>Practice</b><span>“I sent the wrong order. Please check this lumbar MRI instead.”</span></div><div class="line"><b>Insurer</b><span>“I’ll use the corrected order. Our example plan requires authorization for a lumbar MRI.”</span></div></div>
+<p>The question names the change and includes the new order in the same conversation. The insurer checks that it still concerns the same patient. If there were several orders and the intended correction were unclear, the insurer could ask which order to disregard.</p>
+<p>The scripted examples above use a fictional plan that requires authorization for both scans. In the <a href="#s7">recorded exercise</a> the rules differ, so a correction changes the answer.</p>
+<p class="note">The extension itself is a hypothesis. To find out if it helps, compare agents that advertise these conventions with agents given the same questions and records over ordinary A2A. Count errors and follow-up questions. If a recurring failure calls for more structure, test the smallest change that addresses it.</p></section>
+<section id="s6"><h2>How the core model maps to A2A</h2>
+<p>Most of the work already has a home. For example, an insurer can agree to call a specialist by noon, keep a reminder and report back in words. The practice can track that commitment without knowing how the insurer manages its calls.</p><table class="mapping"><thead><tr><th>Core model</th><th>Implementation</th></tr></thead><tbody><tr id="model-2"><th scope="row"><a href="framework.html#s2">Participants and actors</a></th><td>An Agent Card advertises skills. Use the existing identity and delegation arrangements to check who may act for whom.</td></tr><tr id="model-3"><th scope="row"><a href="framework.html#s3">Conversation</a></th><td>Use the A2A <code>contextId</code> to group related messages. A separate conversation with a specialist can have its own ID.</td></tr><tr id="model-4"><th scope="row"><a href="framework.html#s4">Context</a></th><td>Clarify the patient and purpose as needed. Check the patient named on the order.</td></tr><tr id="model-5"><th scope="row"><a href="framework.html#s5">Messages</a></th><td>Use A2A <code>Message</code> and its ordered <code>parts</code> for words, files and FHIR resources.</td></tr><tr id="model-6"><th scope="row"><a href="framework.html#s6">Requests and responses</a></th><td>Ask and answer in words. Quote the earlier question if several are open.</td></tr><tr id="model-7"><th scope="row"><a href="framework.html#s7">Commitments</a></th><td>Agree in conversation and keep local reminders. Use an A2A Task if the other side needs to follow progress.</td></tr><tr id="model-8"><th scope="row"><a href="framework.html#s8">Evidence and decisions</a></th><td>Attach the records, explain what they establish and say who made the decision. An A2A task finishing says nothing by itself about approval.</td></tr><tr id="model-9"><th scope="row"><a href="framework.html#s9">Corrections</a></th><td>Describe the correction. Name the affected record and attach its replacement.</td></tr></tbody></table>
+<p>We left a coded topic, a shared list of participants and formal labels for promises out of this first experiment. If agents struggle with a recurring ambiguity, compare a better question with a new field and measure which helps.</p></section>
+<section id="s7"><h2>Watch two agents work</h2>
+<p>A Python practice and a TypeScript insurer running on Bun each have a separate set of tools. The practice can read its schedule, chart and clinician inbox. The insurer can check a family policy and look up the prior authorization rule for an order.</p>
+<p><a href="deepseek.html">DeepSeek V4.1 Flash →</a> &nbsp; · &nbsp; <a href="replay.html">GPT-4.1 mini →</a> &nbsp; · &nbsp; <a href="coin-lab.zip" download>Download both agents and the viewer ↓</a></p>
+<p>In this exercise, the fictional insurer requires prior authorization for a knee MRI and waives it for a lumbar MRI. Watch how the answer changes when the clinician corrects the order. Select “Messages only” to see just what the agents exchange. “All activity” also shows the private lookups on each side.</p>
+<p class="note">Both recordings use the same instructions and omit COIN message metadata. In one, the practice left the policy number out twice. In the other, the practice misidentified who corrected the order. These are observations from two runs. They don’t establish a need for any particular field.</p>
+<h3>Run a scenario in the browser</h3>
+<p><a href="run.html">Choose the models and scenario</a>. The browser keeps separate histories for the practice and the insurer and passes A2A messages between them in memory. You can load a local package of skills, files and tools. The <a href="llms.txt">authoring guide</a> includes an example you can give to an agent.</p>
+<h3>Run two local processes over HTTP</h3>
+<p>Install Python 3.10 or later and Bun. The first command sequence uses scripted replies and runs entirely on your computer.</p>
+<pre><code>unzip coin-lab.zip
+cd coin-lab
+python3 lab/watch.py --watch</code></pre>
+<p>For live model calls, set <code>OPENROUTER_API_KEY</code> in your environment or put it in a local <code>.env</code> in the extracted folder. Stop the first run with Ctrl+C, then run the following command. Only use fictional data. This sends messages and tool results to OpenRouter and may incur charges.</p>
+<pre><code>python3 lab/watch.py --watch --openrouter</code></pre>
+<p>The exercise sets the three stages and attaches the appropriate records. Each model calls tools and writes its own messages. Both default to <code>openai/gpt-4.1-mini</code>. Choose different models with <code>--practice-model</code> and <code>--plan-model</code>. For the DeepSeek recording we set both to <code>deepseek/deepseek-v4.1-flash-1214</code>. Add <code>--save run.html</code> to save a replay.</p></section>
+<section id="s8"><h2>Python and TypeScript compared</h2>
+<p>To isolate the protocol work, we also built two small examples with scripted answers. Each can play either side of the original exchange. We paired each client with each server. All four combinations produced the same three request and response pairs.</p><table class="mapping"><thead><tr><th>Nonblank lines</th><th>Python</th><th>Bun + TypeScript</th></tr></thead><tbody><tr><th scope="row">COIN helpers and types</th><td>12</td><td>16</td></tr><tr><th scope="row">Client, server and scenario</th><td>120</td><td>100</td></tr><tr><th scope="row">Total to run</th><td>132</td><td>116</td></tr><tr><th scope="row">Additional tests</th><td>29</td><td>34</td></tr></tbody></table>
+<p>TypeScript uses extra lines to describe message shapes. Bun’s built-in HTTP server and <code>fetch</code> keep the rest short. Both examples run without installing libraries. The counts include type declarations and docstrings, omit blank lines and full-line comments, and exclude the separate model adapters and browser viewer.</p>
+<p>The scripted examples recognize fixed wording and check that the corrected order belongs to the same patient. Both examples omit authentication, persistent storage, full FHIR validation and A2A task management.</p>
+<p><a href="reference.zip" download>Python only ↓</a> &nbsp; · &nbsp; <a href="bun-reference.zip" download>Bun + TypeScript only ↓</a> &nbsp; · &nbsp; <a href="exchange.json">Expected messages</a></p>
+<p>From the combined download, run all four pairings with one command.</p>
+<pre><code>python3 lab/compare.py</code></pre></section></article></div></div>
 <a class="next" href="background.html">Background <span>→</span></a></main>
 <footer class="wrap"><span>COIN &nbsp; / &nbsp; Working draft</span><span>An independent proposal for healthcare interoperability</span></footer></body></html>

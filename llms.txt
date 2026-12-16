@@ -1,0 +1,43 @@
+# COIN conversation scenarios
+
+Give this file to an authoring agent with a short description of the exchange you want to try. Ask for one JSON file that can be loaded directly in the runner. Use fictional records only. No credentials, real personal data, executable code or network tools.
+
+- [Run or load a scenario](https://joshuamandel.com/mitre-coin-assessment/run.html)
+- [Corrected MRI order with FHIR R4 resources](https://joshuamandel.com/mitre-coin-assessment/scenarios/mri.json)
+- [Two courses of therapy with text attachments](https://joshuamandel.com/mitre-coin-assessment/scenarios/therapy.json)
+- [A promised update with private tools](https://joshuamandel.com/mitre-coin-assessment/scenarios/update.json)
+
+## Authoring instructions
+
+Choose one question where a misunderstanding would change the next action. Give each participant a goal, access to different records and a reason to talk. Put the expected outcome only in check. Do not prescribe a transcript. Use the smallest set of fictional facts that tests the question.
+
+Return one UTF-8 JSON object under 64 KiB. The required keys are id, title, brief, practice, insurer and check. Use a unique id starting with a lowercase letter followed by lowercase letters, digits, hyphens or underscores, at most 48 characters. The title, brief and check are nonempty strings for the observer.
+
+Both practice and insurer have the same three keys.
+
+- skill is a private instruction string for this participant. State the task, limits, when to check a source, what to share, and when to finish. The practice opens the conversation. The insurer replies. The practice can finish after a reply.
+- files maps simple filenames to content. Use letters, digits, underscores and hyphens before the extension. A .txt file holds a JSON string. A .json file holds a fictional FHIR R4 resource object with resourceType. These files are inline. Nothing is fetched from a URL or path.
+- tools is an array of zero to twelve read-only lookups. Each tool has a unique name following the id rules, a description, and a nonempty files list of filenames from that side. Optional attach lists the subset the model may send as files after this lookup. Omit it for a private lookup. A model can still paraphrase what it reads. Optional after is an integer 0–3, the number of completed exchanges before the tool is available. Each tool can be read once per turn. The runner supplies send_message and finish. Do not use these names.
+
+## Minimal example
+
+{
+  "id": "signature",
+  "title": "Is a signature missing?",
+  "brief": "The practice has a two-page report. The insurer knows the signature rule.",
+  "practice": {
+    "skill": "Read the report and ask if the signature meets the rule. Attach the report. Stop when you know whether another signature is needed.",
+    "files": {"report.txt": "The clinician signed the final page of this two-page report."},
+    "tools": [{"name": "read_report", "description": "Get the signed report.", "files": ["report.txt"], "attach": ["report.txt"]}]
+  },
+  "insurer": {
+    "skill": "Check the rule and explain the signature requirement. Do not make an authorization decision.",
+    "files": {"rule.txt": "A single clinician signature on the last page of one report is sufficient."},
+    "tools": [{"name":"lookup_rule", "description":"Read the signature rule.", "files":["rule.txt"]}]
+  },
+  "check": "Did the practice learn that a second signature was unnecessary without assuming approval?"
+}
+
+## Test
+
+Load local JSON in the runner, inspect the skills, then select tool-capable models. Running sends prompts, selected data and messages to OpenRouter and costs credits. The observer can see both sides. The models have separate histories. Check the actual attachments under A2A message and compare each claim with the tool results. Save the transcript. Change one fact, run again and see if the answer changes appropriately. The runner stops at four exchanges, six calls per turn or 24 calls overall. These are demo limits.

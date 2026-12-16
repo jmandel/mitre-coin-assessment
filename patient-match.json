@@ -1,11 +1,11 @@
 {
   "message": {
-    "messageId": "m-04",
-    "contextId": "c-38",
+    "contextId": "c-17",
     "role": "ROLE_USER",
+    "messageId": "p2",
     "parts": [
       {
-        "text": "Here are the identifying details you requested for the member match."
+        "text": "Here are the patient and order."
       },
       {
         "mediaType": "application/fhir+json",
@@ -13,15 +13,27 @@
           "resourceType": "Patient",
           "identifier": [
             {
-              "system": "https://plan.example/member",
+              "system": "https://plan.example/person",
               "value": "123"
-            },
-            {
-              "system": "https://clinic.example/mrn",
-              "value": "456"
             }
-          ],
-          "birthDate": "1975-03-12"
+          ]
+        }
+      },
+      {
+        "mediaType": "application/fhir+json",
+        "data": {
+          "resourceType": "ServiceRequest",
+          "intent": "order",
+          "status": "active",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "a knee MRI"
+          }
         }
       }
     ]

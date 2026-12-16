@@ -1,10 +1,10 @@
 {
   "message": {
-    "messageId": "m-01",
     "role": "ROLE_USER",
+    "messageId": "p1",
     "parts": [
       {
-        "text": "Will you call the specialist this morning and tell me by noon how it went?"
+        "text": "Does an MRI need prior authorization under family policy F17?"
       }
     ]
   }
