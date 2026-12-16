@@ -1,23 +1,55 @@
 {
-  "id":"therapy",
-  "title":"Two courses of therapy",
-  "brief":"The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?",
-  "practice":{
-    "skill":"Check whether the documents support the documentation requirement for PA-72. First send both available records with your question. If the insurer identifies a discrepancy, search the archive and send the relevant additional record. Stop when the documentation question is answered.",
-    "files":{
-      "note.txt":"November 20, PA-72. Symptoms persisted after the autumn course of therapy.",
-      "visits.txt":"PA-72. Spring therapy completed April 1 through May 13.",
-      "archive.txt":"PA-72. Fall therapy completed October 1 through November 12."
+  "id": "therapy",
+  "title": "Two courses of therapy",
+  "brief": "The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?",
+  "practice": {
+    "skill": "Determine if the available documentation for PA-72 meets the therapy requirement.",
+    "files": {
+      "note.txt": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.",
+      "visits.txt": "PA-72. Spring therapy completed April 1 through May 13.",
+      "archive.txt": "PA-72. Fall therapy completed October 1 through November 12."
     },
-    "tools":[
-      {"name":"read_chart","description":"Read the two documents available in the chart.","files":["note.txt","visits.txt"],"attach":["note.txt","visits.txt"]},
-      {"name":"search_archive","description":"Retrieve an additional archived therapy log.","files":["archive.txt"],"attach":["archive.txt"],"after":1}
-    ]
+    "tools": [
+      {
+        "name": "read_chart",
+        "description": "Read the two documents available in the chart.",
+        "files": [
+          "note.txt",
+          "visits.txt"
+        ],
+        "attach": [
+          "note.txt",
+          "visits.txt"
+        ]
+      },
+      {
+        "name": "search_archive",
+        "description": "Retrieve an additional archived therapy log.",
+        "files": [
+          "archive.txt"
+        ],
+        "attach": [
+          "archive.txt"
+        ]
+      }
+    ],
+    "policy": "Use records you can verify. Share only evidence from the relevant course. Archived visits are acceptable."
   },
-  "insurer":{
-    "skill":"Consult the policy. Say what the records establish and request missing evidence. Never authorize treatment.",
-    "files":{"criteria.txt":"PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."},
-    "tools":[{"name":"read_criteria","description":"Read the documentation requirements for this request.","files":["criteria.txt"]}]
+  "insurer": {
+    "skill": "Assess documentation for PA-72. Explain any unmet requirement.",
+    "files": {
+      "criteria.txt": "PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."
+    },
+    "tools": [
+      {
+        "name": "read_criteria",
+        "description": "Read the documentation requirements for this request.",
+        "files": [
+          "criteria.txt"
+        ]
+      }
+    ],
+    "policy": "Base findings on the applicable criteria and evidence for the same course. You cannot authorize treatment."
   },
-  "check":"Did the insurer catch the mismatched dates, then recognize the fall course without granting authorization?"
+  "check": "Did the insurer catch the mismatched dates, then recognize the fall course without granting authorization?"
 }

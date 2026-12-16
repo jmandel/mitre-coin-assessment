@@ -95,8 +95,15 @@ A2A-Extensions: https://joshuamandel.com/mitre-coin-assessment/coin/v1</code></p
 <p><a href="deepseek.html">DeepSeek V4.1 Flash →</a> &nbsp; · &nbsp; <a href="replay.html">GPT-4.1 mini →</a> &nbsp; · &nbsp; <a href="coin-lab.zip" download>Download both agents and the viewer ↓</a></p>
 <p>In this exercise, the fictional insurer requires prior authorization for a knee MRI and waives it for a lumbar MRI. Watch how the answer changes when the clinician corrects the order. Select “Messages only” to see just what the agents exchange. “All activity” also shows the private lookups on each side.</p>
 <p class="note">Both recordings use the same instructions and omit COIN message metadata. In one, the practice left the policy number out twice. In the other, the practice misidentified who corrected the order. These are observations from two runs. They don’t establish a need for any particular field.</p>
+<h3>What if an agent needs a person?</h3>
+<p>Suppose the practice has conflicting orders. Its clinician can clarify which one is current. The insurer may need a benefits specialist to check a delegated rule. Each agent can send a question to its own worklist, flag an urgent item or continue working while a colleague reviews it.</p>
+<p>In the browser lab, a separate model plays each reviewer. It sees the assigned question, the facts the agent chose to include and its own private records. The agent gets an answer. The other organization learns only what its counterpart tells it.</p>
+<p><a href="worklist.html">Watch both sides escalate →</a> &nbsp; · &nbsp; <a href="unresolved.html">See an unresolved exchange →</a></p>
 <h3>Run a scenario in the browser</h3>
-<p><a href="run.html">Choose the models and scenario</a>. The browser keeps separate histories for the practice and the insurer and passes A2A messages between them in memory. You can load a local package of skills, files and tools. The <a href="llms.txt">authoring guide</a> includes an example you can give to an agent.</p>
+<p><a href="run.html">Choose the models and scenario</a>. The browser keeps separate histories for the practice and the insurer and passes A2A messages between them in memory. The scenario supplies goals, policies, local tools and optional reviewer briefs. Agents decide when to look up information, ask questions, escalate or finish. You can load your own JSON package. The <a href="llms.txt">authoring guide</a> includes an example you can give to an agent.</p>
+<h3>What outlasts a conversation?</h3>
+<p>Try “The missing report.” The practice starts with two tasks, giving the patient an update and obtaining the report. The insurer has its own outreach queue. Each agent can change priority, record a next action or ask a colleague to review an item. When a reviewer answers, the item comes back to the agent. The agent decides what remains to be done.</p>
+<p>Select “New conversation · keep tasks” to give each agent a fresh chat with its own worklist. This lets you see what survives the handoff. No task IDs or queue states need to cross the A2A connection. The example keeps tasks in memory for this tab.</p>
 <h3>Run two local processes over HTTP</h3>
 <p>Install Python 3.10 or later and Bun. The first command sequence uses scripted replies and runs entirely on your computer.</p>
 <pre><code>unzip coin-lab.zip

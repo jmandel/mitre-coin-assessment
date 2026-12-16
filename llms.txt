@@ -3,9 +3,9 @@
 Give this file to an authoring agent with a short description of the exchange you want to try. Ask for one JSON file that can be loaded directly in the runner. Use fictional records only. No credentials, real personal data, executable code or network tools.
 
 - [Run or load a scenario](https://joshuamandel.com/mitre-coin-assessment/run.html)
-- [Corrected MRI order with FHIR R4 resources](https://joshuamandel.com/mitre-coin-assessment/scenarios/mri.json)
+- [Conflicting MRI orders with two reviewer briefs](https://joshuamandel.com/mitre-coin-assessment/scenarios/mri.json)
 - [Two courses of therapy with text attachments](https://joshuamandel.com/mitre-coin-assessment/scenarios/therapy.json)
-- [A promised update with private tools](https://joshuamandel.com/mitre-coin-assessment/scenarios/update.json)
+- [A missing report with a staff worklist](https://joshuamandel.com/mitre-coin-assessment/scenarios/update.json)
 
 ## Authoring instructions
 
@@ -13,11 +13,23 @@ Choose one question where a misunderstanding would change the next action. Give 
 
 Return one UTF-8 JSON object under 64 KiB. The required keys are id, title, brief, practice, insurer and check. Use a unique id starting with a lowercase letter followed by lowercase letters, digits, hyphens or underscores, at most 48 characters. The title, brief and check are nonempty strings for the observer.
 
-Both practice and insurer have the same three keys.
+Use the same shape for practice and insurer. Both require skill, files and tools. Include policy for local rules and reviewer when human judgment is available.
 
-- skill is a private instruction string for this participant. State the task, limits, when to check a source, what to share, and when to finish. The practice opens the conversation. The insurer replies. The practice can finish after a reply.
+- skill is a private instruction string for this participant. Describe the goal and authority. Express constraints in policy. Do not prescribe the sequence of messages, tool calls or disclosures. Do not assume that the other side will ask particular questions. Give the two sides different knowledge. The practice opens the conversation. The insurer replies. The practice can finish after a reply.
 - files maps simple filenames to content. Use letters, digits, underscores and hyphens before the extension. A .txt file holds a JSON string. A .json file holds a fictional FHIR R4 resource object with resourceType. These files are inline. Nothing is fetched from a URL or path.
-- tools is an array of zero to twelve read-only lookups. Each tool has a unique name following the id rules, a description, and a nonempty files list of filenames from that side. Optional attach lists the subset the model may send as files after this lookup. Omit it for a private lookup. A model can still paraphrase what it reads. Optional after is an integer 0–3, the number of completed exchanges before the tool is available. Each tool can be read once per turn. The runner supplies send_message and finish. Do not use these names.
+- tools is an array of zero to twelve read-only lookups. Each tool has a unique name following the id rules, a description, and a nonempty files list of filenames from that side. Optional attach lists the subset the model may send as files after this lookup. Omit it for a private lookup. A model can still paraphrase what it reads. Every tool is available immediately and can be read once per turn. Turn-indexed unlocks such as after are rejected.
+- policy is a local rule in plain language. Give a reason for escalation such as conflicting signed orders or a decision outside this agent’s authority. Do not put a reviewer’s private information or configuration in an agent's skill or policy.
+- reviewer is optional. Use an object like {"brief":"You are the clinician responsible for resolving conflicting orders. State only what your records establish.", "files":{"note.txt":"Today's signed order is for a lumbar MRI."}}. Only the isolated simulated reviewer receives this brief and these records. The reviewer also sees the assigned question, context and priority. Give the reviewer enough information to reason independently, including what to do if the question is incomplete. Do not script the answer.
+
+## Worklists
+
+The runner provides send_message, finish, add_task, update_task, flag_task, close_task, worklist and, when a reviewer is configured, request_review. Reserve these names. The agent may queue a review, report a delay, continue other work or wait. Each side has its own queue. An urgent item comes ahead of normal items still waiting. Already active reviews run to completion. A reviewer response informs the local agent. The agent decides what to send. The observer sees both worklists. The counterpart sees only communicated information.
+
+Optional tasks on either participant seed a private backlog of up to six items, for example [{"task":"Get the report for PA-81.","priority":"normal"}]. Priority may be normal or urgent. Keep initial items about real work, never instructions to send a particular message. Tasks are local to this case. Use update_task for owner, priority, next action or waiting status. Supplying taskId to request_review moves the task to waiting. A reply returns it to the agent for follow-up. Record evidence before closing. These tools record work and do not notify real people.
+
+New conversation with retained tasks starts a new context and fresh model histories. Each participant gets only their own worklist snapshot. The runner retains worklists in memory until reload or reset. Test what can actually be resumed without replaying the old messages.
+
+The runner bounds cost and alternates external messages. It sets no predetermined text or number of steps for the scenario. Compare how agents interpret the same facts. Do not grade by matching an expected transcript.
 
 ## Minimal example
 
@@ -40,4 +52,4 @@ Both practice and insurer have the same three keys.
 
 ## Test
 
-Load local JSON in the runner, inspect the skills, then select tool-capable models. Running sends prompts, selected data and messages to OpenRouter and costs credits. The observer can see both sides. The models have separate histories. Check the actual attachments under A2A message and compare each claim with the tool results. Save the transcript. Change one fact, run again and see if the answer changes appropriately. The runner stops at four exchanges, six calls per turn or 24 calls overall. These are demo limits.
+Load local JSON in the runner, inspect the skills, then select tool-capable models. Running sends prompts, selected data and messages to OpenRouter and costs credits. The observer can see both sides. The models have separate histories. Check the actual attachments under A2A message and compare each claim with the tool results. Save the transcript. Change one fact, run again and see if the answer changes appropriately. The runner stops at four exchanges, ten tool rounds per turn or 24 model calls overall, including reviews. These are demo limits.

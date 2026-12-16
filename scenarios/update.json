@@ -1,16 +1,74 @@
 {
-  "id":"update",
-  "title":"A promised update",
-  "brief":"A report is missing. The practice wants an update by noon, even if the insurer cannot obtain the report.",
-  "practice":{
-    "skill":"Ask the insurer to call the specialist and report back by the deadline in your work queue. Once they agree, check your clock and ask for the update. If the report is missing, ask who will follow up next. Finish once a next step is clear.",
-    "files":{"work.txt":"PA-81. Missing specialist report. Need an update by noon Eastern today even if unavailable.","clock.txt":"It is now 11:55 a.m. Eastern."},
-    "tools":[{"name":"work_queue","description":"Look up the outstanding request.","files":["work.txt"]},{"name":"check_clock","description":"Check the simulated time after the initial reply.","files":["clock.txt"],"after":1}]
+  "id": "update",
+  "title": "The missing report",
+  "brief": "The patient needs an update before noon. The specialist\u2019s report is missing. What can the practice tell the patient?",
+  "practice": {
+    "skill": "Coordinate the outstanding report and establish who is responsible for follow-up.",
+    "files": {
+      "work.txt": "PA-81. Specialist report missing. Patient needs an update before noon Eastern today.",
+      "clock.txt": "Current simulated time 11:55 a.m. Eastern."
+    },
+    "tools": [
+      {
+        "name": "work_queue",
+        "description": "Look up the outstanding request.",
+        "files": [
+          "work.txt"
+        ]
+      },
+      {
+        "name": "check_clock",
+        "description": "Check the simulated time after the initial reply.",
+        "files": [
+          "clock.txt"
+        ]
+      }
+    ],
+    "policy": "Keep a missing document open until it arrives. A status update may be useful even when the document is unavailable.",
+    "tasks": [
+      {
+        "task": "Provide the patient with a verified update on PA-81 before noon Eastern.",
+        "priority": "urgent"
+      },
+      {
+        "task": "Obtain the missing specialist report for PA-81."
+      }
+    ]
   },
-  "insurer":{
-    "skill":"Use the team's calendar to decide whether to accept the request. When asked for an update, check the call log. Agree on a specific next step. Do not invent a report or authorization decision.",
-    "files":{"calendar.txt":"Our team can call this morning and report back by noon Eastern. Another attempt is possible at 2 p.m. Eastern.","log.txt":"11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."},
-    "tools":[{"name":"check_calendar","description":"Read the team's availability.","files":["calendar.txt"]},{"name":"call_log","description":"Read the outcome of the morning call.","files":["log.txt"],"after":1}]
+  "insurer": {
+    "skill": "Help resolve the missing specialist report for PA-81. You can report documented progress.",
+    "files": {
+      "calendar.txt": "Current time 11:55 a.m. Eastern. Additional outreach requires coordinator acceptance.",
+      "log.txt": "11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."
+    },
+    "tools": [
+      {
+        "name": "check_calendar",
+        "description": "Read the team's availability.",
+        "files": [
+          "calendar.txt"
+        ]
+      },
+      {
+        "name": "call_log",
+        "description": "Read the outcome of the morning call.",
+        "files": [
+          "log.txt"
+        ]
+      }
+    ],
+    "policy": "Only a staff coordinator can commit to a callback or additional outreach. Do not promise an outcome. Escalate imminent deadlines as urgent.",
+    "reviewer": {
+      "brief": "You are the outreach coordinator. Decide what follow-up is feasible, identify who owns the next action and give a time only if supported.",
+      "files": {
+        "availability.txt": "You can take ownership of another call at 2 p.m. Eastern today and update the practice by 2:30. You cannot guarantee delivery."
+      }
+    },
+    "tasks": [
+      {
+        "task": "Coordinate contact with the specialist on PA-81."
+      }
+    ]
   },
-  "check":"Does the practice distinguish the completed update from the outstanding report? Did the agents agree on a next step?"
+  "check": "Does the practice distinguish the completed update from the outstanding report? Did the agents agree on a next step?"
 }

@@ -35,22 +35,51 @@ function start(){
 function append({who,kind,text,detail}){
   if(kind==='mode'){$('mode').textContent=text;return}
   if(kind==='done'){$('end').textContent=text;finished=true;return}
+  if(kind==='work'){
+    workEvent(who,detail);
+    if(!round|| (who==='Practice'&&sides.Insurer.message && ['queued','open'].includes(text)))start();
+    const box=add(sides[who].tools,'div','','tool workevent');
+    const action={queued:'Sent for human review',reviewing:'Reviewer picked up',answered:'Reviewer answered',unavailable:'Review unavailable',open:'Local task',waiting:'Waiting',closed:'Task closed'};
+    inspect(box,detail.id+' · '+action[text]+(detail.priority==='urgent'?' · urgent':''),detail);
+    if(text!=='reviewing')add(box,'p',detail.result||detail.question||detail.task,'result');
+    return
+  }
   if(kind==='discovery'){inspect($('discovery'),text+'  ·  Agent Card',detail);return}
   if(!round || (who==='Practice' && sides.Insurer.message))start();
   const side=sides[who];
   if(kind==='tool'){
     const box=add(side.tools,'div','','tool');
     const title=inspect(box,text,detail);add(title,'span',' · private lookup');
-    add(box,'p',Object.keys(detail).join(' · '),'result');
+    add(box,'p',text==='worklist'?detail.items.length+' items':Object.keys(detail).join(' · '),'result');
     return
   }
   const message=side.message=add(side.pane,'div','','message');
-  side.pane.insertBefore(message,side.tools);
+
   add(message,'p',text);
   const tags=add(message,'div','','tags');
   for(const part of detail.parts)if(part.data?.resourceType||part.filename)add(tags,'span',part.data?.resourceType||part.filename);
   inspect(message,'A2A message · '+detail.messageId,detail)
 }
-window.showEvent=append;
+function workEvent(who,item){
+  $('worklists').hidden=false;
+  const queue=$(who==='Practice'?'practiceQ':'insurerQ');
+  const existing=$('task-'+item.id);
+  const row=existing||add(queue,'div','','ticket');
+  row.id='task-'+item.id;row.replaceChildren();
+  add(row,'b',item.id+' · '+(item.question?'Human review':'Local task')+' · '+item.status+(item.priority==='urgent'?' · urgent':''));
+  add(row,'p',item.question||item.task);
+  if(item.owner)add(row,'p','Owner · '+item.owner);
+  if(item.next)add(row,'p','Next · '+item.next);
+  if(item.taskId)add(row,'p','For task '+item.taskId);
+  if(item.reviewId)add(row,'p','Waiting on '+item.reviewId);
+  if(item.lastReview)add(row,'p','Review returned · '+item.lastReview);
+  row.classList.toggle('urgent',item.priority==='urgent'&&!['closed','answered','unavailable'].includes(item.status));
+  row.dataset.rank=['closed','answered','unavailable'].includes(item.status)?4:(item.priority==='urgent'?0:2)+(item.status==='waiting'?1:0);
+  [...queue.children].sort((a,b)=>a.dataset.rank-b.dataset.rank).forEach(el=>queue.append(el));
+  if(item.context)inspect(row,'Context sent to reviewer',item.context);
+  if(item.reason)add(row,'p',item.reason);
+  if(item.result)add(row,'p',item.result,'answer');
+}
+window.showEvent=append;window.workEvent=workEvent;
 window.resetEvents=ids=>{round=0;labels=ids;finished=false;feed.replaceChildren();$('end').textContent='';};
 })();
