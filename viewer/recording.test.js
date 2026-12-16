@@ -133,3 +133,31 @@ for(const id of ['authorization','authorization-live']){
     expect(JSON.stringify(parts)).not.toContain('old.txt');
   });
 }
+
+for(const name of ['wheelchair','wheelchair-live']){
+  test(name+' preserves linked orders, distinct reviews and both approved codes',async()=>{
+    const data=await Bun.file(new URL('../recordings/'+name+'.coin.json',import.meta.url)).json();
+    const spec=await Bun.file(new URL('../scenarios/wheelchair.json',import.meta.url)).json();
+    expect(data.scenario).toEqual(spec);
+    const {events}=parseRecording(data);
+    const {messages,calls}=project(events);
+    const devices=messages[0].detail.parts.filter(p=>p.data?.resourceType==='DeviceRequest').map(p=>p.data);
+    expect(devices.map(d=>d.groupIdentifier.value)).toEqual(['RX-217','RX-217']);
+    expect(new Set(devices.map(d=>d.identifier[0].value)).size).toBe(2);
+    const decision=calls.find(c=>c.text==='record_decision').detail;
+    const letter=messages.at(-1).detail.parts.find(p=>p.filename==='authorization.txt').text;
+    for(const value of [decision.authorization,decision.request,'K0861','E1007','RX-217','M392'])expect(letter).toContain(value);
+    const reviews=events.filter(e=>e.kind==='review'&&e.detail.status==='answered');
+    expect(reviews.map(e=>e.who)).toEqual(['Practice','Insurer']);
+    expect(JSON.stringify(messages)).not.toContain('trial-log.txt');
+    expect(JSON.stringify(messages)).not.toContain('Q-61');
+    if(name==='wheelchair-live'){
+      expect(messages).toHaveLength(6);
+      expect(messages[3].ms).toBeLessThan(reviews[0].ms);
+      expect(messages[4].ms).toBeGreaterThan(reviews[0].ms);
+      expect(events.some(e=>e.kind==='review'&&e.detail.status==='unavailable')).toBe(true);
+      expect(messages[5].ms).toBe(47171);
+      expect(events.at(-1).ms).toBe(50812);
+    }
+  });
+}

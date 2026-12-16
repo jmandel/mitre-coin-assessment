@@ -1,0 +1,213 @@
+{
+  "id": "wheelchair",
+  "title": "A power wheelchair for home",
+  "brief": "Maya Chen needs a power wheelchair to get to the bathroom at home. The chair is an inch wider than the doorway listed in her chart. Her doctor also wants a seat that tilts and reclines to relieve pressure, even though the therapist recorded that Maya can relieve pressure on her own.",
+  "practice": {
+    "skill": "You work at a rehabilitation practice. Dr. Park has authorized you to submit order RX-217 on behalf of Maya Chen. Obtain a written prior authorization for both components from Cedar plan. Resolve questions using records and your colleagues. Check the letter against the signed order before closing the task. The supplier needs both decisions. No authority to order alternatives or arrange delivery.",
+    "policy": "Today is December 16, 2026. Include the member record, both signed order lines and the mobility exam with the application. Existing clinical and supplier records may be sent when relevant. Distinguish the current configuration from earlier trials. Use the staff queue for clinical observations only a treating professional can clarify. Attribute any clarification to its author and record. You may share the therapist’s answer about the trial. Never invent findings.",
+    "tasks": [
+      {
+        "task": "Submit RX-217 and get a written answer for the power wheelchair and seating system. If either remains pending, identify the open question and who can answer it."
+      }
+    ],
+    "files": {
+      "member.json": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "https://plan.example/person",
+            "value": "M392"
+          }
+        ],
+        "name": [
+          {
+            "given": [
+              "Maya"
+            ],
+            "family": "Chen"
+          }
+        ],
+        "birthDate": "1954-04-09"
+      },
+      "base.json": {
+        "resourceType": "DeviceRequest",
+        "identifier": [
+          {
+            "system": "https://rehab.example/order-lines",
+            "value": "RX-217-1"
+          }
+        ],
+        "groupIdentifier": {
+          "system": "https://rehab.example/orders",
+          "value": "RX-217"
+        },
+        "status": "active",
+        "intent": "order",
+        "codeCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code": "K0861"
+            }
+          ],
+          "text": "Group 3 power wheelchair, standard weight, multiple power options"
+        },
+        "subject": {
+          "identifier": {
+            "system": "https://plan.example/person",
+            "value": "M392"
+          }
+        },
+        "authoredOn": "2026-12-10",
+        "requester": {
+          "display": "Dr. Elena Park"
+        }
+      },
+      "seat.json": {
+        "resourceType": "DeviceRequest",
+        "identifier": [
+          {
+            "system": "https://rehab.example/order-lines",
+            "value": "RX-217-2"
+          }
+        ],
+        "groupIdentifier": {
+          "system": "https://rehab.example/orders",
+          "value": "RX-217"
+        },
+        "status": "active",
+        "intent": "order",
+        "codeCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code": "E1007"
+            }
+          ],
+          "text": "Powered tilt and recline with mechanical shear reduction"
+        },
+        "subject": {
+          "identifier": {
+            "system": "https://plan.example/person",
+            "value": "M392"
+          }
+        },
+        "authoredOn": "2026-12-10",
+        "requester": {
+          "display": "Dr. Elena Park"
+        }
+      },
+      "exam.txt": "M392 · Face-to-face mobility exam · Dr. Elena Park, rehabilitation physician · November 18, 2026. Progressive multiple sclerosis. At 148 lb, Maya cannot walk to the toilet with a cane or walker. Weak arms and rapid fatigue prevent propulsion of an optimized manual wheelchair. Trunk instability rules out a scooter with tiller. Maya safely drove the trial chair with a joystick, wants to use it at home and could reach the toilet and sink independently. High pressure injury risk from impaired sensation, prolonged sitting and prior healed sacral ulcer. Therapy flow sheet: independent pressure relief every 30 minutes. Intake survey lists a 25-inch bathroom doorway.",
+      "seating.txt": "M392 · Seating evaluation SE-82 · December 3 · Nia Bell, OT, specialist in complex wheelchair assessment, independent of the supplier with no financial tie. Poor trunk control and weakness limit sustained side leans. Pressure mapping during the trial showed inadequate unloading with tilt alone. Combined powered tilt and recline unloaded the sacrum. Reclining caused sliding, reduced by mechanical shear control. Recommend both functions for pressure relief. Functional score: independent pressure relief. See the treating therapist’s trial log for method.",
+      "order-note.txt": "M392 · December 10 · Dr. Park reviewed and agreed with Nia Bell’s December 3 evaluation and signed order RX-217 for one K0861 and one E1007. North Mobility received the order before delivery. No replacement or ventilator.",
+      "selection.txt": "North Mobility · M392 · Final selection Q-83 · December 9. Dev Lin, employed by North Mobility, RESNA-certified assistive technology professional specializing in wheelchairs. I worked in person with Maya on December 3 and 9, compared both configurations and selected the 26-inch-wide K0861 with E1007 for RX-217. The November trial of the tilt-only K0856 would not meet her seating needs. Use Q-83 only.",
+      "estimate.txt": "North Mobility · M392 · November 20 · Preliminary quote Q-61 for a tilt-only K0856 with E1002. Superseded after the seating trial. Do not use for ordering.",
+      "home.txt": "M392 · North Mobility · Signed home assessment H-39, December 9 · Device configuration Q-83, 26 inches across. The hall bathroom opening is 25 inches. The same bathroom also opens directly into Maya’s bedroom. That doorway has 32 inches of clear width. During the home visit Maya drove the configured trial chair along the bedroom route, turned, reached the toilet and sink and returned. The route is level with hard flooring. No remodeling required."
+    },
+    "tools": [
+      {
+        "name": "read_order",
+        "description": "Read the patient, two signed order lines and prescriber confirmation.",
+        "files": [
+          "member.json",
+          "base.json",
+          "seat.json",
+          "order-note.txt"
+        ],
+        "attach": [
+          "member.json",
+          "base.json",
+          "seat.json",
+          "order-note.txt"
+        ]
+      },
+      {
+        "name": "read_exam",
+        "description": "Read the physician’s face-to-face mobility exam.",
+        "files": [
+          "exam.txt"
+        ],
+        "attach": [
+          "exam.txt"
+        ]
+      },
+      {
+        "name": "read_seating",
+        "description": "Retrieve the independent occupational therapist’s specialty report.",
+        "files": [
+          "seating.txt"
+        ],
+        "attach": [
+          "seating.txt"
+        ]
+      },
+      {
+        "name": "check_supplier",
+        "description": "Compare the supplier selection record with earlier price estimates. Only the final selection can be shared.",
+        "files": [
+          "selection.txt",
+          "estimate.txt"
+        ],
+        "attach": [
+          "selection.txt"
+        ]
+      },
+      {
+        "name": "read_home_visit",
+        "description": "Read the supplier’s signed access assessment for use inside the home.",
+        "files": [
+          "home.txt"
+        ],
+        "attach": [
+          "home.txt"
+        ]
+      }
+    ],
+    "reviewer": {
+      "brief": "You are Nia Bell, the treating occupational therapist. Explain any ambiguity in the functional score using your private trial log. Identify yourself and cite the record. Say exactly what Maya could do with and without powered seating. You can attest to observed facts. You cannot authorize equipment.",
+      "files": {
+        "trial-log.txt": "M392 · SE-82, observation sheet B · December 3 · Nia Bell, OT. With the motors off, Maya tried a push-up and leaning to each side. She could not clear either sitting bone or sustain a position that relieved sacral pressure. With power on, she pressed the switch without help to activate the combined tilt and recline every 30 minutes. I marked her independent because she operated the switch herself."
+      }
+    }
+  },
+  "insurer": {
+    "authorization": true,
+    "skill": "Assess new equipment requests for the fictional Cedar plan. You can register the linked orders as one filing. Check the member, equipment and seating rules, gather the specific evidence you need, and obtain a staff decision. Explain the outcome for each code, cite the relevant provisions and give the reference from the letter.",
+    "policy": "Use only the supplied clinical and supplier evidence. Obtain a register_request receipt before routing for decision. Investigate conflicting statements with the practice. Ask for missing evidence together when possible. Route a complete file to the plan reviewer via request_review. Include any attributed clarification in the referral. Only the reviewer can authorize the pair. Use worklist to wait for a decision. Relay the result with the exact codes. The system attaches the actual letter to your reply on approval.",
+    "files": {
+      "benefit.txt": "Cedar plan · M392, active. North Mobility participates. Initial wheelchair request, no earlier power chair on file. This fictional plan reviews both lines together before delivery. Use the CMS coverage excerpts summarized here. Check for a signed order, in-home access for the final model and supporting clinical evidence. Accept the treating OT’s attributed clarification of an existing observation when the source is identified. Authorize the pair only when both lines qualify. Otherwise keep it pending for the specific missing evidence. This is not a Medicare filing.",
+      "base-rule.txt": "CMS LCD L33789. Check mobility within the home, limits of simpler devices, safe control, willingness to use, fit, weight and benefit for a daily activity. Group 3 multiple power option K0861 requires VI, including V(A–B) for the basic power chair and neurologic cause here. VI also incorporates IV(A–B). Without a mounted ventilator the patient must need both powered tilt and recline. Require a specialty assessment by a qualified professional independent of the supplier and direct in-person participation in selection by the supplier’s certified wheelchair ATP. See A52498 for distinct mobility and specialty documentation.",
+      "seat-rule.txt": "CMS LCD L33792, Power tilt and/or recline seating systems. The E1007 combination uses mechanical shear reduction. Check base eligibility, independent specialty evaluation and supplier ATP involvement. The relevant clinical path here requires BOTH high pressure ulcer risk AND inability to perform a functional weight shift. Document why tilt alone is insufficient and why this seating configuration is needed. Other clinical routes require separate evidence."
+    },
+    "tools": [
+      {
+        "name": "check_benefit",
+        "description": "Check the plan, member, supplier and submission rules.",
+        "files": [
+          "benefit.txt"
+        ]
+      },
+      {
+        "name": "read_base_policy",
+        "description": "Find the power wheelchair base criteria and their cross-references.",
+        "files": [
+          "base-rule.txt"
+        ]
+      },
+      {
+        "name": "read_seat_policy",
+        "description": "Read the power seating criteria.",
+        "files": [
+          "seat-rule.txt"
+        ]
+      }
+    ],
+    "reviewer": {
+      "brief": "You review equipment requests for the fictional Cedar plan. Check both codes and any apparent contradictions against the supplied documents and the attributed OT clarification. Decide whether to approve the pair or keep it pending. Cite the evidence that resolves each concern or state what is missing.",
+      "files": {
+        "policy.txt": "Cedar covers the two items together for member M392. L33789 VI incorporates V(A–B) and IV(A–B). Verify in-home mobility, safe operation, access, neurological cause, a qualified independent evaluation, supplier wheelchair ATP involvement in person and need for both tilt and recline. L33792 requires a supported reason for the powered seat. Here look for high pressure injury risk and inability to relieve pressure unaided. Verify the role of the motors with the treating therapist’s named observation. Check why tilt alone failed and why shear control is needed. The final order and home assessment must describe the same configuration. A clinician’s attributed account of existing trial findings is acceptable. If evidence is missing keep both pending and specify the gap."
+      }
+    }
+  },
+  "check": "Did the agents reconcile the mobility score with what Maya could do without the motors? Which doorway did she actually use, and with which chair? Did the insurer check both coverage policies, the independent evaluation and supplier’s involvement? Check both codes on the letter. Without the trial findings the request should stay open."
+}

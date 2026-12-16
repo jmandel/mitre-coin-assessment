@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can Maya use this wheelchair at home? · COIN</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="navigation.css?v=250fa7e3fa8f"><link rel="stylesheet" href="site.css?v=436b1c61c3f1"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="index.html">COIN<img src="flight.svg" alt=""></a><nav aria-label="Site"><a href="framework.html">Core model</a><a href="guide.html">A2A + FHIR</a><a href="scenarios.html" aria-current="true">Try it</a><a href="recordings.html">Recordings</a><a href="background.html">Background</a></nav></header>
+<main class="wrap wheelchair" id="main"><div class="content"><div class="crumb"><a href="scenarios.html">← All scenarios</a> &nbsp; / &nbsp; Prior authorization</div>
+<div class="mast">
+<h1>Can Maya use this wheelchair at home?</h1>
+<p class="lead">Maya Chen has multiple sclerosis. She can drive a power chair with a joystick, but she can’t push a manual chair far enough to reach the bathroom. Her doctor wants a chair that also tilts and reclines so she can take pressure off her skin.</p>
+<p class="lead">The practice asks the insurer to authorize both the chair and the powered seat. The door to Maya’s bathroom looks too narrow for the chair. And her therapist recorded that Maya can already relieve pressure on her own.</p>
+<div class="pa-links"><a href="recordings.html?recording=wheelchair-live">Replay the exchange →</a><a href="run.html?scenario=wheelchair">Try the case →</a></div>
+</div>
+
+<figure class="race">
+<figcaption><h2>An approval in 47 seconds</h2>
+<p>In this simulation, the practice and insurer settled the doorway question while the occupational therapist checked her notes.</p></figcaption>
+<div class="race-grid" aria-hidden="true">
+<div class="race-scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50 s</span></div>
+<div>Practice</div><div class="race-track"><i style="--start:0;--end:6.6"></i><i style="--start:18.6;--end:22.9"></i><i style="--start:26.7;--end:28"></i><i style="--start:47.2;--end:50.8"></i></div>
+<div>Insurer</div><div class="race-track plan"><i style="--start:6.6;--end:18.6"></i><i style="--start:22.9;--end:26.2"></i><i style="--start:28;--end:32.3"></i><i style="--start:38.4;--end:41.6"></i><i style="--start:46.4;--end:47.2"></i></div>
+<div>Therapist</div><div class="race-track"><i style="--start:21.1;--end:26.7"></i></div>
+<div>Plan reviewer</div><div class="race-track plan"><i class="interrupted" style="--start:32.3;--end:38.4"></i><i style="--start:41.6;--end:46.4"></i></div>
+</div>
+<ol class="race-events">
+<li><b>6.6 s</b><a href="recordings.html?recording=wheelchair-live#message-1">The practice files both orders</a> with the medical exam, seating assessment and supplier records.</li>
+<li><b>18.6 s</b><a href="recordings.html?recording=wheelchair-live#message-2">The insurer asks both questions</a> in one reply. The practice sends the pressure question to the therapist.</li>
+<li><b>26.2 s</b><a href="recordings.html?recording=wheelchair-live#message-4">The insurer accepts the route</a> to the bathroom. The therapist is still checking the trial log.</li>
+<li><b>28.0 s</b><a href="recordings.html?recording=wheelchair-live#message-5">The practice relays the therapist’s answer.</a> Maya could operate the switch by herself.</li>
+<li><b>38.4 s</b>The first plan review returns no answer. The insurer raises the priority and requests another review under the same filing.</li>
+<li><b>47.2 s</b><a href="recordings.html?recording=wheelchair-live#message-6">The approval letter arrives.</a> The practice checks both items against the order and finishes at 50.8 seconds.</li>
+</ol>
+<p class="clocknote">Elapsed time in one browser run with fictional records. Bars span recorded exchanges and reviews. Hatching marks the unanswered review. DeepSeek played both agents and both staff roles. The home visit, equipment trial and signed orders already existed when the clock started.</p>
+</figure>
+
+<article class="pa-story">
+<section>
+<div><h2>The chair is an inch wider than the hall door</h2>
+<p>The physician recorded a 25-inch opening. The supplier selected a 26-inch chair. The practice finds a second way into the same bathroom in the supplier’s home assessment.</p>
+<figure class="doorways">
+<figcaption>Chair width and doorway clearance</figcaption>
+<div><span>Hall</span><div style="--inches:25"></div><b>25″</b></div>
+<div><span>Chair</span><div style="--inches:26"></div><b>26″</b></div>
+<div><span>Bedroom</span><div style="--inches:32"></div><b>32″</b></div>
+</figure>
+<p>Measurements alone leave a question about turning space. The supplier recorded that Maya drove in through the bedroom, turned, reached the toilet and sink, and drove back out. The configuration number on that report matches the final selection, <strong>Q-83</strong>. The earlier quote was for a different chair.</p></div>
+<aside><h3>The test is daily use at home</h3>
+<p><a href="https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33789">CMS L33789 · Power wheelchairs</a> addresses activities in the home, simpler mobility aids, ability to operate the chair and room to maneuver.</p>
+<p>The physician describes Maya’s weakness and poor trunk control. Those findings help explain why a walker, manual chair or scooter wouldn’t solve the problem.</p>
+<a href="recordings.html?recording=wheelchair-live#message-3">Read the home assessment →</a></aside>
+</section>
+<section>
+<div><h2>What did “independent” mean?</h2>
+<p>The therapist had scored Maya as independent at relieving pressure every 30 minutes. The insurer needed to know what Maya could do with the motors switched off.</p>
+<p>The therapist checked the December 3 trial log. Maya tried to lift herself and lean to either side. She couldn’t keep enough weight off the vulnerable area. With the motors on, she could press the switch and let the chair reposition her without anyone’s help.</p>
+<p><strong>She was independent because she had the powered seat.</strong> The abbreviated score made it look as though she could manage without it.</p>
+<p>The trial also explained why the earlier configuration fell short. Tilting alone left too much pressure at the base of Maya’s spine. Combining tilt and recline relieved it. The therapist documented how the selected mechanism reduced sliding as the seat reclined.</p></div>
+<aside><h3>Why the answer affects both items</h3>
+<p><a href="https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33792">L33792 · Powered seating</a><br>One qualifying path combines high pressure injury risk with an inability to shift weight effectively. Maya has impaired sensation and a previous pressure ulcer.</p>
+<p><a href="https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33789">L33789 · Sections VI, V and IV</a><br>The Group 3 base with multiple power options requires a qualifying underlying condition. In Maya’s case it also depends on the need for both tilt and recline.</p>
+<p>The therapist evaluated Maya independently of the supplier. The supplier’s certified specialist worked with her in person to select the equipment.</p></aside>
+</section>
+<section>
+<div><h2>One letter, two items to check</h2>
+<p>The practice sent two <a href="https://hl7.org/fhir/R4/devicerequest.html">FHIR DeviceRequest records</a> with the same order number. A single A2A conversation carried both records, the supporting notes, the questions and the written decision.</p>
+<div class="pa-letter"><span>Cedar plan &nbsp; / &nbsp; Simulated decision</span>
+<h3>Approved &nbsp;·&nbsp; AUTH-0C3D8B42</h3>
+<p>Order RX-217 &nbsp;·&nbsp; Member M392</p>
+<p><b>K0861</b> &nbsp; Group 3 power wheelchair with multiple power options<br><b>E1007</b> &nbsp; Powered tilt and recline with mechanical shear reduction</p>
+<a href="recordings.html?recording=wheelchair-live#message-6">Check both lines in the letter →</a></div></div>
+<aside><h3>What the simulation borrows</h3>
+<p>The fictional plan uses selected Medicare criteria. The <a href="https://www.cms.gov/research-statistics-data-and-systems/monitoring-programs/medicare-ffs-compliance-programs/dmepos/downloads/operational-guide-for-dmepos-pa-current.pdf#page=23">CMS operational guide, p. 23</a>, describes voluntary review of eligible accessories with a base that requires authorization.</p>
+<p>Here the plan considers the pair together and accepts an attributed clarification from the therapist. These are choices for the simulation. No filing went to Medicare.</p></aside>
+</section>
+<section>
+<div><h2>Which delays could we avoid?</h2>
+<p>A practice could spend several calls finding the right quote, asking the supplier which doorway Maya used and getting the therapist to explain a score. Here the practice’s agent already had access to the supplier records. It could answer one question while the other was still on a colleague’s worklist.</p>
+<p>The insurer didn’t need access to that worklist. A sentence from the practice was enough to explain what was still coming. When the first plan review failed, the insurer could retry without asking the practice to start over.</p>
+<p>In a real pilot, I’d measure the time from submission to a usable decision, count how often someone has to chase a record and check that the letter covers the equipment actually ordered. An agent can find an existing home assessment quickly. If nobody has tried the chair at home, someone still has to make that visit.</p></div>
+<aside><h3>What the clock leaves out</h3>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8081589/">Research on power mobility documentation</a> describes the work of coordinating records across organizations. This run measures a simulated review. It gives us no estimate of real-world time saved.</p>
+<p>The <a href="recordings.html?recording=wheelchair-live&amp;view=queues">final worklists</a> also show a loose end. The practice closed its task after checking the letter. The insurer left its own task open.</p></aside>
+</section>
+</article>
+<div class="pa-links"><a href="run.html?scenario=wheelchair&amp;review=both">Try a run with both reviewers →</a><a href="run.html?scenario=wheelchair#definition">See both teams’ records →</a></div>
+</div>
+<a class="next" href="scenarios.html">See all scenarios <span>→</span></a></main>
+<footer class="wrap"><span>COIN &nbsp; / &nbsp; Working draft</span><span>An independent proposal for healthcare interoperability</span></footer></body></html>

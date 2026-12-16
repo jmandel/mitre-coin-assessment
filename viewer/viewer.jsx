@@ -55,16 +55,29 @@ function Rail({group}){
       :<Activity key={e.step} event={e}/>)}
   </div>
 }
-function Post({event:{who,text,detail,wire},number,step}){
+function Attachments({parts}){
+  const compact=parts.length>4;
+  const names={'home.txt':'Home assessment','exam.txt':'Mobility exam','selection.txt':'Supplier selection','seating.txt':'Seating evaluation','order-note.txt':'Order confirmation'};
+  return <div className={'attachments'+(compact?' packet':'')}>{parts.map((p,i)=>{
+    const fhir=p.mediaType==='application/fhir+json'&&p.data?.resourceType;
+    const title=fhir?'FHIR '+fhir:p.filename||'Attached record';
+    if(compact&&p.filename&&p.text&&p.filename!=='authorization.txt'){
+      return <details key={i} className="supporting">
+        <summary>{Object.hasOwn(names,p.filename)?names[p.filename]:p.filename}{Object.hasOwn(names,p.filename)&&<small>{p.filename}</small>}</summary>
+        <div className="plain">{p.text}</div>
+      </details>
+    }
+    return <div key={i} data-fhir={fhir||undefined}><Document name={title} value={p.data??p.text??p.url??p.mediaType} attached={!!fhir} compact={compact}/></div>
+  })}</div>
+}
+function Post({event:{who,text,detail,wire,ms},number,step}){
+  const timed=useRun(s=>s.run?.mode==='live');
   const updated=useRun(s=>s.run?.extensionUriUpdated===true);
   return <article id={'message-'+number} data-step={step} className={'post '+who.toLowerCase()}>
-    <div className="speaker">{who}<small>Message {number}{detail.parts.length===1?' · Text only':''}</small></div>
+    <div className="speaker">{who}<small>Message {number}{timed&&Number.isFinite(ms)?' · '+(ms/1000).toFixed(1)+' s':''}{detail.parts.length===1?' · Text only':''}</small></div>
     <div className="message">
       <p>{text}</p>
-      <div className="attachments">{detail.parts.slice(1).map((p,i)=>{
-        const fhir=p.mediaType==='application/fhir+json'&&p.data?.resourceType;
-        return <div key={i} data-fhir={fhir||undefined}><Document name={fhir?'FHIR '+fhir:p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType} attached={!!fhir}/></div>
-      })}</div>
+      <Attachments parts={detail.parts.slice(1)}/>
       <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail} updated={updated&&wire?.method}/>
     </div>
   </article>
@@ -161,7 +174,9 @@ function Viewer(){
     for(const id of views)$(id).setAttribute('aria-pressed',String(view===id));
     document.body.classList.toggle('only',view==='messages');
     $('tools').textContent='Tool calls'+(calls.length?' ('+calls.length+')':'');
-    $('end').textContent=done;
+    const reviewWarning=done==='One or more reviews could not be completed. Check the worklists.';
+    const delivered=messages.some(m=>m.who==='Insurer'&&m.detail.parts.some(p=>p.filename==='authorization.txt'));
+    $('end').textContent=reviewWarning&&delivered?'A review attempt went unanswered. The insurer subsequently delivered the authorization letter. Check the final worklists.':done;
     if(replay)$('summary').textContent=summary;
   },[events,cursor,view,replay]);
   return <>
@@ -260,7 +275,8 @@ if($('archive')){
     $('export').hidden=false;
     $('results').hidden=false;
     $('snapshotLink').hidden=!file.scenario;
-    $('caseGuide').hidden=!bundled||file.scenario?.id!=='authorization';
+    $('caseGuide').hidden=!bundled||!['authorization','wheelchair'].includes(file.scenario?.id);
+    if(!$('caseGuide').hidden)$('caseGuide').href=file.scenario.id+'.html';
     $('newRun').hidden=!bundled||!file.scenario;
     if(bundled&&file.scenario)$('newRun').href='run.html?scenario='+encodeURIComponent(file.scenario.id);
     definition.render(file.scenario?<Definition scenario={file.scenario} archive/>:null);

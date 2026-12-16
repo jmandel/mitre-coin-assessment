@@ -2,6 +2,58 @@
 // Optional, deterministic demonstrations. Only the offline button calls these.
 // The first choice for each reviewer is the simulated answer.
 const exercises = {
+  wheelchair: {
+    choices: [[
+      'I watched Maya use the switch without help. With power off, she could not lift or lean far enough to relieve pressure. See SE-82, sheet B. — Nia Bell, OT',
+      'I need to check the original trial record before I can confirm what Maya could do without power.'
+    ], [
+      'Approve both lines. Maya operated the switch independently, needed both powered functions and used the bedroom entrance in the selected chair.',
+      'Keep both lines pending. Please send the original pressure mapping report so I can compare tilt alone with combined tilt and recline.'
+    ]],
+    async run(practice,insurer){
+      const [task]=practice.initial;
+      practice.read('read_order');
+      practice.read('read_exam');
+      await practice.send('Please authorize Maya Chen’s power wheelchair and seating system together. Dr. Park ordered a K0861 base and E1007 powered tilt and recline. I’ve attached the two orders and her mobility exam.', ['member.json','base.json','seat.json','order-note.txt','exam.txt']);
+      const receipt=await insurer.file();
+      const work=await insurer.add('Review both lines of '+receipt.request+' for Maya Chen.');
+      insurer.read('check_benefit');
+      insurer.read('read_base_policy');
+      insurer.read('read_seat_policy');
+      await insurer.wait(work,'Practice','Check access at home and what the patient could do without powered seating.');
+      await insurer.send('We registered both items under '+receipt.request+'. The exam lists a 25-inch bathroom door and independent pressure relief. Can Maya reach the toilet in the selected chair? Can she shift her weight without power? Please send the seating assessment and the supplier’s selection record.');
+      const fit=await practice.add('Check the final chair and the route to the bathroom.');
+      practice.read('check_supplier');
+      practice.read('read_home_visit');
+      await practice.close(fit,'Q-83 matches H-39. Maya tested the 32-inch bedroom entrance in the 26-inch chair.');
+      practice.read('read_seating');
+      const observed=await practice.review(task,'When you scored Maya independent, what did she do by herself?',
+        'The insurer needs to know whether she could relieve pressure with the motors off. Please check your December 3 trial record.');
+      const access='The hall door is too narrow. Maya used the other door from her bedroom, which is 32 inches wide. She tested it in the 26-inch chair on the final quote Q-83. The seating evaluation explains why tilt alone didn’t work. ';
+      const finding='Nia Bell, OT, checked SE-82, sheet B. Maya could operate the switch independently. With the power off she couldn’t lift herself or lean enough to take the pressure off.';
+      await practice.send(access+(observed?finding:'The therapist still needs to check what Maya could do without power.'),['selection.txt','home.txt','seating.txt']);
+      const hold=async(next)=>{
+        await insurer.wait(work,'Practice',next);
+        await insurer.send('Both items are pending under '+receipt.request+'. The home assessment resolves the access question. '+next);
+        await practice.wait(task,'Occupational therapist',next);
+        return 'The insurer still needs evidence from the therapist. Both orders remain open under '+receipt.request+'.';
+      };
+      if(!observed)return hold('Please confirm whether Maya could relieve pressure without the motors during the trial.');
+      const decision=await insurer.review(work,'Does the evidence support both the K0861 chair and E1007 seating?',
+        finding+' H-39 confirms home access with Q-83. Consider the physician’s exam, independent assessment, pressure risk and supplier participation under L33789 and L33792.');
+      if(decision.status!=='Approved')return hold('Please send the original pressure mapping report comparing the two seating configurations.');
+      await insurer.close(work,'Authorized both items under '+decision.authorization+'.');
+      const answer=await insurer.send('We approved both items under '+decision.authorization+'. The trial established why Maya needs combined tilt and recline for pressure relief under L33792. That also supports the multiple power option base under L33789. The letter lists both codes.');
+      const letter=answer.parts.find(p=>p.filename==='authorization.txt')?.text;
+      if(!letter||!['M392','RX-217','K0861','E1007'].every(x=>letter.includes(x))||!letter.match(/AUTH-[A-F0-9]{8}/)){
+        await practice.wait(task,'Practice','Obtain a letter that covers both order lines.');
+        return 'The practice could not match both items to the written decision.';
+      }
+      const number=letter.match(/AUTH-[A-F0-9]{8}/)[0];
+      await practice.close(task,'Confirmed '+number+' for both items on RX-217. Supplier notification remains separate.');
+      return 'The practice checked both lines on the letter. The next step is to tell North Mobility.';
+    }
+  },
   authorization: {
     choices: [null, [
       'Approve the MRI. The therapist saw Ari perform the revised exercises, and the doctor confirmed seven weeks of daily practice without relief.',

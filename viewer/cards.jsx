@@ -21,6 +21,7 @@ const words={
   id:'ID',taskId:'Linked task',reviewId:'Awaiting review',lastReview:'Review returned',next:'Next step',task:'Task',question:'Question',context:'Background',reason:'Reason',result:'Outcome',wait:'Wait for reviews',query:'Search terms',birthDate:'Date of birth',subjectId:'Subject ID',identifier:'Identifier',system:'System',value:'Value'
 };
 const names={
+  read_order:'Read the signed orders',read_exam:'Read the mobility exam',read_seating:'Read the seating evaluation',check_supplier:'Checked the final chair selection',read_home_visit:'Checked the home assessment',check_benefit:'Checked membership and supplier',read_base_policy:'Checked wheelchair criteria',read_seat_policy:'Checked seating criteria',
   register_request:'Filed the request',record_decision:'Reviewer decision',
   read_booking:'Checked the booking',read_schedule:'Read the schedule',read_chart:'Read the chart',read_orders:'Retrieved the signed order',work_queue:'Checked outstanding work',check_clock:'Checked the time',check_calendar:'Checked availability',call_log:'Read the call log',check_policy:'Checked plan membership',check_rules:'Checked imaging rules',search_archive:'Searched the archive',read_criteria:'Read the requirements',
   add_task:'Created a task',close_task:'Closed a task',update_task:'Updated a task',request_review:'Requested a review',flag_task:'Raised priority',worklist:'Checked the worklist'
@@ -52,7 +53,7 @@ function Identifier({value}){
   const {system,value:id,...rest}=value;
   return <div className="identifier"><span>{id}</span>{safe(system)&&<small>{system}</small>}{entries(rest).length>0&&<Fields value={rest}/>}</div>
 }
-export function RecordValue({value,attached}){
+export function RecordValue({value,attached,compact}){
   if(!object(value)||!safe(value.resourceType))return <Fields value={value}/>;
   const {resourceType, ...fields}=value;
   const identifiers=Array.isArray(fields.identifier)?fields.identifier:[fields.identifier];
@@ -66,6 +67,13 @@ export function RecordValue({value,attached}){
   if(attached&&canShowIds&&resourceType==='Patient'&&fields.name?.length===1&&Array.isArray(fields.name[0]?.given)){
     const name=fields.name[0];
     return <Fields value={{name:[...name.given,name.family].map(safe).join(' '),birthDate:safe(fields.birthDate),identifier:identifiers.map(id=>id.value).join(', ')}}/>;
+  }
+  if(attached&&canShowIds&&resourceType==='DeviceRequest'&&hasSubject&&safe(fields.codeCodeableConcept?.text)){
+    if(compact)return <div className="device-line"><b>{safe(fields.codeCodeableConcept.coding?.[0]?.code)}</b> {fields.codeCodeableConcept.text}
+      <small>{[identifiers.map(id=>id.value).join(', '),safe(fields.requester?.display),safe(fields.authoredOn)].filter(Boolean).join(' · ')}</small></div>;
+    return <Fields value={{device:fields.codeCodeableConcept.text,HCPCS:safe(fields.codeCodeableConcept.coding?.[0]?.code),
+      order:safe(fields.groupIdentifier?.value),line:identifiers.map(id=>id.value).join(', '),subjectId:subject.value,
+      requester:safe(fields.requester?.display),ordered:safe(fields.authoredOn),status:safe(fields.status)}}/>;
   }
   if(attached&&canShowIds&&resourceType==='ServiceRequest'&&description&&hasSubject&&fields.code.coding?.length&&fields.locationReference?.length){
     const describe=c=>[safe(c?.text),safe(c?.coding?.[0]?.code)].filter(Boolean).join(' · ');
@@ -81,11 +89,11 @@ export function RecordValue({value,attached}){
     {!!entries(fields).length&&<Fields value={fields}/>}
   </div>
 }
-export function Document({name,value,access,attached}){
+export function Document({name,value,access,attached,compact}){
   const letter=name==='authorization.txt'&&typeof value==='string';
   return <div className={letter?'record-doc decision-letter':'record-doc'}>
     <div className="doc-name"><Icon name="file"/><span>{name}</span>{access&&<small>{access}</small>}</div>
-    <RecordValue value={value} attached={attached}/>
+    <RecordValue value={value} attached={attached} compact={compact}/>
   </div>
 }
 export function Wire({title,data,updated}){

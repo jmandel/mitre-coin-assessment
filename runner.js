@@ -6,6 +6,7 @@ const roles=['practice','insurer'], names=['Practice','Insurer'];
 const cases=new WeakMap(),imports=new WeakSet();
 let current,recording,startedAt;
 let key='', active, scenario, log=[], count=0;
+let maxCalls=24, maxExchanges=4;
 const models=['deepseek/deepseek-v4.1-flash-1214','openai/gpt-4.1-mini'];
 const states='coin-pkce-v1';
 const examples=JSON.parse($('packages').dataset.examples);
@@ -150,6 +151,9 @@ function choose(updateUrl=false){
   }
   $('brief').textContent=scenario.brief;
   const uploaded=imports.has(scenario),exercise=selectedExercise();
+  const equipment=!!scenario.insurer.authorization&&Object.values(scenario.practice.files).some(f=>f?.resourceType==='DeviceRequest');
+  maxCalls=equipment?36:24;maxExchanges=equipment?6:4;
+  $('callBudget').textContent=maxCalls+' calls across '+maxExchanges+' exchanges';
   const picker=$('exerciseRoles'),before=picker.value;
   const [p,i]=roles.map(r=>!!scenario[r].reviewer);
   picker.replaceChildren();
@@ -158,8 +162,8 @@ function choose(updateUrl=false){
   if(i)picker.add(new Option('Choose insurer replies','insurer'));
   picker.add(new Option('Watch the full script','auto'));
   if([...picker.options].some(opt=>opt.value===before))picker.value=before;
-  else if(['scheduled','authorization'].includes(scenario.id))picker.value='auto';
-  if(scenario.insurer.authorization){
+  else if(['scheduled','authorization','wheelchair'].includes(scenario.id))picker.value='auto';
+  if(scenario.insurer.authorization&&!p){
     picker.options[0].textContent='I’ll review the request';
   }
   $('rolePicker').hidden=!p&&!i;
@@ -170,8 +174,10 @@ function choose(updateUrl=false){
   if(scenario.insurer.authorization&&exercise){
     $('exerciseHint').textContent='Watch the scripted exchange or decide whether the therapist’s note is enough to approve the MRI. Choose a prepared reply for free. Live agents can respond to a reply you write yourself.';
   }
-  $('reviewInfo').textContent=scenario.insurer.authorization?'Only the insurer’s reviewer can issue the authorization. If you take that role, you can read the submitted evidence, write your reasoning and approve the request or keep it pending.':'You’ll see your team’s private records if the agent asks for help. It may also resolve the question on its own.';
-  $('caseGuide').hidden=uploaded||scenario.id!=='authorization';
+  if(equipment&&exercise)$('exerciseHint').textContent='Follow the whole exchange, or answer as the occupational therapist, the plan reviewer or both. Try withholding the therapist’s observation to see which decision it changes. The guided exercise uses prepared replies and needs no key.';
+  $('reviewInfo').textContent=equipment?'At the practice, you can answer as the occupational therapist who observed Maya. At the insurer, you can authorize both items or explain which evidence you still need. The agents decide when to ask.':scenario.insurer.authorization?'Only the insurer’s reviewer can issue the authorization. If you take that role, you can read the submitted evidence, write your reasoning and approve the request or keep it pending.':'You’ll see your team’s private records if the agent asks for help. It may also resolve the question on its own.';
+  $('caseGuide').hidden=uploaded||!['authorization','wheelchair'].includes(scenario.id);
+  if(!$('caseGuide').hidden)$('caseGuide').href=scenario.id+'.html';
   $('exampleLink').hidden=uploaded||!examples[scenario.id];
   if(!uploaded)$('exampleLink').href='recordings.html?recording='+encodeURIComponent(examples[scenario.id]);
   const searchable=roles.flatMap(r=>scenario[r].tools.filter(t=>t.kind==='search').map(t=>'#'+r+'-'+t.name));
@@ -295,13 +301,13 @@ const localTools=[
  tool('close_task','Record completion of a personal task with evidence.',{id:str,result:str},['id','result']),
  tool('worklist','Inspect your private tasks. Set wait to true to wait for pending human reviews.',{wait:{type:'boolean'}})
 ];
-const registerTool=tool('register_request','File one submitted prior authorization request using the received Patient and single ServiceRequest. Returns the existing request on retry. A request number is not an approval. Only request_review can obtain a staff decision.');
+const registerTool=tool('register_request','Register the submitted Patient with a ServiceRequest or a linked pair of DeviceRequests for a wheelchair and seat. Returns the existing request on retry. A request number is not an approval. Only request_review can obtain a staff decision.');
 const disposition=tool('record_decision','Record a decision for the exact request. Keep pending when the submitted evidence is insufficient.',{decision:{type:'string',enum:['approve','hold']},reason:str},['decision','reason']);
 const human=tool('request_review','Queue a question for your human colleague. Include the facts they need. Use taskId to route an existing task. This returns immediately. The other side cannot see it.',{taskId:str,question:str,context:str,priority},['question','context']);
 
 async function completion(model,messages,signal,who,functions){
- if(count>=24)throw Error('Stopped at the 24-call limit.');
- $('progress').textContent=who+' · call '+(++count)+' of 24';
+ if(count>=maxCalls)throw Error('Stopped at the '+maxCalls+'-call limit.');
+ $('progress').textContent=who+' · call '+(++count)+' of '+maxCalls;
  const body={model,messages,temperature:0,max_tokens:1600};
  if(functions)Object.assign(body,{tools:functions,tool_choice:'required',parallel_tool_calls:false});
  const response=await fetch(api+'chat/completions',{method:'POST',credentials:'omit',redirect:'error',
@@ -584,14 +590,15 @@ async function begin(resume,exercise=null){
      return agent(i,id,actor,queues[i],exchange)
    });
    let reply,done=false;
-   for(let index=0;index<4;index++){
+   for(let index=0;index<maxExchanges;index++){
      const msg=await practice(reply,index,signal);
      if(!msg){done=true;break}
      reply=await planAgent(msg,index,signal);
    }
    await Promise.all(queues.map(q=>q.wait()));
-   if(queues.some(q=>q.failed()))throw Error('One or more reviews could not be completed. Check the worklists.');
-   emit('Lab','done',done?'Practice ended the conversation':'Stopped at four exchanges')
+   if(queues.some(q=>q.failed())&&!plan?.letter())throw Error('One or more reviews could not be completed. Check the worklists.');
+   if(queues.some(q=>q.failed())&&plan?.letter())return emit('Lab','done','The plan issued a letter after a review attempt went unanswered. Check the final worklists.');
+   emit('Lab','done',done?'Practice ended the conversation':'Stopped at '+maxExchanges+' exchanges')
  }catch(err){
    const stopped=signal.aborted;controller.abort();
    emit('Lab','done',stopped?'Stopped by user':err instanceof SyntaxError?'Invalid model output. Try another model.':err.name==='TimeoutError'?'Request timed out.':err.message)
@@ -615,9 +622,14 @@ const index=scenarios.findIndex(s=>s.id===requested);
 if(index>=0)$('scenario').selectedIndex=index;
 const params=new URLSearchParams(location.search);
 choose();
-if(requested==='authorization'&&params.get('review')==='insurer'){
+if(['wheelchair','authorization'].includes(requested)&&params.get('review')==='insurer'){
   $('exerciseRoles').value='insurer';
   $('insurerReview').value='me';
+  settings();
+}
+if(requested==='wheelchair'&&params.get('review')==='both'){
+  $('exerciseRoles').value='both';
+  for(const role of roles)$(role+'Review').value='me';
   settings();
 }
 if(params.get('load')==='1'&&!params.has('code'))loadingFile(true);
