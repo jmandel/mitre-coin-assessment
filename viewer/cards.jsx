@@ -21,7 +21,7 @@ const words={
   id:'ID',taskId:'Linked task',reviewId:'Awaiting review',lastReview:'Review returned',next:'Next step',task:'Task',question:'Question',context:'Background',reason:'Reason',result:'Outcome',wait:'Wait for reviews',query:'Search terms',birthDate:'Date of birth',identifier:'Identifier',system:'System',value:'Value'
 };
 const names={
-  read_schedule:'Read the schedule',read_chart:'Read the chart',read_orders:'Retrieved the signed order',work_queue:'Checked outstanding work',check_clock:'Checked the time',check_calendar:'Checked availability',call_log:'Read the call log',check_policy:'Checked plan membership',check_rules:'Checked imaging rules',search_archive:'Searched the archive',read_criteria:'Read the requirements',
+  read_booking:'Checked the booking',read_schedule:'Read the schedule',read_chart:'Read the chart',read_orders:'Retrieved the signed order',work_queue:'Checked outstanding work',check_clock:'Checked the time',check_calendar:'Checked availability',call_log:'Read the call log',check_policy:'Checked plan membership',check_rules:'Checked imaging rules',search_archive:'Searched the archive',read_criteria:'Read the requirements',
   add_task:'Created a task',close_task:'Closed a task',update_task:'Updated a task',request_review:'Requested a review',flag_task:'Raised priority',worklist:'Checked the worklist'
 };
 const safe=x=>typeof x==='string'||typeof x==='number'?x:'';
@@ -131,6 +131,10 @@ function Result({e}){
 function summaryOf(e){
   const t=e.detail,old=e.before;
   if(e.kind==='tool'){
+    if(e.searches){
+      const hits=e.searches.filter(s=>Object.keys(s.detail).length&&!s.detail.error);
+      return {icon:'search',title:humanTool(e)+' · '+e.searches.length+' searches',body:hits.length?hits.map(s=>'“'+(s.input?.query||'search')+'”').join(', ')+' matched':'No matches'};
+    }
     const files=Object.keys(t);
     const items=Array.isArray(t.items)?t.items:null;
     return {icon:toolKind(e),title:humanTool(e),body:safe(t.error)||
@@ -142,7 +146,7 @@ function summaryOf(e){
   if(t.status==='unavailable')return {id,icon:'flag',title:'Review interrupted',body:t.result};
   if(t.status==='closed')return {id,icon:'tick',title:'Task closed',body:t.result||t.task};
   if(t.priority==='urgent'&&old&&old.priority!==t.priority)return {id,icon:'flag',title:'Priority raised',body:t.reason||t.question||t.task};
-  if(t.status==='queued')return {id,icon:'person',title:'Review requested',body:t.question};
+  if(t.status==='queued'||e.requested)return {id,icon:'person',title:'Review requested',body:t.question};
   if(t.status==='reviewing')return {id,icon:'person',title:'Review started',body:t.question};
   if(t.reviewId&&t.reviewId!==old?.reviewId)return {id,icon:'clock',title:'Waiting for review '+t.reviewId,body:t.task};
   if(t.lastReview&&t.lastReview!==old?.lastReview)return {id,icon:'reply',title:'Ready for follow-up',body:'The agent has the reply from '+t.lastReview+'.'};
@@ -161,7 +165,7 @@ export function Activity({event:e}){
   for(const key of ['owner','next','priority']){
     if(e.before?.[key]&&e.diff?.includes(key))before[key]=e.before[key];
   }
-  return <div id={'activity-'+e.step} className={'activity-row'+(open?' expanded':'')}>
+  return <div data-step={e.through||e.step} id={'activity-'+e.step} className={'activity-row'+(open?' expanded':'')}>
     <button type="button" className="activity-toggle" onClick={()=>setOpen(!open)} aria-expanded={open} aria-controls={id}>
       <span className="activity-icon"><Icon name={info.icon}/></span>
       <span><span className="activity-title">{info.title}{info.id&&<small>{info.id}</small>}</span>
@@ -171,8 +175,10 @@ export function Activity({event:e}){
       {open&&e.progress?.length>1&&<div className="review-progress">{e.progress.map((state,i)=><React.Fragment key={i}>{i>0&&<span aria-hidden="true">→</span>}{statusLabel[state]}</React.Fragment>)}</div>}
       {open&&(e.kind==='tool'?<>
         <code>{e.text}</code>
-        {!!entries(e.input).length&&<Fields value={e.input}/>}
-        <Result e={e}/>
+        {(e.searches||[e]).map(call=><div className="lookup" key={call.step}>
+          {!!entries(call.input).length&&<Fields value={call.input}/>}
+          <Result e={call}/>
+        </div>)}
       </>:<>
         <Item item={t} full compact who={e.reviewedBy||t.reviewedBy}/>
         {!!entries(before).length&&<Note title="Previously"><Fields value={before}/></Note>}

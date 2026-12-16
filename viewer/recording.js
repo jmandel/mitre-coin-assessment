@@ -66,19 +66,21 @@ export function project(events){
 // change once, using only information available at the current playback step.
 const tracked=['status','priority','owner','next','reviewId','lastReview','reason','result','question','task','context','taskId'];
 export function activity(events,side){
-  const items=new Map(),changes=[],reviews=new Map();
+  const items=new Map(),changes=[],reviews=new Map(),progress=new Map();
+  let boundary=0;
   events.forEach((e,index)=>{
     if(e.kind==='start'){
       for(const t of e.worklists[side==='Practice'?0:1])items.set(t.id,t);
     }
+    if(e.kind==='message')boundary=index+1;
     if(e.who!==side)return;
     const entry={...e,step:index+1};
     if(e.kind==='tool'){
       // The work event already contains the result of a successful mutation.
       if(e.operation==='worklist'&&e.text!=='worklist'&&e.detail.id&&!e.detail.error){
         const prev=changes.at(-1);
-        if(prev?.kind==='work'&&prev.detail.id===e.detail.id){
-          prev.tool=e.text;
+        if(prev?.kind==='work'&&prev.step>boundary&&prev.detail.id===e.detail.id){
+          prev.tool=e.text;prev.through=entry.step;
           return;
         }
       }
@@ -97,20 +99,60 @@ export function activity(events,side){
       const review=reviews.get(t.id);
       if(review&&review.detail.status===t.status&&review.detail.result===t.result){
         reviews.delete(t.id);
-        const duplicate=changes.findIndex(c=>c.step===review.step);
-        if(duplicate>=0)changes.splice(duplicate,1);
+        if(review.step>boundary){
+          const duplicate=changes.findIndex(c=>c.step===review.step);
+          if(duplicate>=0)changes.splice(duplicate,1);
+        }
         entry.reviewedBy=review.detail.reviewedBy;
       }
       if(t.question&&['queued','reviewing','answered','unavailable'].includes(t.status)){
-        const i=changes.findLastIndex(c=>c.kind==='work'&&c.detail.id===t.id);
-        const previous=i<0?null:changes[i];
-        if(previous?.progress&&previous.detail.status!==t.status){
-          entry.progress=[...previous.progress,t.status];
-          changes.splice(i,1);
-        }else entry.progress=[t.status];
+        const path=progress.get(t.id)||[];
+        entry.progress=path.at(-1)===t.status?path:[...path,t.status];
+        progress.set(t.id,entry.progress);
+        // Queueing and taking the same ticket often happen together. The
+        // question still belongs before the reply, even within one turn.
+        const previous=changes.at(-1);
+        if(t.status==='reviewing'&&previous?.detail.id===t.id&&previous.detail.status==='queued'&&previous.step>boundary){
+          changes.pop();
+          entry.requested=true;
+        }
       }
       changes.push({...entry,before,diff});
     }
   });
-  return changes.reverse();
+  return changes;
+}
+
+// Each message ends one interval. Keep any work after the final message in
+// its own interval. In particular, a ticket can outlive the message it prompted.
+export function timeline(events){
+  const actions=['Practice','Insurer'].flatMap(side=>activity(events,side));
+  const byStep=new Map(actions.map(e=>[e.step,e]));
+  const rows=[];
+  let groups=[];
+  function append(e){
+    if(groups.at(-1)?.who!==e.who)groups.push({who:e.who,entries:[]});
+    const entries=groups.at(-1).entries;
+    const prior=entries.at(-1);
+    if(e.kind==='tool'&&e.operation==='search'&&prior?.kind==='tool'&&prior.text===e.text&&prior.operation==='search'){
+      prior.searches??=[{...prior}];
+      prior.searches.push(e);
+      prior.through=e.step;
+    }else entries.push(e);
+  }
+  events.forEach((event,index)=>{
+    const step=index+1;
+    if(event.kind==='start'){
+      event.worklists.forEach((items,i)=>{
+        if(items.length)append({kind:'start',step,who:i?'Insurer':'Practice',items});
+      });
+    }
+    if(byStep.has(step))append(byStep.get(step));
+    if(event.kind==='message'){
+      rows.push({groups,message:event,step});
+      groups=[];
+    }
+  });
+  if(groups.length)rows.push({groups});
+  return rows;
 }

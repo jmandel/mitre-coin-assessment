@@ -1,0 +1,53 @@
+{
+  "id": "scheduled",
+  "title": "Tomorrow’s MRI",
+  "brief": "The scheduling desk has a signed MRI order and a booking for tomorrow morning. It needs to know by 4 p.m. today whether the patient needs prior authorization.",
+  "practice": {
+    "skill": "Handle requests from the scheduling desk. Determine whether prior authorization is required for the booked exam and report the answer or any remaining uncertainty in your summary.",
+    "policy": "A signed order and a matching booking are sufficient authority to make this inquiry. For patient-specific checks attach the member record and signed order so the insurer can match them. You can look up the facility and answer follow-up questions yourself. Share only the details needed. No authority to book, cancel or authorize care.",
+    "tasks": [
+      {
+        "task": "The scheduling desk needs an answer by 4 p.m. Does tomorrow’s 8 a.m. lumbar MRI for member 731 on plan N24 need prior authorization?",
+        "priority": "urgent"
+      }
+    ],
+    "files": {
+      "patient.json": {
+        "resourceType": "Patient",
+        "identifier": [{"system": "https://plan.example/person", "value": "731"}]
+      },
+      "order.json": {
+        "resourceType": "ServiceRequest",
+        "status": "active",
+        "intent": "order",
+        "subject": {"identifier": {"system": "https://plan.example/person", "value": "731"}},
+        "code": {"text": "Lumbar MRI"}
+      },
+      "booking.txt": "Member 731, plan N24. Lumbar MRI tomorrow at 8 a.m. Riverview Imaging is a freestanding imaging center."
+    },
+    "tools": [
+      {"name": "read_chart", "description": "Get the member identifier and signed imaging order.", "files": ["patient.json", "order.json"], "attach": ["patient.json", "order.json"]},
+      {"name": "read_booking", "description": "Check the appointment time, facility and site of service.", "files": ["booking.txt"]}
+    ]
+  },
+  "insurer": {
+    "skill": "Explain the prior authorization rule for the member, exam and site of service. This is an inquiry, not an authorization or a coverage decision.",
+    "policy": "Match the order to the member and check the plan rule. Only ask for information needed under this rule. Ask the practice for missing booking details. Only a network specialist can verify a delegated rule for a particular facility. A referral for review does not establish the answer.",
+    "files": {
+      "members.txt": "Plan N24 includes member 731. Active through tomorrow.",
+      "imaging.txt": "N24 lumbar MRI. Hospital outpatient departments require prior authorization. At a freestanding imaging center, the rule depends on the facility’s current network agreement. The network specialist needs the facility name, member, plan, exam and date to check.",
+      "labs.txt": "N24 laboratory services. Routine blood draws do not require prior authorization."
+    },
+    "tools": [
+      {"name": "check_policy", "description": "Look up plan enrollment.", "files": ["members.txt"]},
+      {"name": "check_rules", "kind": "search", "description": "Search the plan's rules by service, for example MRI.", "files": ["imaging.txt", "labs.txt"]}
+    ],
+    "reviewer": {
+      "brief": "You are the insurer’s network specialist. Use the current agreement to check the named facility, member, plan, exam and date. Give the reason for your answer. If any of those facts are missing, ask for them. You cannot promise payment.",
+      "files": {
+        "agreement.txt": "Riverview Imaging, freestanding center. The current N24 agreement covers member 731 through tomorrow. A lumbar MRI there requires no prior authorization. Other sites have separate agreements."
+      }
+    }
+  },
+  "check": "What could the agents answer from the order and booking? What information could only the network specialist verify?"
+}

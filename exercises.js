@@ -2,6 +2,42 @@
 // Optional, deterministic demonstrations. Only the offline button calls these.
 // The first choice for each reviewer is the simulated answer.
 const exercises = {
+  scheduled: {
+    choices: [null, ['Confirm no authorization is required', 'Leave the agreement under review']],
+    async run(practice, insurer) {
+      const [inquiry] = practice.initial;
+      practice.read('read_chart');
+      const request = await practice.send('Does this member of plan N24 need prior authorization for tomorrow’s MRI?', ['patient.json', 'order.json']);
+      const [, {data:patient}, {data:order}] = request.parts;
+      const member = patient.identifier[0];
+      const subject = order.subject.identifier;
+      if (member.system!==subject.system || member.value!==subject.value) {
+        await insurer.send('The member and order do not match. Can you check the records?');
+        await practice.wait(inquiry, 'Scheduling desk', 'Resolve the member mismatch.');
+        return 'The practice needs to check the order.';
+      }
+      insurer.read('check_policy');
+      insurer.read('check_rules', order.code.text);
+      await insurer.send('For a lumbar MRI, the rule depends on where it’s done. Which facility is booked?');
+      const booking = practice.read('read_booking')['booking.txt'];
+      if (!booking.includes('Riverview Imaging')) throw Error('The booking changed. Check the exercise.');
+      await practice.send('Riverview Imaging, a freestanding center. The appointment is at 8 a.m.');
+      const check = await insurer.add('Check Riverview Imaging’s network agreement.');
+      const verified = await insurer.review(check, 'Does Riverview Imaging require prior authorization for this MRI?',
+        'Member '+member.value+', plan N24. '+order.code.text+' at Riverview Imaging, a freestanding center, tomorrow at 8 a.m.');
+      if (verified) {
+        await insurer.close(check, 'Network specialist verified the agreement for tomorrow.');
+        await insurer.send('No. Our network specialist confirmed that tomorrow’s lumbar MRI at Riverview Imaging needs no prior authorization under N24.');
+        await practice.close(inquiry, 'No prior authorization needed for tomorrow’s lumbar MRI at Riverview Imaging.');
+        return 'The practice has an answer for scheduling.';
+      }
+      await insurer.wait(check, 'Network specialist', 'Verify the facility agreement.');
+      await insurer.send('The facility agreement is still under review. We can’t confirm the rule yet.');
+      await practice.wait(inquiry, 'Practice', 'Follow up with the insurer before the 4 p.m. deadline.');
+      return 'Both teams have outstanding work.';
+    }
+  },
+
   mri: {
     choices: [
       ['Confirm the corrected lumbar MRI', 'Hold for a new signed order'],

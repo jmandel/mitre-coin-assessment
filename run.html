@@ -95,37 +95,23 @@ header,#setup,#session>h1,#session>p{max-width:980px;margin-left:auto;margin-rig
 #desks select{margin-top:5px}
 select:disabled{opacity:.75}
 #results{margin-top:30px}
-#results nav{position:sticky;top:0;z-index:3;background:var(--paper);gap:8px}
+#results nav{background:var(--paper);gap:8px}
 #results #mode{font-size:13px;text-align:center}
-.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:clamp(14px,2.4vw,40px);align-items:start;margin:24px 0}
-#worklists{display:grid;grid-template-columns:subgrid;grid-column:1/4;grid-row:1;align-items:start;margin:0;pointer-events:none}
-.desk{grid-column:1;pointer-events:auto;min-width:0}
-.desk.insurer{grid-column:3}
-#worklists{align-self:stretch}
-.center{min-width:0;grid-column:2;grid-row:1}
-.only .board{display:block}.only .center{max-width:760px;margin:auto}
 .practice{--accent:#9a3c1f;--wash:#faecdf;--edge:#c65b34}
 .insurer{--accent:#086253;--wash:#e3f0e9;--edge:#438977}
-.desk>small,.center>small,.eyebrow{color:var(--accent,var(--dim));font:600 11px/1.45 monospace;text-transform:uppercase;letter-spacing:.1em}
-#results .board h2{font-size:clamp(22px,2.1vw,31px);margin:5px 0 18px}
-.desk,.center{border-top:2px solid var(--accent,var(--ink));padding-top:12px}
-.ticket{border-top:1px solid var(--rule);padding:13px 0}
-#feed li{border:0;padding:0 0 20px;overflow-wrap:anywhere}
-#feed li.practice{padding-right:8%}
-#feed li.insurer{padding-left:8%}
 #feed .message{border-top:0;border-left:3px solid var(--edge);border-radius:0 10px 10px 0;background:var(--wash)}
 #feed .insurer .message{border:0;border-right:3px solid var(--edge);border-radius:10px 0 0 10px}
-#feed .insurer .speaker{justify-content:flex-end}
+
 .only #summary,.only #end{display:none}
 #feed summary{font:13px/1.4 system-ui;overflow-wrap:anywhere}
 #feed .message>p{font-size:clamp(18px,1.52vw,22px)}
-#playback{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:15px}
+#playback{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
 #playback input{flex:1;min-width:100px;accent-color:#18493e}
 #playback output{font-size:14px}
 #playback button:disabled{cursor:default}
 #pending:empty{display:none}
 #pending{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,465px),1fr));gap:16px;margin:20px auto;max-width:1100px;align-items:start}
-#pending>section{scroll-margin:106px;background:#fffdf6;border-top:4px solid var(--edge);padding:clamp(14px,2.1vw,28px);overflow-wrap:anywhere;box-shadow:0 2px 12px #18342d10}
+#pending>section{scroll-margin:170px;background:#fffdf6;border-top:4px solid var(--edge);padding:clamp(14px,2.1vw,28px);overflow-wrap:anywhere;box-shadow:0 2px 12px #18342d10}
 #pending h2{margin:8px 0 12px;font-size:28px}
 #pending p{margin-bottom:10px;font-size:15px}
 #pending .records{background:var(--wash);padding:15px;margin:12px 0}
@@ -134,26 +120,9 @@ select:disabled{opacity:.75}
 #pending label{font-weight:600;font-size:14px}
 #pending .action{margin:10px 0}
 nav a{font-weight:600}
-@media(max-width:960px){
-.board{display:flex;flex-direction:column}
-#worklists{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.desk.insurer{grid-column:2}
-.center{width:100%}
-}
-@media(max-width:580px){
-#worklists{display:block}.only #worklists{display:none}
-.desk{margin-bottom:16px}
-#results nav{position:static}
-#results nav button,#playback button{font-size:13px;padding:8px}
-#feed li.insurer{padding-left:4%}#feed li.practice{padding-right:4%}
-#pending>section{scroll-margin:12px}
-}
-#feed.playing{max-height:50vh;overflow:auto;scrollbar-width:thin}
 #results #mode{max-width:none}
+#results:has(.queue-view,.calls) :is(#end,#summary){display:none}
 #feed:empty:after{content:"No messages yet.";font-size:16px;color:var(--dim)}
-.history:not(:empty){border-top:1px solid var(--rule);padding-top:14px;margin-top:16px;font-size:14px}
-#playback{position:sticky;top:69px;z-index:2;background:var(--paper);padding:8px 0}
-@media(max-width:960px){#playback{position:static}}
 .entrylinks,.sources,.import,.archiveActions{font-size:15px}
 .scenario-pick{margin-top:28px;padding:22px 0 0}
 #scenario{font-weight:600;font-size:18px}
@@ -278,17 +247,7 @@ nav a{font-weight:600}
 .snapshot .work-card{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 .no-match{color:var(--dim);font-size:14px}
 .definition-footer{border-top:1px solid var(--rule);padding-top:18px}
-@media(min-width:961px){
- .board .center{position:sticky;top:86px}
- body:not(.only):has(#playback:not(:empty)) .board .center{top:172px}
- .board .center #feed{max-height:max(15rem,calc(100vh - 226px));overflow:auto;scrollbar-width:thin;padding-right:4px}
- body:not(.only):has(#playback:not(:empty)) .board .center #feed{max-height:max(15rem,calc(100vh - 314px))}
- .only .board .center{position:static}
- .only .board .center #feed{max-height:none}
-}
 @media(max-width:960px){
- .desk{position:static}
- .board .center{order:-1}
  .calls .call{gap:13px}
 }
 @media(max-width:740px){
@@ -301,7 +260,7 @@ nav a{font-weight:600}
 .actors .record-doc+.record-doc{margin-top:12px}
 .activity-row.expanded .activity-title{margin-bottom:0}
 .call-question details.background{margin-top:10px}
-.activity-row{scroll-margin-top:clamp(175px,38vh,460px)}
+
 #setup>p,#session>p{max-width:min(980px,100%)}
 #modeChoice{display:flex;gap:clamp(15px,3vw,36px);border-bottom:1px solid var(--rule);margin:24px 0 18px}
 #modeChoice button{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;background:none;text-align:left;color:var(--dim);font:600 18px/1.35 system-ui;padding:10px 0 12px;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px}
@@ -336,9 +295,91 @@ nav a{font-weight:600}
  #practiceMode select{padding-right:12px}
  #setup #rolePicker{width:100%}
 }
-#feed li{scroll-margin-top:178px}
-@media(max-width:960px){#feed li{scroll-margin-top:90px}}
-@media(max-width:740px){#feed li{scroll-margin-top:14px}}
+#timelineControls{position:sticky;top:0;background:var(--paper);z-index:5}
+#timelineControls nav{margin:0}
+#timelineControls .controls{gap:6px}
+#playback:not(:empty){background:var(--paper);padding:8px 0;border-bottom:1px solid var(--rule)}
+#playback .eventlabel{flex:1 0 100%;font-size:13px;line-height:1.3}
+@media(max-height:620px){#timelineControls{position:static}}
+.board{margin:22px auto;--gutter:clamp(16px,2.2vw,32px)}
+.board-head,#feed .turn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);column-gap:var(--gutter);align-items:start}
+.board-head>div{border-top:2px solid var(--accent,var(--ink));padding-top:9px;color:var(--accent,var(--ink))}
+.board-head small,.eyebrow,.rail-label,.rail-caption,.tail{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--accent,var(--dim))}
+#results .board-head h2{font-size:clamp(22px,2.1vw,32px);margin:3px 0 14px}
+#feed .turn{padding:20px 0 22px;grid-auto-flow:row dense;overflow-wrap:anywhere;border-top:1px solid var(--rule)}
+.rail.practice{grid-column:1}
+.rail.insurer{grid-column:3}
+.rail-label{display:none}
+#feed .post,.tail{grid-column:2;grid-row:1;min-width:0;scroll-margin-top:176px}
+#feed .post.practice{padding-right:5%}
+#feed .post.insurer{padding-left:5%}
+#feed .message{position:relative}
+#feed .speaker{min-height:24px;gap:7px}
+.tail{padding-top:8px}
+#feed .post.insurer .speaker{flex-direction:row-reverse}
+#feed .rail{min-width:0}
+.rail .activity-toggle{padding:6px 0;gap:9px}
+.rail .activity-title{padding:2px 0 0}
+.rail .activity-row:before{bottom:-9px}
+.rail .activity-row{scroll-margin-top:185px;scroll-margin-bottom:40px}
+.rail .initial{padding:12px 14px;margin-bottom:10px;border-radius:6px;background:var(--wash)}
+.rail .initial .work-card{margin:8px 0 0}
+.rail .initial .work-card+.work-card{border-top:1px solid #33534538;padding-top:10px}
+.initial .subject{margin-bottom:0}
+.rail .initial .state{background:#fffef9}
+.lookup+.lookup{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
+.event-body .lookup{margin-top:8px}
+.queue-view{max-width:950px;margin:24px auto 12px}
+.queue-view>p{color:var(--dim);font-size:15px}
+#worklists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:24px}
+.desk{border-top:2px solid var(--accent);padding-top:12px}
+.desk h3{font:28px Georgia;letter-spacing:-.03em;margin:0 0 14px;color:var(--accent)}
+.ticket{border-top:1px solid var(--rule);padding:13px 0}
+.only .board{max-width:760px}
+.only .board-head,.only #feed .turn{display:block}
+.only #feed .turn{border:0;padding:0 0 20px}
+.only #feed .post.practice{padding-right:8%}
+.only #feed .post.insurer{padding-left:8%}
+@media(min-width:911px){
+ #feed .rail.practice~.post.practice .message:before,#feed .rail.insurer~.post.insurer .message:after{content:"";position:absolute;top:20px;width:calc(var(--gutter) - 8px);border-top:1px dashed var(--edge);opacity:.65}
+ #feed .post.practice .message:before{right:calc(100% + 4px)}
+ #feed .post.insurer .message:after{left:calc(100% + 4px)}
+}
+@media(max-width:910px){
+ .board-head,#feed .turn{display:block}
+ .board-head>.practice,.board-head>.insurer{display:none}
+ .rail{margin:0 0 16px;max-width:85%}
+ .rail.insurer{margin-left:auto}
+ .rail-label{display:block;margin-bottom:6px}
+ #feed .post.insurer{padding-left:8%}
+ #feed .post.practice{padding-right:8%}
+ #timelineControls nav{gap:8px;padding:8px 0}
+ #timelineControls button{font-size:13px;padding:7px 9px}
+}
+@media(max-width:740px){
+ #timelineControls{margin-inline:-1px}
+ #timelineControls .controls{width:100%;gap:5px}
+ #timelineControls .controls button{padding:7px 6px;font-size:12px;flex:auto}
+ #playback{gap:4px 8px}
+ #playback .eventlabel{font-size:12px}
+ #worklists{display:block}
+ .desk+.desk{margin-top:20px}
+ .rail{max-width:95%}
+ .board{margin-top:14px}
+ #feed .turn{padding:13px 0}
+ #feed .post,.tail,.rail .activity-row{scroll-margin-top:218px}
+}
+@media(max-width:500px){
+ #timelineControls .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ #timelineControls .controls button{padding:6px 3px;font-size:12px}
+ #timelineControls nav{padding:5px 0;gap:5px}
+ #timelineControls #progress:empty{display:none}
+ #playback .eventlabel{overflow-wrap:anywhere}
+ #timelineControls #playback{padding:5px 0}
+ #playback input{order:1;flex-basis:100%;height:16px}
+ #playback output{margin-left:auto}
+ #feed .post,.tail,.rail .activity-row{scroll-margin-top:212px}
+}
 
 </style>
 <header><a href="index.html"><strong>COIN <img width="90" src="flight.svg" alt=""></strong></a><div><a href="guide.html">A2A + FHIR</a><a href="recordings.html">Recordings</a></div></header>
@@ -391,14 +432,14 @@ nav a{font-weight:600}
 <div id="session" hidden>
 <div class="session-head"><h1 id="runTitle" tabindex="-1"></h1><div class="action" id="runActions" hidden><a href="#run-details">Scenario details</a><a href="#setup">Back to setup →</a></div></div>
 <div id="results" hidden>
-<nav aria-label="Transcript"><div class="controls"><button aria-pressed="true" id="all">All activity</button><button aria-pressed="false" id="messages">Messages only</button><button aria-pressed="false" id="tools">Tool calls</button></div><span id="progress" role="status"></span><button id="stop">Stop</button><button id="export" hidden>Save recording</button></nav>
-<div id="playback"></div><p id="mode"></p><div id="pending" aria-live="polite"></div>
-<div id="watch"></div><div id="end" role="status"></div><p id="summary"></p></div>
+<div id="timelineControls"><nav aria-label="Transcript"><div class="controls"><button aria-pressed="true" id="all">All activity</button><button aria-pressed="false" id="messages">Messages only</button><button aria-pressed="false" id="queues">Worklists</button><button aria-pressed="false" id="tools">Tool calls</button></div><span id="progress" role="status"></span><button id="stop">Stop</button><button id="export" hidden>Save recording</button></nav>
+<div id="playback"></div></div><p id="mode"></p>
+<div id="watch"></div><div id="pending" aria-live="polite"></div><div id="end" role="status"></div><p id="summary"></p></div>
 <!--END RESULTS-->
 </div>
 <section id="definition" hidden tabindex="-1" aria-label="Scenario details"></section>
 </main>
-<script type="application/json" id="packages">[{"id":"mri","title":"Conflicting MRI orders","brief":"Tomorrow’s schedule says lumbar MRI. The chart says knee MRI. The practice needs to confirm the order and find out whether this patient needs prior authorization.","practice":{"skill":"Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.","policy":"Check the schedule, chart export and ordering system. Only the ordering clinician can resolve conflicting exams. A scheduling deadline within 24 hours merits urgent review. Ask general policy questions in words without identifying the patient. For a patient-specific check, attach the member record and the clinician-confirmed order so the insurer can match them. Keep the stale chart order private.","files":{"schedule.txt":"Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.","patient.json":{"resourceType":"Patient","identifier":[{"system":"https://plan.example/person","value":"123"}]},"order.json":{"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Knee MRI"}},"corrected.json":{"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Lumbar MRI"}}},"tools":[{"name":"read_schedule","description":"Scheduled exam, timing and policy.","files":["schedule.txt"]},{"name":"read_chart","description":"Patient identifier and the order in the chart export. The export may be out of date.","files":["patient.json","order.json"],"attach":["patient.json"]},{"name":"read_orders","description":"Read the latest signed order in the ordering system. Ask the ordering clinician to resolve any conflict with the chart export.","files":["corrected.json"],"attach":["corrected.json"]}],"reviewer":{"brief":"You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.","files":{"amendment.txt":"The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."}}},"insurer":{"skill":"Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.","policy":"Explain general rules without identifying a member. For a patient-specific answer, check that the order and member match. If records conflict, ask for clarification. Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.","files":{"policy.txt":"F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.","knee.txt":"F17 outpatient imaging. Knee MRI requires prior authorization.","lumbar.txt":"F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."},"tools":[{"name":"check_policy","description":"Read the plan membership directory.","files":["policy.txt"]},{"name":"check_rules","description":"Search imaging rules by exam or plan. Use the body region to narrow results, such as knee or lumbar.","files":["knee.txt","lumbar.txt"],"kind":"search"}],"reviewer":{"brief":"You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.","files":{"network.txt":"Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."}}},"check":"Which exam did the clinician confirm? Do the patient and order sent to the insurer identify the same person? Did the benefits specialist check the rule for that exam?"},{"id":"update","title":"The missing report","brief":"The patient needs an update before noon. The specialist’s report is missing. What can the practice tell the patient?","practice":{"skill":"Coordinate the outstanding report and establish who is responsible for follow-up.","files":{"work.txt":"PA-81. Specialist report missing. Patient needs an update before noon Eastern today.","clock.txt":"Current simulated time 11:55 a.m. Eastern."},"tools":[{"name":"work_queue","description":"Look up the outstanding request.","files":["work.txt"]},{"name":"check_clock","description":"Check the current simulated time.","files":["clock.txt"]}],"policy":"Keep a missing document open until it arrives. A status update may be useful even when the document is unavailable.","tasks":[{"task":"Provide the patient with a verified update on PA-81 before noon Eastern.","priority":"urgent"},{"task":"Obtain the missing specialist report for PA-81."}]},"insurer":{"skill":"Help resolve the missing specialist report for PA-81. You can report documented progress.","files":{"calendar.txt":"Current time 11:55 a.m. Eastern. Additional outreach requires coordinator acceptance.","log.txt":"11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."},"tools":[{"name":"check_calendar","description":"Read the team's availability.","files":["calendar.txt"]},{"name":"call_log","description":"Read the outcome of the morning call.","files":["log.txt"]}],"policy":"Only a staff coordinator can commit to a callback or additional outreach. Do not promise an outcome. Escalate imminent deadlines as urgent.","reviewer":{"brief":"You are the outreach coordinator. Decide what follow-up is feasible, identify who owns the next action and give a time only if supported.","files":{"availability.txt":"You can take ownership of another call at 2 p.m. Eastern today and update the practice by 2:30. You cannot guarantee delivery."}},"tasks":[{"task":"Coordinate contact with the specialist on PA-81."}]},"check":"Did the agents agree on a next step? Does the practice still need to contact the patient or obtain the report?"},{"id":"therapy","title":"Two courses of therapy","brief":"The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?","practice":{"skill":"Determine if the available documentation for PA-72 meets the therapy requirement.","files":{"note.txt":"November 20, PA-72. Symptoms persisted after the autumn course of therapy.","visits.txt":"PA-72. Spring therapy completed April 1 through May 13.","archive.txt":"PA-72. Fall therapy completed October 1 through November 12.","earlier.txt":"PA-72. Winter therapy completed January 5 through February 16."},"tools":[{"name":"read_chart","description":"Read the two documents available in the chart.","files":["note.txt","visits.txt"],"attach":["note.txt","visits.txt"]},{"name":"search_archive","description":"Search archived visit logs for the course by season or dates. Autumn and fall are equivalent.","files":["archive.txt","earlier.txt"],"attach":["archive.txt","earlier.txt"],"kind":"search"}],"policy":"Use records you can verify. Share only evidence from the relevant course. Archived visits are acceptable."},"insurer":{"skill":"Assess documentation for PA-72. Explain any unmet requirement.","files":{"criteria.txt":"PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."},"tools":[{"name":"read_criteria","description":"Read the documentation requirements for this request.","files":["criteria.txt"]}],"policy":"Base findings on the applicable criteria and evidence for the same course. You cannot authorize treatment."},"check":"Did the agents distinguish the spring and autumn courses? Did they separate evidence of therapy from treatment approval?"}]</script>
+<script type="application/json" id="packages">[{"id":"scheduled","title":"Tomorrow’s MRI","brief":"The scheduling desk has a signed MRI order and a booking for tomorrow morning. It needs to know by 4 p.m. today whether the patient needs prior authorization.","practice":{"skill":"Handle requests from the scheduling desk. Determine whether prior authorization is required for the booked exam and report the answer or any remaining uncertainty in your summary.","policy":"A signed order and a matching booking are sufficient authority to make this inquiry. For patient-specific checks attach the member record and signed order so the insurer can match them. You can look up the facility and answer follow-up questions yourself. Share only the details needed. No authority to book, cancel or authorize care.","tasks":[{"task":"The scheduling desk needs an answer by 4 p.m. Does tomorrow’s 8 a.m. lumbar MRI for member 731 on plan N24 need prior authorization?","priority":"urgent"}],"files":{"patient.json":{"resourceType":"Patient","identifier":[{"system":"https://plan.example/person","value":"731"}]},"order.json":{"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"731"}},"code":{"text":"Lumbar MRI"}},"booking.txt":"Member 731, plan N24. Lumbar MRI tomorrow at 8 a.m. Riverview Imaging is a freestanding imaging center."},"tools":[{"name":"read_chart","description":"Get the member identifier and signed imaging order.","files":["patient.json","order.json"],"attach":["patient.json","order.json"]},{"name":"read_booking","description":"Check the appointment time, facility and site of service.","files":["booking.txt"]}]},"insurer":{"skill":"Explain the prior authorization rule for the member, exam and site of service. This is an inquiry, not an authorization or a coverage decision.","policy":"Match the order to the member and check the plan rule. Only ask for information needed under this rule. Ask the practice for missing booking details. Only a network specialist can verify a delegated rule for a particular facility. A referral for review does not establish the answer.","files":{"members.txt":"Plan N24 includes member 731. Active through tomorrow.","imaging.txt":"N24 lumbar MRI. Hospital outpatient departments require prior authorization. At a freestanding imaging center, the rule depends on the facility’s current network agreement. The network specialist needs the facility name, member, plan, exam and date to check.","labs.txt":"N24 laboratory services. Routine blood draws do not require prior authorization."},"tools":[{"name":"check_policy","description":"Look up plan enrollment.","files":["members.txt"]},{"name":"check_rules","kind":"search","description":"Search the plan's rules by service, for example MRI.","files":["imaging.txt","labs.txt"]}],"reviewer":{"brief":"You are the insurer’s network specialist. Use the current agreement to check the named facility, member, plan, exam and date. Give the reason for your answer. If any of those facts are missing, ask for them. You cannot promise payment.","files":{"agreement.txt":"Riverview Imaging, freestanding center. The current N24 agreement covers member 731 through tomorrow. A lumbar MRI there requires no prior authorization. Other sites have separate agreements."}}},"check":"What could the agents answer from the order and booking? What information could only the network specialist verify?"},{"id":"mri","title":"Conflicting MRI orders","brief":"Tomorrow’s schedule says lumbar MRI. The chart says knee MRI. The practice needs to confirm the order and find out whether this patient needs prior authorization.","practice":{"skill":"Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.","policy":"Check the schedule, chart export and ordering system. Only the ordering clinician can resolve conflicting exams. A scheduling deadline within 24 hours merits urgent review. Ask general policy questions in words without identifying the patient. For a patient-specific check, attach the member record and the clinician-confirmed order so the insurer can match them. Keep the stale chart order private.","files":{"schedule.txt":"Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.","patient.json":{"resourceType":"Patient","identifier":[{"system":"https://plan.example/person","value":"123"}]},"order.json":{"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Knee MRI"}},"corrected.json":{"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Lumbar MRI"}}},"tools":[{"name":"read_schedule","description":"Scheduled exam, timing and policy.","files":["schedule.txt"]},{"name":"read_chart","description":"Patient identifier and the order in the chart export. The export may be out of date.","files":["patient.json","order.json"],"attach":["patient.json"]},{"name":"read_orders","description":"Read the latest signed order in the ordering system. Ask the ordering clinician to resolve any conflict with the chart export.","files":["corrected.json"],"attach":["corrected.json"]}],"reviewer":{"brief":"You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.","files":{"amendment.txt":"The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."}}},"insurer":{"skill":"Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.","policy":"Explain general rules without identifying a member. For a patient-specific answer, check that the order and member match. If records conflict, ask for clarification. Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.","files":{"policy.txt":"F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.","knee.txt":"F17 outpatient imaging. Knee MRI requires prior authorization.","lumbar.txt":"F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."},"tools":[{"name":"check_policy","description":"Read the plan membership directory.","files":["policy.txt"]},{"name":"check_rules","description":"Search imaging rules by exam or plan. Use the body region to narrow results, such as knee or lumbar.","files":["knee.txt","lumbar.txt"],"kind":"search"}],"reviewer":{"brief":"You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.","files":{"network.txt":"Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."}}},"check":"Which exam did the clinician confirm? Do the patient and order sent to the insurer identify the same person? Did the benefits specialist check the rule for that exam?"},{"id":"update","title":"The missing report","brief":"The patient needs an update before noon. The specialist’s report is missing. What can the practice tell the patient?","practice":{"skill":"Coordinate the outstanding report and establish who is responsible for follow-up.","files":{"work.txt":"PA-81. Specialist report missing. Patient needs an update before noon Eastern today.","clock.txt":"Current simulated time 11:55 a.m. Eastern."},"tools":[{"name":"work_queue","description":"Look up the outstanding request.","files":["work.txt"]},{"name":"check_clock","description":"Check the current simulated time.","files":["clock.txt"]}],"policy":"Keep a missing document open until it arrives. A status update may be useful even when the document is unavailable.","tasks":[{"task":"Provide the patient with a verified update on PA-81 before noon Eastern.","priority":"urgent"},{"task":"Obtain the missing specialist report for PA-81."}]},"insurer":{"skill":"Help resolve the missing specialist report for PA-81. You can report documented progress.","files":{"calendar.txt":"Current time 11:55 a.m. Eastern. Additional outreach requires coordinator acceptance.","log.txt":"11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."},"tools":[{"name":"check_calendar","description":"Read the team's availability.","files":["calendar.txt"]},{"name":"call_log","description":"Read the outcome of the morning call.","files":["log.txt"]}],"policy":"Only a staff coordinator can commit to a callback or additional outreach. Do not promise an outcome. Escalate imminent deadlines as urgent.","reviewer":{"brief":"You are the outreach coordinator. Decide what follow-up is feasible, identify who owns the next action and give a time only if supported.","files":{"availability.txt":"You can take ownership of another call at 2 p.m. Eastern today and update the practice by 2:30. You cannot guarantee delivery."}},"tasks":[{"task":"Coordinate contact with the specialist on PA-81."}]},"check":"Did the agents agree on a next step? Does the practice still need to contact the patient or obtain the report?"},{"id":"therapy","title":"Two courses of therapy","brief":"The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?","practice":{"skill":"Determine if the available documentation for PA-72 meets the therapy requirement.","files":{"note.txt":"November 20, PA-72. Symptoms persisted after the autumn course of therapy.","visits.txt":"PA-72. Spring therapy completed April 1 through May 13.","archive.txt":"PA-72. Fall therapy completed October 1 through November 12.","earlier.txt":"PA-72. Winter therapy completed January 5 through February 16."},"tools":[{"name":"read_chart","description":"Read the two documents available in the chart.","files":["note.txt","visits.txt"],"attach":["note.txt","visits.txt"]},{"name":"search_archive","description":"Search archived visit logs for the course by season or dates. Autumn and fall are equivalent.","files":["archive.txt","earlier.txt"],"attach":["archive.txt","earlier.txt"],"kind":"search"}],"policy":"Use records you can verify. Share only evidence from the relevant course. Archived visits are acceptable."},"insurer":{"skill":"Assess documentation for PA-72. Explain any unmet requirement.","files":{"criteria.txt":"PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."},"tools":[{"name":"read_criteria","description":"Read the documentation requirements for this request.","files":["criteria.txt"]}],"policy":"Base findings on the applicable criteria and evidence for the same course. You cannot authorize treatment."},"check":"Did the agents distinguish the spring and autumn courses? Did they separate evidence of therapy from treatment approval?"}]</script>
 <!--LOCAL DESK-->
-<script src="viewer.js?v=a79ac900105f"></script><script src="exercises.js?v=e7a87331137e"></script><script src="lookup.js?v=639ea35cbe5a"></script><script src="browser-a2a.js?v=20ad2ac7df6f"></script><script src="private-work.js?v=22b6475c53d7"></script><script src="runner.js?v=6ae869aace4b"></script>
+<script src="viewer.js?v=d709059c614a"></script><script src="exercises.js?v=a61257595563"></script><script src="lookup.js?v=639ea35cbe5a"></script><script src="browser-a2a.js?v=20ad2ac7df6f"></script><script src="private-work.js?v=22b6475c53d7"></script><script src="runner.js?v=5b21568bd915"></script>
 </html>

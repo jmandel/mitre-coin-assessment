@@ -4,10 +4,11 @@ import {createPortal, flushSync} from 'react-dom';
 import {create} from 'zustand';
 import Definition from './definition';
 import {Item,Activity,Call,Wire,Document,RecordValue} from './cards';
-import {parseRecording,project,activity} from './recording';
+import {parseRecording,project,timeline} from './recording';
 
 const $=id=>document.getElementById(id);
 const sides=['Practice','Insurer'];
+const views=['all','messages','queues','tools'];
 const initial={events:[],cursor:0,playing:false,replay:false,view:'all',revision:0};
 const useRun=create(set=>({
   ...initial,
@@ -28,42 +29,88 @@ function toolTitle(e){
   const query=e.input?.query;
   return e.text+(typeof query==='string'?' (“'+query+'”)':'')
 }
-function PrivateSide({i,list,events}){
-  const replies=new Map(events.filter(e=>e.reviewedBy).map(e=>[e.detail.id,e.reviewedBy]));
-  const items=[...list.values()].sort((a,b)=>rank(a)-rank(b));
-  return <div className={'desk '+role(i)}>
-    <small>Private to the {role(i)}</small><h2>{sides[i]} worklist</h2>
-    <div id={role(i)+'Q'}>{items.map(t=><div key={t.id} id={'task-'+t.id} className="ticket"><Item item={t} who={replies.get(t.id)}/></div>)}</div>
-    <div className="history" id={role(i)+'History'}>
-      {!!events.length&&<div className="activity-header"><h3>Activity</h3><small>Latest first</small></div>}
-      {events.map(e=><Activity key={e.step} event={e}/>)}
-    </div>
+function Worklists({lists,events,replay}){
+  const atEnd=events.at(-1)?.kind==='end'||events.at(-1)?.kind==='done';
+  return <section className="queue-view">
+    <h2>{atEnd?'Final worklists':replay?'Worklists at step '+events.length:'Current worklists'}</h2>
+    <p>Each team keeps its own tasks. Open items appear first. Choose All activity to see when a task changed.</p>
+    <div id="worklists">{sides.map((name,i)=>{
+      const replies=new Map(events.filter(e=>e.who===name&&e.kind==='review').map(e=>[e.text,e.detail.reviewedBy]));
+      const items=[...lists[i].values()].sort((a,b)=>rank(a)-rank(b));
+      return <div key={name} className={'desk '+role(i)}>
+        <h3>{name}</h3>
+        <div id={role(i)+'Q'}>{items.map(t=><div key={t.id} id={'task-'+t.id} className="ticket"><Item item={t} who={replies.get(t.id)}/></div>)}</div>
+      </div>
+    })}</div>
+  </section>
+}
+function Rail({group}){
+  return <div role="group" className={'rail '+group.who.toLowerCase()} aria-label={group.who+' private activity'}>
+    <div className="rail-label">{group.who} · private</div>
+    {group.entries.map(e=>e.kind==='start'
+      ?<div className="initial" data-step={e.step} key={e.step}>
+         <div className="rail-caption">On the worklist at the start</div>
+         {e.items.map(t=><Item item={t} key={t.id} compact/>)}
+       </div>
+      :<Activity key={e.step} event={e}/>)}
   </div>
 }
-function Conversation({messages,partial}){
+function Post({event:{who,text,detail,wire},number,step}){
+  return <article id={'message-'+number} data-step={step} className={'post '+who.toLowerCase()}>
+    <div className="speaker">{who}<small>Message {number}{detail.parts.length===1?' · Text only':''}</small></div>
+    <div className="message">
+      <p>{text}</p>
+      <div className="attachments">{detail.parts.slice(1).map((p,i)=>{
+        const fhir=p.mediaType==='application/fhir+json'&&p.data?.resourceType;
+        return <div key={i} data-fhir={fhir||undefined}><Document name={fhir?'FHIR '+fhir:p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType} attached={!!fhir}/></div>
+      })}</div>
+      <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail}/>
+    </div>
+  </article>
+}
+function Conversation({events,messages,only,replay}){
   const feed=useRef();
+  const rows=timeline(events);
   const records=messages.flatMap(m=>m.detail.parts.slice(1).filter(p=>p.mediaType==='application/fhir+json'&&p.data?.resourceType));
-  useLayoutEffect(()=>{if(partial)feed.current.scrollTop=feed.current.scrollHeight},[messages.length,partial]);
-  return <div className="center"><small>Shared between agents</small><h2>Conversation</h2>
-    {!!messages.length&&<div className="shared-records">
-      {records.length?<button onClick={()=>feed.current.querySelector('[data-fhir]').scrollIntoView({block:'center'})}>
-        {records.length} FHIR {records.length===1?'record':'records'} · {Array.from(new Set(records.map(p=>p.data.resourceType))).join(' + ')} ↓
-      </button>:messages.every(m=>m.detail.parts.length===1)?'Text only · no attachments':'No FHIR records shared'}
-    </div>}
-    <ol id="feed" ref={feed} className={partial?'playing':''} aria-live="polite">
-      {messages.map(({who,text,detail,wire},index)=><li key={index} id={'message-'+(index+1)} className={who.toLowerCase()}>
-        <div className="speaker">{who}<small>Message {index+1}{detail.parts.length===1&&!!records.length?" · Text only":""}</small></div>
-        <div className="message">
-          <p>{text}</p>
-          <div className="attachments">{detail.parts.slice(1).map((p,i)=>{
-            const fhir=p.mediaType==='application/fhir+json'&&p.data?.resourceType;
-            return <div key={i} data-fhir={fhir||undefined}><Document name={fhir?'FHIR '+fhir:p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType} attached={!!fhir}/></div>
-          })}</div>
-          <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail}/>
-        </div>
-      </li>)}
+  const done=['done','end'].includes(events.at(-1)?.kind);
+  const current=events.length;
+  const previous=useRef(current);
+  useLayoutEffect(()=>{
+    const changed=previous.current!==current;
+    previous.current=current;
+    if(!changed||!replay||$('session').hidden||$('pending').childElementCount)return;
+    const event=feed.current.querySelector('[data-step="'+current+'"]');
+    if(!event&&current>3)return;
+    const target=event||feed.current;
+    const {top,bottom}=target.getBoundingClientRect();
+    const limit=$('timelineControls').offsetHeight;
+    if(!event||top<limit||bottom>window.innerHeight){
+      const offset=event&&bottom>window.innerHeight?Math.max(limit+20,window.innerHeight-(bottom-top)-55):limit+20;
+      window.scrollBy(0,top-offset);
+    }
+  },[current,replay]);
+  return <section className="board">
+    <div className="board-head">
+      {!only&&<div className="practice"><small>Private activity</small><h2>Practice</h2></div>}
+      <div className="shared">
+        <small>Shared between agents</small><h2>Conversation</h2>
+        {!!records.length&&<div className="shared-records">
+          <button onClick={()=>feed.current.querySelector('[data-fhir]').scrollIntoView({block:'center'})}>
+            {records.length} FHIR {records.length===1?'record':'records'} · {Array.from(new Set(records.map(p=>p.data.resourceType))).join(' + ')} ↓
+          </button>
+        </div>}
+      </div>
+      {!only&&<div className="insurer"><small>Private activity</small><h2>Insurer</h2></div>}
+    </div>
+    <ol id="feed" ref={feed} aria-label="Conversation in time order" aria-live="polite">
+      {rows.map(({groups,message,step},i)=>only&&!message?null:
+        <li className={'turn'+(message?'':' trailing')} key={i}>
+          {!only&&groups.map((group,j)=><Rail key={j} group={group}/>)}
+          {message?<Post event={message} step={step} number={i+1}/>:
+            <div className="tail">{done?(i?'After the last message':'No messages sent'):(i?'Since message '+i:'Before the first message')}</div>}
+        </li>)}
     </ol>
-  </div>
+  </section>
 }
 function ToolCalls({calls}){
   const [filter,setFilter]=useState('all');
@@ -81,7 +128,7 @@ function Playback(){
   const {events,cursor,playing,play,seek,tick}=useRun();
   useEffect(()=>{if(playing){const id=setInterval(tick,1400);return ()=>clearInterval(id)}},[playing,tick]);
   const e=events[cursor-1];
-  const label=e.kind==='tool'?toolTitle(e):e.kind==='work'?e.detail.id+' · '+action[e.text]:({start:'Starting worklists',mode:'Run settings',message:'Message sent',discovery:'Agent Card',review:'Staff response',done:'Conversation ended',end:'Final worklists'})[e.kind];
+  const label=e.kind==='tool'?toolTitle(e):e.kind==='work'?e.detail.id+' · '+action[e.text]:({start:'Starting worklists',mode:'Run settings',message:'Message sent',discovery:'Agent Card',review:'Staff response',done:'Conversation ended',end:'End of recording'})[e.kind];
   return createPortal(<>
     <button onClick={()=>seek(cursor-1)} disabled={cursor===1}>← Back</button>
     <button onClick={play} disabled={events.length<2}>{playing?'Pause':cursor===events.length?'Play from start':'Play'}</button>
@@ -96,7 +143,7 @@ function Viewer(){
   const visible=events.slice(0,cursor);
   const {discovery,lists,messages,calls,done,summary}=project(visible);
   useLayoutEffect(()=>{
-    for(const id of ['messages','all','tools'])$(id).setAttribute('aria-pressed',String(view===id));
+    for(const id of views)$(id).setAttribute('aria-pressed',String(view===id));
     document.body.classList.toggle('only',view==='messages');
     $('tools').textContent='Tool calls'+(calls.length?' ('+calls.length+')':'');
     $('mode').textContent=events.find(e=>e.kind==='mode')?.text||'';
@@ -106,12 +153,9 @@ function Viewer(){
   return <>
     {replay&&<Playback/>}
     <div key={revision}>
-      {view==='tools'?<ToolCalls calls={calls}/>:<>
+      {view==='tools'?<ToolCalls calls={calls}/>:view==='queues'?<Worklists events={visible} lists={lists} replay={replay}/>:<>
         <div id="discovery">{discovery&&<><span>{discovery.text}</span><Wire title="Agent Card" data={discovery.wire||discovery.detail}/></>}</div>
-        <div className="board">
-          <section id="worklists" aria-label="Private worklists">{sides.map((name,i)=><PrivateSide key={name} i={i} list={lists[i]} events={activity(visible,name)}/>)}</section>
-          <Conversation messages={messages} partial={replay&&cursor<events.length}/>
-        </div>
+        <Conversation events={visible} messages={messages} only={view==='messages'} replay={replay}/>
       </>}
     </div>
   </>
@@ -149,7 +193,24 @@ function showPanel(){
 }
 window.showPanel=showPanel;
 window.addEventListener('hashchange',showPanel);
-for(const id of ['all','messages','tools'])$(id).onclick=()=>state().select(id);
+// When the transcript controls are pinned, keep the reader at the same
+// message across views. A snapshot or a list of calls starts at its heading.
+let bookmark;
+for(const id of views)$(id).onclick=()=>{
+  const {view,revision,cursor}=state();
+  if(view===id)return;
+  const controls=$('timelineControls');
+  const pinned=controls.getBoundingClientRect().top<=1;
+  if(view==='all'||view==='messages'){
+    const turn=[...document.querySelectorAll('#feed .turn')].find(el=>el.getBoundingClientRect().bottom>controls.offsetHeight);
+    bookmark={id:turn?.querySelector('.post')?.id,revision,cursor};
+  }
+  flushSync(()=>state().select(id));
+  if(!pinned)return;
+  const resume=bookmark?.revision===revision&&bookmark.cursor===cursor&&bookmark.id;
+  const target=(resume&&$(resume)?.closest('.turn'))||$('watch');
+  window.scrollBy(0,target.getBoundingClientRect().top-controls.offsetHeight-8);
+};
 window.renderPrivateRecord=(node,value)=>{
   const root=createRoot(node);
   root.render(<RecordValue value={value}/>);
@@ -208,7 +269,7 @@ if($('archive')){
     }
   }
   const view=new URLSearchParams(location.search).get('view');
-  if(['tools','messages'].includes(view))flushSync(()=>state().select(view));
+  if(views.includes(view))flushSync(()=>state().select(view));
   if(/^#message-[0-9]+$/.test(location.hash)){
     requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView({block:'start'}));
   }

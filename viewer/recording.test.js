@@ -2,7 +2,7 @@ import {test,expect} from 'bun:test';
 import {parseRecording,project} from './recording';
 import lookupFiles from '../lookup.js';
 
-for(const id of ['mri','therapy','update']){
+for(const id of ['scheduled','mri','therapy','update']){
   test('replay '+id,async()=>{
     const data=await Bun.file(new URL('../recordings/'+id+'.coin.json',import.meta.url)).json();
     const scenario=await Bun.file(new URL('../scenarios/'+id+'.json',import.meta.url)).json();
@@ -34,7 +34,7 @@ test('read earlier event arrays',async()=>{
   expect(file.scenario).toBeUndefined();
 });
 
-import {activity} from './recording';
+import {activity,timeline} from './recording';
 test('show one reply with the review history and no future answers',async()=>{
   const {events}=await Bun.file(new URL('../recordings/update.coin.json',import.meta.url)).json();
   const received=events.findIndex(e=>e.kind==='review');
@@ -42,7 +42,7 @@ test('show one reply with the review history and no future answers',async()=>{
   expect(partial.find(e=>e.detail.id==='I2').progress).toEqual(['queued','reviewing']);
   expect(partial.some(e=>e.detail.result)).toBe(false);
   const full=activity(events,'Insurer');
-  const replies=full.filter(e=>e.detail.id==='I2');
+  const replies=full.filter(e=>e.detail.id==='I2'&&e.detail.status==='answered');
   expect(replies).toHaveLength(1);
   expect(replies[0].progress).toEqual(['queued','reviewing','answered']);
   expect(replies[0].reviewedBy).toBe('script');
@@ -54,8 +54,8 @@ test('same status with changed next step is meaningful, repeated snapshots are n
   const update=next=>({kind:'work',who:'Practice',text:'waiting',detail:{id:'P1',task:'Call back',status:'waiting',next}});
   const entries=activity([update('Call at 11'),update('Call at 11'),update('Call at noon')],'Practice');
   expect(entries).toHaveLength(2);
-  expect(entries[0].diff).toEqual(['next']);
-  expect(entries[0].before.next).toBe('Call at 11');
+  expect(entries[1].diff).toEqual(['next']);
+  expect(entries[1].before.next).toBe('Call at 11');
 });
 
 for(const id of ['mri','mri-live']){
@@ -76,3 +76,37 @@ for(const id of ['mri','mri-live']){
     }
   });
 }
+
+test('a review spanning messages stays in time order and final work follows the last message',async()=>{
+  const {events}=await Bun.file(new URL('../recordings/mri-live.coin.json',import.meta.url)).json();
+  const rows=timeline(events);
+  const actions=row=>row.groups.flatMap(g=>g.entries);
+  expect(actions(rows[0]).find(e=>e.requested).detail.id).toBe('P2');
+  expect(actions(rows[0]).some(e=>e.detail.result)).toBe(false);
+  expect(actions(rows[1]).find(e=>e.detail.id==='P2').detail.status).toBe('answered');
+  expect(actions(rows[1]).find(e=>e.searches).searches.length).toBeGreaterThan(1);
+  expect(rows.at(-1).message).toBeUndefined();
+  expect(actions(rows.at(-1)).at(-1).detail.status).toBe('closed');
+  for(let i=1;i<=events.length;i++){
+    const history=timeline(events.slice(0,i));
+    const steps=history.flatMap(row=>[...actions(row).map(a=>a.through??a.step),...(row.message?[row.step]:[])]);
+    expect(steps).toEqual([...steps].sort((a,b)=>a-b));
+    expect(steps.at(-1)??0).toBeLessThanOrEqual(i);
+  }
+});
+test('scheduling supplies the initial assignment and the practice can start without staff',async()=>{
+  for(const id of ['scheduled','scheduled-live']){
+    const {events,scenario}=parseRecording(await Bun.file(new URL('../recordings/'+id+'.coin.json',import.meta.url)).json());
+    expect(scenario.practice.reviewer).toBeUndefined();
+    const rows=timeline(events);
+    const first=rows[0];
+    expect(first.groups[0].entries[0].items[0].task).toContain('scheduling desk');
+    expect(first.message.detail.parts.slice(1).map(p=>p.data.resourceType)).toEqual(['Patient','ServiceRequest']);
+    const review=events.findIndex(e=>e.kind==='review');
+    expect(events[review].who).toBe('Insurer');
+    expect(review).toBeGreaterThanOrEqual(first.step);
+    expect(project(events.slice(0,first.step)).lists[0].get('P1').status).toBe('open');
+    expect(project(events).lists[0].get('P1').status).toBe('closed');
+    if(id==='scheduled-live')expect(project(events).lists[1].get('I1').status).toBe('waiting');
+  }
+});

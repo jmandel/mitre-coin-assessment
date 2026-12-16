@@ -3,6 +3,7 @@
 Give this file to an authoring agent with a short description of the exchange you want to try. Ask for one JSON file that can be loaded directly in the runner. Use fictional records only. No credentials, real personal data, executable code or network tools.
 
 - [Run or load a scenario](https://joshuamandel.com/mitre-coin-assessment/run.html)
+- [A scheduled MRI with a request from scheduling](https://joshuamandel.com/mitre-coin-assessment/scenarios/scheduled.json)
 - [Conflicting MRI orders with two reviewer briefs](https://joshuamandel.com/mitre-coin-assessment/scenarios/mri.json)
 - [Two courses of therapy with text attachments](https://joshuamandel.com/mitre-coin-assessment/scenarios/therapy.json)
 - [A missing report with a staff worklist](https://joshuamandel.com/mitre-coin-assessment/scenarios/update.json)
@@ -26,7 +27,7 @@ Use the same shape for practice and insurer. Both require skill, files and tools
 
 The runner provides send_message, finish, add_task, update_task, flag_task, close_task, worklist and, when a reviewer is configured, request_review. Reserve these names. The agent may queue a review, report a delay, continue other work or wait. Each side has its own queue. An urgent item comes ahead of normal items still waiting. Already active reviews run to completion. A reviewer response informs the local agent. The agent decides what to send. The observer sees both worklists. The counterpart sees only communicated information.
 
-Optional tasks on either participant seed a private backlog of up to six items, for example [{"task":"Get the report for PA-81.","priority":"normal"}]. Priority may be normal or urgent. Keep initial items about real work, never instructions to send a particular message. Tasks are local to this case. Use update_task for owner, priority, next action or waiting status. Supplying taskId to request_review moves the task to waiting. A reply returns it to the agent for follow-up. Record evidence before closing. These tools record work and do not notify real people.
+Optional tasks on either participant seed a private backlog of up to six items, for example [{"task":"Get the report for PA-81.","priority":"normal"}]. Priority may be normal or urgent. Give the initiating agent a concrete assignment, what is already known and any deadline. Put it in the initial worklist so it is visible from the start. For example, the scheduling desk already has the signed order and needs the plan rule by 4 p.m. Give the agent tools to answer routine follow-up questions. Reserve a staff review for a gap in the agent’s knowledge or authority. Keep initial items about real work, never instructions to send a particular message. Tasks are local to this case. Use update_task for owner, priority, next action or waiting status. Supplying taskId to request_review moves the task to waiting. A reply returns it to the agent for follow-up. Record evidence before closing. These tools record work and do not notify real people.
 
 New conversation with retained tasks starts a new context and fresh model histories. Each participant gets only their own worklist snapshot. The runner retains worklists in memory until reload or reset. Test what can actually be resumed without replaying the old messages.
 

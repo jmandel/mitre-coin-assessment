@@ -12,6 +12,12 @@ The file is an observer's record. It includes private data from both organizatio
 - run contains id, conversation number, mode (scripted or live), transport and runtimes. The models and reviewers arrays use practice first, then insurer. For scripted runs models is null. Reviewers may be a model ID, person, script or null.
 - events is an ordered array. ms is the elapsed time since the start, rounded to milliseconds. Preserve array order for equal timestamps. The viewer advances one event per step. It does not reproduce the duration of network or staff delays.
 
+## Reading the timeline
+
+Events stay in recorded order. Each message ends a row. Private activity since the previous message appears beside it. The first row also shows any initial tasks. Work after the last message stays at the end. A review request and its answer can appear in different rows. Consecutive searches can share one display entry. The downloadable file retains every event.
+
+Worklists shows the two organizations’ snapshots at the selected step. Only the recorded changes affect that view. Sending a reply does not automatically close a task.
+
 ## Events
 
 - start and end carry worklists as two arrays, practice first. The initial snapshot includes any retained work. The final snapshot also captures interrupted work. End includes the number of model calls requested and any practice summary.
