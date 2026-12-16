@@ -115,12 +115,12 @@ function Conversation({events,messages,only,replay}){
 }
 function ToolCalls({calls}){
   const [filter,setFilter]=useState('all');
-  const rows=calls.filter(e=>filter==='all'||(filter==='files'?e.operation!=='worklist'&&e.text!=='worklist':e.who===filter));
+  const rows=calls.filter(e=>filter==='all'||(filter==='files'?!['worklist','authorization'].includes(e.operation)&&e.text!=='worklist':e.who===filter));
   return <section className="calls">
     <div className="action"><h2>Private tool calls</h2><select aria-label="Filter tool calls" value={filter} onChange={e=>setFilter(e.target.value)}>
       <option value="all">Both organizations</option><option>Practice</option><option>Insurer</option><option value="files">File reads and searches</option>
     </select></div>
-    <p>These results went back to the calling agent. Open a message in the conversation to check which files the agent sent.</p>
+    <p>Each side uses its own tools. Check the conversation to see which records it sent to the other side.</p>
     {!rows.length&&<p>No matching calls at this point.</p>}
     {rows.map((e,i)=><Call key={i} event={e}/>)}
   </section>
@@ -260,6 +260,7 @@ if($('archive')){
     $('export').hidden=false;
     $('results').hidden=false;
     $('snapshotLink').hidden=!file.scenario;
+    $('caseGuide').hidden=!bundled||file.scenario?.id!=='authorization';
     $('newRun').hidden=!bundled||!file.scenario;
     if(bundled&&file.scenario)$('newRun').href='run.html?scenario='+encodeURIComponent(file.scenario.id);
     definition.render(file.scenario?<Definition scenario={file.scenario} archive/>:null);

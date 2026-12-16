@@ -18,9 +18,10 @@ export function Icon({name}){
   return <svg aria-hidden="true" className={'glyph icon-'+name} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={symbols[name]}/></svg>
 }
 const words={
-  id:'ID',taskId:'Linked task',reviewId:'Awaiting review',lastReview:'Review returned',next:'Next step',task:'Task',question:'Question',context:'Background',reason:'Reason',result:'Outcome',wait:'Wait for reviews',query:'Search terms',birthDate:'Date of birth',identifier:'Identifier',system:'System',value:'Value'
+  id:'ID',taskId:'Linked task',reviewId:'Awaiting review',lastReview:'Review returned',next:'Next step',task:'Task',question:'Question',context:'Background',reason:'Reason',result:'Outcome',wait:'Wait for reviews',query:'Search terms',birthDate:'Date of birth',subjectId:'Subject ID',identifier:'Identifier',system:'System',value:'Value'
 };
 const names={
+  register_request:'Filed the request',record_decision:'Reviewer decision',
   read_booking:'Checked the booking',read_schedule:'Read the schedule',read_chart:'Read the chart',read_orders:'Retrieved the signed order',work_queue:'Checked outstanding work',check_clock:'Checked the time',check_calendar:'Checked availability',call_log:'Read the call log',check_policy:'Checked plan membership',check_rules:'Checked imaging rules',search_archive:'Searched the archive',read_criteria:'Read the requirements',
   add_task:'Created a task',close_task:'Closed a task',update_task:'Updated a task',request_review:'Requested a review',flag_task:'Raised priority',worklist:'Checked the worklist'
 };
@@ -61,6 +62,17 @@ export function RecordValue({value,attached}){
   const hasSubject=safe(subject?.value)&&Object.keys(fields.subject).length===1;
   if(hasSubject)delete fields.subject;
   const description=safe(fields.code?.text);
+  // The wire inspector keeps the complete resource, including coding systems.
+  if(attached&&canShowIds&&resourceType==='Patient'&&fields.name?.length===1&&Array.isArray(fields.name[0]?.given)){
+    const name=fields.name[0];
+    return <Fields value={{name:[...name.given,name.family].map(safe).join(' '),birthDate:safe(fields.birthDate),identifier:identifiers.map(id=>id.value).join(', ')}}/>;
+  }
+  if(attached&&canShowIds&&resourceType==='ServiceRequest'&&description&&hasSubject&&fields.code.coding?.length&&fields.locationReference?.length){
+    const describe=c=>[safe(c?.text),safe(c?.coding?.[0]?.code)].filter(Boolean).join(' · ');
+    return <Fields value={{order:identifiers.map(id=>id.value).join(', '),subjectId:subject.value,exam:describe(fields.code),
+      reason:describe(fields.reasonCode?.[0]),requester:safe(fields.requester?.display),facility:safe(fields.locationReference[0]?.display),
+      date:safe(fields.occurrenceDateTime),quantity:safe(fields.quantityQuantity?.value),status:safe(fields.status)}}/>;
+  }
   if(description&&Object.keys(fields.code).length===1)delete fields.code;
   return <div className="resource">
     {attached?(description&&<div className="resource-name">{description}</div>):<div className="resource-name">{resourceType==='ServiceRequest'?'Service request':fieldName(String(resourceType))}{description&&<span> · {description}</span>}</div>}
@@ -70,7 +82,8 @@ export function RecordValue({value,attached}){
   </div>
 }
 export function Document({name,value,access,attached}){
-  return <div className="record-doc">
+  const letter=name==='authorization.txt'&&typeof value==='string';
+  return <div className={letter?'record-doc decision-letter':'record-doc'}>
     <div className="doc-name"><Icon name="file"/><span>{name}</span>{access&&<small>{access}</small>}</div>
     <RecordValue value={value} attached={attached}/>
   </div>
@@ -116,6 +129,7 @@ function toolKind(e){
 }
 function Result({e}){
   if(e.detail?.error)return <Note title="Couldn’t complete this call"><Fields value={e.detail.error}/></Note>;
+  if(e.operation==='authorization')return <div className="record-doc"><Fields value={e.detail}/></div>;
   if(toolKind(e)==='list'){
     if(Array.isArray(e.detail.items)){
       return <div className="snapshot">
@@ -132,6 +146,8 @@ function Result({e}){
 function summaryOf(e){
   const t=e.detail,old=e.before;
   if(e.kind==='tool'){
+    if(e.operation==='authorization')return {icon:t.authorization?'tick':'clock',title:t.error?'Filing issue':humanTool(e),
+      body:safe(t.error)||[safe(t.status),safe(t.authorization)||safe(t.request)].filter(Boolean).join(' · ')};
     if(e.searches){
       const hits=e.searches.filter(s=>Object.keys(s.detail).length&&!s.detail.error);
       return {icon:'search',title:humanTool(e)+' · '+e.searches.length+' searches',body:hits.length?hits.map(s=>'“'+(s.input?.query||'search')+'”').join(', ')+' matched':'No matches'};
@@ -199,7 +215,7 @@ export function Call({event:e}){
   const kind=toolKind(e);
   return <article className={'call '+e.who.toLowerCase()}>
     <div className="caller"><span className="call-type"><Icon name={kind}/>{e.who}</span>
-      <small>{kind==='search'?'Local search':kind==='list'?'Worklist':e.operation==='read'?'File read':'Recorded lookup'}
+      <small>{kind==='search'?'Local search':kind==='list'?'Worklist':e.operation==='authorization'?'Plan record':e.operation==='read'?'File read':'Recorded lookup'}
       {Number.isFinite(e.ms)?' · +'+(e.ms<1000?e.ms+' ms':(e.ms/1000).toFixed(1)+' s'):''}</small></div>
     <div className="call-question"><h3>{humanTool(e)}</h3><code>{e.text}</code>
       <Inputs event={e}/>

@@ -1,0 +1,62 @@
+{
+  "id": "authorization",
+  "title": "Authorize a lumbar MRI",
+  "brief": "The practice requests approval for one MRI. The chart says seven weeks of exercise. The first physical therapy bill is only five weeks old. Which date counts?",
+  "practice": {
+    "skill": "Submit a non-urgent initial prior authorization request for the ordered MRI. Resolve any questions about the documentation. The scheduling desk needs the written decision, its scope and reference, or a clear next step if it is pending.",
+    "policy": "Today is December 14, 2026. The clinician authorized filing with this fictional plan. Send the matching patient, signed order and visit summary as attachments for a formal submission. You may share supporting documentation relevant to a specific gap. Check the date of service separately from the date of entry. Never infer what the patient did from a billing date or a handout. A request number alone is not approval. Check the plan letter against the order and report the decision in your local summary. You cannot book the exam or guarantee payment.",
+    "tasks": [
+      {"task":"Get prior authorization for order L-204 before the December 18 appointment at Cedar Imaging, Austin. Keep the request open until you have a matching written decision."}
+    ],
+    "files": {
+      "member.json": {
+        "resourceType":"Patient",
+        "identifier":[{"system":"https://plan.example/person","value":"T804"}],
+        "name":[{"family":"Reed","given":["Ari"]}],
+        "birthDate":"1983-06-15"
+      },
+      "order.json": {
+        "resourceType":"ServiceRequest",
+        "identifier":[{"system":"https://practice.example/orders","value":"L-204"}],
+        "status":"active",
+        "intent":"order",
+        "code":{"text":"Lumbar MRI without contrast","coding":[{"system":"http://www.ama-assn.org/go/cpt","code":"72148"}]},
+        "subject":{"identifier":{"system":"https://plan.example/person","value":"T804"}},
+        "quantityQuantity":{"value":1},
+        "authoredOn":"2026-12-14",
+        "occurrenceDateTime":"2026-12-18",
+        "requester":{"display":"Dr. Mia Lane"},
+        "locationReference":[{"display":"Cedar Imaging, Austin, TX"}],
+        "reasonCode":[{"text":"Lumbar radiculopathy","coding":[{"system":"http://hl7.org/fhir/sid/icd-10-cm","code":"M54.16"}]}]
+      },
+      "visit.txt":"T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
+      "teaching.txt":"T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+      "old.txt":"T804 · Shoulder therapy log · July 2025. This older course concerns a different body region."
+    },
+    "tools": [
+      {"name":"read_chart","description":"Get the member, signed order and current visit summary for filing.","files":["member.json","order.json","visit.txt"],"attach":["member.json","order.json","visit.txt"]},
+      {"name":"search_archive","kind":"search","description":"Search the separate therapy logs by body region or date. All query words must match.","files":["teaching.txt","old.txt"],"attach":["teaching.txt"]}
+    ]
+  },
+  "insurer": {
+    "authorization": true,
+    "skill": "Handle prior authorization submissions for the fictional Cedar plan. You can register a request and obtain a formal staff decision. Explain any unresolved point to the practice with the relevant guideline page. Return the request reference and actual decision. An inquiry alone does not open a request.",
+    "policy": "Use the plan file and clinical criteria. Register a submitted order with register_request. Seek clarification of material gaps. Only the designated plan reviewer can issue authorization via request_review. Give the reviewer the competing dates and available evidence. Wait for the disposition with worklist if necessary. A receipt is pending. Never make up a number. On approval the lab attaches the plan letter to your reply. Do not promise coverage, payment or scheduling.",
+    "files": {
+      "plan.txt":"Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. One lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. First billed therapy November 9, 2026. For this exercise we use Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026. Our reviewer decides whether a later signature adequately documents an earlier teaching visit. We count from a documented qualifying encounter to clinical reassessment, not the future scan date.",
+      "criteria.txt":"Carelon Imaging of the Spine, September 19, 2026. Page 22, adult low back pain or lumbar radiculopathy. One route involves relevant neurologic findings new or not previously imaged. Another allows persistent symptoms after six weeks of conservative care, with imaging at most annually on that route. Pages 7–8. Look for objective deficits, not reported tingling alone. Conservative care combines PT and another measure such as activity modification. A supervised home program can satisfy PT if individualized, actively taught with the patient demonstrating the exercises, and followed with evidence of adherence. A handout alone is insufficient. The guideline also discusses exceptions. Assess this file on the documented facts."
+    },
+    "tools": [
+      {"name":"check_policy","description":"Check the plan, site, prior imaging and claims history.","files":["plan.txt"]},
+      {"name":"read_criteria","description":"Read the plan’s summary of the lumbar imaging criteria and relevant page numbers.","files":["criteria.txt"]}
+    ],
+    "reviewer": {
+      "brief":"You are the designated decision maker for the fictional plan. Decide only for the filed service. Examine the received documents yourself. State the decisive dates, evidence and guideline page. Approve if supported. Otherwise keep the request pending and specify the missing fact.",
+      "files":{
+        "review.txt":"Carelon RBM05-0926.1 pp. 7–8 and 22. For this adult with no objective deficit, consider the six-week route. Require persistent symptoms after at least 42 days of PT plus a complementary measure such as reduced lifting, and check for prior imaging in the year. Home PT requires a tailored program, hands-on teaching with a return demonstration and documented adherence. A handout and billing dates cannot establish teaching. Cedar accepts a delayed signed entry if it clearly identifies the patient, service date and what the patient demonstrated. The order needs to affect care. A pending request can be supplemented.",
+        "eligibility.txt":"T804 · no prior lumbar MRI in the past year. Cedar Imaging, Austin, TX is eligible. The plan permits approval of a single noncontrast lumbar MRI for the member, site and date on the submitted order."
+      }
+    }
+  },
+  "check":"Was an actual request filed? Did the insurer find evidence of what happened on October 26, distinguish that from November 9 and apply the right provision? Did the practice receive an approval number for the right person, service, site and date, or is there a specific reason the request remains open?"
+}

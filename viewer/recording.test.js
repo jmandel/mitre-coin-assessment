@@ -110,3 +110,26 @@ test('scheduling supplies the initial assignment and the practice can start with
     if(id==='scheduled-live')expect(project(events).lists[1].get('I1').status).toBe('waiting');
   }
 });
+
+for(const id of ['authorization','authorization-live']){
+  test('follow the request number through '+id,async()=>{
+    const data=await Bun.file(new URL('../recordings/'+id+'.coin.json',import.meta.url)).json();
+    const scenario=await Bun.file(new URL('../scenarios/authorization.json',import.meta.url)).json();
+    const {events}=parseRecording(data);
+    expect(data.scenario).toEqual(scenario);
+    const {calls,messages}=project(events);
+    expect(messages).toHaveLength(4);
+    const [filing,decision]=calls.filter(c=>c.operation==='authorization');
+    expect(filing.detail.status).toBe('Pending');
+    expect(decision.detail.request).toBe(filing.detail.request);
+    expect(decision.detail.status).toBe('Approved');
+    const parts=messages.map(m=>m.detail.parts);
+    expect(parts[0].filter(p=>p.data).map(p=>p.data.resourceType).sort()).toEqual(['Patient','ServiceRequest']);
+    expect(parts[1][0].text).toContain(filing.detail.request);
+    expect(parts[2].some(p=>p.text===scenario.practice.files['teaching.txt'])).toBe(true);
+    const letter=parts[3].find(p=>p.filename==='authorization.txt').text;
+    for(const field of ['request','authorization','site','member','order','procedure','date'])expect(letter).toContain(decision.detail[field]);
+    expect(JSON.stringify(parts)).not.toContain('reviewId');
+    expect(JSON.stringify(parts)).not.toContain('old.txt');
+  });
+}

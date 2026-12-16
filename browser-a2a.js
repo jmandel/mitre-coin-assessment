@@ -1,17 +1,17 @@
 'use strict';
 // A narrow HTTP+JSON binding. These ports carry serialized HTTP requests and
 // responses inside one tab. The two agents never receive each other's objects.
-function browserA2A(signal) {
+function browserA2A(signal,authorization=false) {
   const {port1: practice, port2: insurer} = new MessageChannel();
   const uri = 'https://coin.example/v1';
   const url = 'https://insurer.example';
   const media = 'application/a2a+json', fhir = 'application/fhir+json';
-  const description = 'Answer questions about the fictional plan and its requirements.';
+  const description = authorization?'Accept and review fictional prior authorization requests.':'Answer questions about the fictional plan and its requirements.';
   const card = {
     name: 'Example plan', version: '0.1', description,
     supportedInterfaces: [{url, protocolBinding:'HTTP+JSON', protocolVersion:'1.0'}],
     capabilities: {extensions:[{uri, required:false, description:'COIN message context'}]},
-    skills: [{id:'inquiry', name:'Plan inquiry', description, tags:['authorization']}],
+    skills: [{id:authorization?'submit':'inquiry', name:authorization?'Submit for prior authorization':'Plan inquiry', description, tags:['authorization']}],
     defaultInputModes: ['text/plain',fhir], defaultOutputModes: ['text/plain',fhir]
   };
   const seen = new Set();

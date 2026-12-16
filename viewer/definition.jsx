@@ -41,6 +41,11 @@ function Actor({actor,side,archive}){
       <p>{t.kind==='search'?'Searches':'Reads'} {t.files.join(', ')}.</p>
       {!archive&&t.kind==='search'&&<TrySearch actor={actor} tool={t} side={side}/>}
     </div>)}
+    {actor.authorization===true&&<div className="def-tool">
+      <code>register_request()</code><p>File a single order against the member record received by the insurer. Repeating the call returns the same request number.</p>
+      <code>record_decision</code><p>Only the staff reviewer can issue an authorization or keep the request pending. The plan attaches a letter to its reply if the reviewer approves.</p>
+      <Source path="authorization.js">Plan tools</Source>
+    </div>}
     <h3>Files available through tools</h3>
     {Object.keys(actor.files).length?<Files files={actor.files} tools={actor.tools}/>:<p>No files.</p>}
     <h3>Staff reviewer</h3>

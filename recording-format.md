@@ -24,7 +24,8 @@ Worklists shows the two organizations’ snapshots at the selected step. Only th
 - start and end carry worklists as two arrays, practice first. The initial snapshot includes any retained work. The final snapshot also captures interrupted work. End includes the number of model calls requested and any practice summary.
 - mode describes how the run was configured. done describes why it stopped.
 - discovery contains the Agent Card. message contains one delivered A2A Message in detail, with its first text part repeated in text. Browser events can also contain wire with serialized request or response fields. The local HTTP runner captures delivered messages.
-- tool records who made the call, the tool name in text, operation (read, search or worklist), input arguments and the result in detail. Sending a message and finishing appear as message and done events. The scripted reviewer exercises can wait internally without a model tool call.
+- tool records who made the call, the tool name in text, operation (read, search, worklist or authorization), input arguments and the result in detail. Sending a message and finishing appear as message and done events. The scripted reviewer exercises can wait internally without a model tool call.
+- For a prior authorization, register_request records the pending request. The reviewer’s record_decision event carries the disposition and any authorization number. Check the outgoing message for the letter the practice actually received.
 - work gives the complete new state of a work item or review ticket in detail. Replace only the item with that ID in the named organization's list. Only a work event or a worklist snapshot changes the displayed queue.
 - review records how the reply was obtained and its contents. An agent can choose what to share with the other side afterwards.
 

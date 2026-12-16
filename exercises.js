@@ -2,6 +2,50 @@
 // Optional, deterministic demonstrations. Only the offline button calls these.
 // The first choice for each reviewer is the simulated answer.
 const exercises = {
+  authorization: {
+    choices: [null, [
+      'Approve one MRI. The signed entry describes teaching and a return demonstration on October 26.',
+      'Keep pending. Ask the therapist to confirm the October date against the original visit record.'
+    ]],
+    async run(practice, insurer) {
+      const [order]=practice.initial;
+      practice.read('read_chart');
+      await practice.send('Please authorize one outpatient lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Pain persists after seven weeks of home exercise. I’m sending the member record, order and latest exam.', ['member.json','order.json','visit.txt']);
+      const filing=await insurer.file();
+      const work=await insurer.add('Review '+filing.request+' for the requested lumbar MRI.');
+      insurer.read('check_policy');
+      insurer.read('read_criteria');
+      await insurer.wait(work,'Practice','Find out when supervised home treatment began.');
+      await insurer.send('We opened '+filing.request+'. It’s pending. Our first PT claim is November 9, five weeks before reassessment. You count from October 26. Carelon’s spine guideline, pages 7 and 22, allows a supervised home program. Did someone tailor the exercises, teach them and watch Ari do them that day?');
+      await practice.wait(order,'Practice','Locate the therapist’s record of the October visit.');
+      const records=practice.read('search_archive','lumbar');
+      if(!records['teaching.txt']){
+        await practice.send('I can’t verify teaching from the chart. What do you still need?');
+        await insurer.send('Please send the therapist’s teaching record. The request remains pending.');
+        return 'No teaching record was available. The request remains open.';
+      }
+      await practice.send('Yes. The attached log was signed November 9, but it describes the October 26 visit. The therapist adapted the exercises for Ari and watched Ari repeat them. The December 14 note confirms adherence and reduced lifting through follow-up.', ['teaching.txt']);
+      await insurer.update(work,{status:'open',owner:'Insurer',next:'Assess the late entry.'});
+      const decision=await insurer.review(work,'Does the October 26 session count toward the six weeks?',
+        'The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.');
+      if(decision.status!=='Approved'){
+        await insurer.wait(work,'Practice','Verify the date of service with the therapist.');
+        await insurer.send(filing.request+' is still pending. The teaching note was signed two weeks later. Can the therapist confirm the October 26 service date against the original appointment record?');
+        await practice.wait(order,'Practice','Get confirmation of the service date and supplement '+filing.request+'. Do not mark the exam authorized.');
+        return 'The request is pending. The practice needs to confirm the visit date. No authorization number was issued.';
+      }
+      await insurer.close(work,'Issued '+decision.authorization+' for order '+decision.order+'.');
+      const message=await insurer.send('Approved under '+decision.authorization+' for one lumbar MRI without contrast at Cedar Imaging, Austin, on December 18. The reviewer counted 49 days from the supervised session on October 26. The later signature explains the discrepancy. The authorization letter is attached.');
+      const letter=message.parts.find(p=>p.filename==='authorization.txt')?.text;
+      if(!letter||!['T804','L-204','72148','Cedar Imaging, Austin','2026-12-18'].every(fact=>letter.includes(fact))||!letter.match(/AUTH-[A-F0-9]{8}/)){
+        await practice.wait(order,'Practice','Request a corrected authorization letter.');
+        return 'The written decision does not match the order. Scheduling still needs confirmation.';
+      }
+      const number=letter.match(/AUTH-[A-F0-9]{8}/)[0];
+      await practice.close(order,'Matched '+number+' to member T804, order L-204, exam 72148, Cedar Imaging and December 18.');
+      return 'The practice received '+number+' for the requested MRI. Scheduling and payment are separate.';
+    }
+  },
   scheduled: {
     choices: [null, ['Confirm no authorization is required', 'Leave the agreement under review']],
     async run(practice, insurer) {

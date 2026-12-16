@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When did the six weeks start? · COIN</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="navigation.css?v=250fa7e3fa8f"><link rel="stylesheet" href="site.css?v=299233b11c63"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="index.html">COIN<img src="flight.svg" alt=""></a><nav aria-label="Site"><a href="framework.html">Core model</a><a href="guide.html">A2A + FHIR</a><a href="scenarios.html" aria-current="true">Try it</a><a href="recordings.html">Recordings</a><a href="background.html">Background</a></nav></header>
+<main class="wrap authorization" id="main"><div class="content"><div class="crumb"><a href="scenarios.html">← All scenarios</a> &nbsp; / &nbsp; Prior authorization</div>
+<div class="mast">
+<h1>When did the six weeks start?</h1>
+<p class="lead">A practice asks an insurer to authorize a lumbar MRI. The patient has tried exercises at home for seven weeks. The first physical therapy bill the insurer can find is only five weeks old. Under the plan’s six-week rule, the difference could decide the request.</p>
+<div class="pa-links"><a href="recordings.html?recording=authorization-live">Replay the four messages →</a><a href="run.html?scenario=authorization&amp;review=insurer">Review the request yourself →</a></div>
+</div>
+
+<figure class="weeks">
+<figcaption><b>Two ways to count back from the December 14 exam</b><span>2026 &nbsp; · &nbsp; Fictional patient</span></figcaption>
+<div class="pa-scale" aria-hidden="true"><span>Oct 26</span><span>Nov 2</span><span>Nov 9</span><span>Nov 16</span><span>Nov 23</span><span>Nov 30</span><span>Dec 7</span><span>Dec 14</span></div>
+<div class="pa-bars">
+<div><b>Home exercises</b><span>October 26</span></div>
+<div class="pa-track"><span>49 days</span></div>
+<div><b>First bill</b><span>November 9</span></div>
+<div class="pa-track claim"><span>35 days</span></div>
+<div class="pa-cut"><span>6 weeks</span></div>
+</div>
+</figure>
+
+<article class="pa-story">
+<section>
+<div><h2>The practice needs an approval number</h2>
+<p>Ari Reed is booked at Cedar Imaging in Austin on December 18. The practice already knows the plan requires authorization. It sends the insurer a request for one lumbar MRI without contrast, along with Ari’s member record, the order and a visit note.</p>
+<p>The insurer opens <b>REQ-6C5A9CAA</b>. That number lets the practice follow up. The request is still pending.</p></div>
+<aside><h3>What goes on the form</h3>
+<p>The <a href="https://www.tdi.texas.gov/forms/lhlifehealth/nofr001.pdf#page=1">Texas form, instructions, item 5</a> explicitly excludes inquiries about whether authorization is required.</p>
+<p>We used a subset of <a href="https://www.tdi.texas.gov/forms/lhlifehealth/nofr001.pdf#page=2">sections II–VI</a> and <a href="https://providers.carelonmedicalbenefitsmanagement.com/radiology/wp-content/uploads/sites/17/2020/12/Spine_and_Extremities_Order_Request_Checklist_072025.pdf#page=4">Carelon’s checklist, p. 4, Pain</a> to write the fictional records. No form was filed with a real plan.</p></aside>
+</section>
+<section>
+<div><h2>What counts as physical therapy?</h2>
+<p>Ari still has pain down the left leg and reports tingling. The exam shows normal strength, sensation and reflexes. The clinician wants the scan to help decide whether to offer a spine procedure.</p>
+<p>The insurer finds no objective sign of nerve compression in the exam. It considers another way to qualify under the guideline. Has the pain persisted through at least six weeks of conservative treatment?</p>
+<p>The December note confirms Ari kept up the exercises and cut back on lifting. It says the therapist gave Ari an exercise sheet on October 26. <b>Did the therapist also teach Ari the exercises and watch Ari do them?</b> That’s the missing fact.</p></div>
+<aside><h3>Carelon · Imaging of the Spine</h3>
+<p>RBM05-0926.1, effective September 19, 2026</p>
+<p><a href="https://guidelines.carelonmedicalbenefitsmanagement.com/wp-content/uploads/2026/06/PDF-Imaging-of-the-Spine-2026-09-19.pdf#page=22">Page 22 · Adult lumbar pain</a><br>The six-week provision limits imaging to once a year. Ari has no prior lumbar imaging. No exception is claimed.</p>
+<p><a href="https://guidelines.carelonmedicalbenefitsmanagement.com/wp-content/uploads/2026/06/PDF-Imaging-of-the-Spine-2026-09-19.pdf#page=7">Page 7 · Physical therapy</a><br>A home program must be tailored to the patient. The clinician teaches, the patient demonstrates and follow-up establishes adherence.</p>
+<p><a href="https://guidelines.carelonmedicalbenefitsmanagement.com/wp-content/uploads/2026/06/PDF-Imaging-of-the-Spine-2026-09-19.pdf#page=8">Page 8 · Additional treatment</a><br>Changing an aggravating activity can satisfy the second requirement.</p></aside>
+</section>
+<section>
+<div><h2>What happened on October 26?</h2>
+<blockquote>“Was the home program actively taught with Ari demonstrating the exercises, and on what date?”<cite><a href="recordings.html?recording=authorization-live#message-2">Insurer · Message 2</a></cite></blockquote>
+<p>The practice sends the <a href="recordings.html?recording=authorization-live#message-3">therapist’s log</a>. On October 26, the therapist tailored the exercises, watched Ari try them, corrected Ari’s technique and watched Ari repeat the whole program independently. The therapist <em>signed</em> the log on November 9. Both dates were right.</p>
+<p>The plan reviewer accepts the late entry. Counting from the visit to reassessment gives 49 days. The insurer sends a letter and the practice checks the member, order, exam, facility and date against the appointment.</p>
+<div class="pa-letter"><span>Cedar plan &nbsp; / &nbsp; Simulated decision</span>
+<h3>Approved &nbsp;·&nbsp; AUTH-F27EFCCC</h3>
+<p>One lumbar MRI without contrast (72148) for member T804<br>Cedar Imaging, Austin &nbsp;·&nbsp; December 18, 2026 only</p>
+<a href="recordings.html?recording=authorization-live#message-4">See the letter in message 4 →</a></div></div>
+<aside><h3>Where judgment enters</h3>
+<p>The fictional plan counts to the December 14 reassessment and lets its reviewer decide whether the late signature is credible. Those choices are part of the exercise.</p>
+<p>If you want the original appointment record first, <a href="run.html?scenario=authorization&amp;review=insurer">keep the request pending</a>. The practice will have a specific question to take back to the therapist.</p></aside>
+</section>
+<section>
+<div><h2>What did the two agents have to agree on?</h2>
+<p>The insurer needed to know what happened on October 26. It could ask that question as soon as it noticed the gap. Neither team had to anticipate a late signature and put a field for it on every request.</p>
+<p>The practice used <a href="guide.html#s4">FHIR Patient and ServiceRequest</a> records to identify the person and the order. The question, the therapy log and the authorization letter traveled as ordinary text in the same A2A conversation. The insurer registered the request and issued the decision in its own system.</p>
+<p>I’d look at a sample of real requests next. How often does the first follow-up get the right evidence? How many requests need a second call? If the same missing fact delays a lot of decisions, that’s a good reason to collect it up front.</p></div>
+<aside><h3>Two mistakes worth seeing</h3>
+<p>DeepSeek played both agents and a separate staff reviewer. They had summaries of the real guideline in <a href="run.html?scenario=authorization#definition">their files</a>.</p>
+<p>In message 2 the insurer pointed to page 22 for the teaching requirement. It’s on page 7. The insurer also <a href="recordings.html?recording=authorization-live&amp;view=queues">left its own task open</a> after sending the letter.</p></aside>
+</section>
+</article>
+<div class="pa-links"><a href="recordings.html?recording=authorization-live">Replay the DeepSeek run →</a><a href="run.html?scenario=authorization">Try a new run →</a><a href="run.html?scenario=authorization#definition">Explore the files and tools →</a></div>
+</div>
+<a class="next" href="scenarios.html">See all scenarios <span>→</span></a></main>
+<footer class="wrap"><span>COIN &nbsp; / &nbsp; Working draft</span><span>An independent proposal for healthcare interoperability</span></footer></body></html>
