@@ -90,9 +90,11 @@ button:disabled{cursor:wait;opacity:.65}
 @media(max-width:700px){.step,.pick{display:block}.step h2{font-size:24px}.pick label{display:block}.action{gap:6px}}
 .only #worklists{display:none}#reviewModel{margin-top:4px}#practiceQ:empty:after,#insurerQ:empty:after{content:"No tasks";color:#586961;font-size:14px}
 .lab{width:100%;max-width:none;padding:0 0 64px;--ink:#1d2926;--paper:#fbfaf6;--gutter:clamp(16px,2.2vw,32px);--tracks:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)}
-.lab:has(#session:not([hidden])){--page-width:min(92%,1450px)}
-@media(max-width:740px){.lab:has(#session:not([hidden])){--page-width:93%}}
-.lab main{width:var(--page-width);margin:auto}
+.lab:has(#session:not([hidden])){--viewer-width:min(92%,1450px)}
+@media(max-width:740px){.lab:has(#session:not([hidden])){--viewer-width:93%}}
+.lab main{width:var(--viewer-width,var(--page-width));margin:auto}
+/* Let the rule span the transcript without moving the brand or site links. */
+.lab:has(#session:not([hidden])) .site-header{width:var(--viewer-width);padding-inline:calc((var(--viewer-width) - var(--page-width))/2)}
 .lab h1,.lab h2,.lab #results .board-head h2{font-family:var(--serif);font-weight:510;letter-spacing:-.034em}
 #setup,#definition{font:17px/1.5 var(--sans)}
 #setup :is(input,select,button,.file){font-family:var(--sans)}
