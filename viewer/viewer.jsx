@@ -9,12 +9,12 @@ import {parseRecording,project,timeline} from './recording';
 const $=id=>document.getElementById(id);
 const sides=['Practice','Insurer'];
 const views=['all','messages','queues','tools'];
-const initial={events:[],cursor:0,playing:false,replay:false,view:'all',revision:0};
+const initial={run:null,events:[],cursor:0,playing:false,replay:false,view:'all',revision:0};
 const useRun=create(set=>({
   ...initial,
   reset:()=>set(s=>({...initial,revision:s.revision+1})),
   append:e=>set(s=>{const events=e.kind==='start'?[e]:[...s.events,e];return {events,cursor:events.length}}),
-  load:events=>set(s=>({events,playing:false,replay:true,cursor:events.length,revision:s.revision+1})),
+  load:({events,run})=>set(s=>({events,run,playing:false,replay:true,cursor:events.length,revision:s.revision+1})),
   seek:position=>set(s=>({playing:false,cursor:Math.min(s.events.length,Math.max(1,position))})),
   play:()=>set(s=>({cursor:s.cursor===s.events.length?1:s.cursor,playing:!s.playing})),
   tick:()=>set(s=>s.playing?{cursor:s.cursor+1,playing:s.cursor+1<s.events.length}:{}),
@@ -138,15 +138,28 @@ function Playback(){
     <span className="eventlabel">{e.who&&e.who!=='Lab'?e.who+' · ':''}{label}</span>
   </>,$('playback'))
 }
+function RunInfo({run,events,discovery}){
+  const mode=events.find(e=>e.kind==='mode')?.text;
+  let description=mode;
+  if(Array.isArray(run?.models)&&run.models.length===2&&run.models.every(name=>typeof name==='string')){
+    const [a,b]=run.models;
+    const agents=a===b?'Both agents · '+a:'Practice · '+a+'  /  Insurer · '+b;
+    const staff=Array.isArray(run.reviewers)?run.reviewers.flatMap((name,i)=>name&&sides[i]?[sides[i]+' reviewer · '+(name==='person'?'human':'simulated')]:[]):[];
+    description=[agents,...staff].join('   /   ');
+  }else if(run?.mode==='scripted')description='Scripted exercise · no model calls';
+  return <div className="run-info">
+    <span id="mode">{typeof run?.transport==='string'&&description!==mode?'A2A over '+run.transport+' · ':''}{description}</span>
+    <div id="discovery">{discovery&&<><span>{discovery.text}</span><Wire title="Agent Card" data={discovery.wire||discovery.detail}/></>}</div>
+  </div>
+}
 function Viewer(){
-  const {events,cursor,view,replay,revision}=useRun();
+  const {events,cursor,view,replay,revision,run}=useRun();
   const visible=events.slice(0,cursor);
   const {discovery,lists,messages,calls,done,summary}=project(visible);
   useLayoutEffect(()=>{
     for(const id of views)$(id).setAttribute('aria-pressed',String(view===id));
     document.body.classList.toggle('only',view==='messages');
     $('tools').textContent='Tool calls'+(calls.length?' ('+calls.length+')':'');
-    $('mode').textContent=events.find(e=>e.kind==='mode')?.text||'';
     $('end').textContent=done;
     if(replay)$('summary').textContent=summary;
   },[events,cursor,view,replay]);
@@ -154,7 +167,7 @@ function Viewer(){
     {replay&&<Playback/>}
     <div key={revision}>
       {view==='tools'?<ToolCalls calls={calls}/>:view==='queues'?<Worklists events={visible} lists={lists} replay={replay}/>:<>
-        <div id="discovery">{discovery&&<><span>{discovery.text}</span><Wire title="Agent Card" data={discovery.wire||discovery.detail}/></>}</div>
+        <RunInfo events={events} run={run} discovery={discovery}/>
         <Conversation events={visible} messages={messages} only={view==='messages'} replay={replay}/>
       </>}
     </div>
@@ -219,7 +232,7 @@ window.renderPrivateRecord=(node,value)=>{
 window.describeScenario=(scenario,config)=>flushSync(()=>definition.render(<Definition scenario={scenario} config={config}/>));
 window.resetEvents=()=>state().reset();
 window.showEvent=event=>state().append(event);
-window.finishRecording=file=>state().load(file.events);
+window.finishRecording=file=>state().load(file);
 
 if($('archive')){
   const library=JSON.parse($('archive').textContent);
@@ -232,12 +245,15 @@ if($('archive')){
     $('problem').textContent='';
     $('recordTitle').textContent=file.scenario?.title||title;
     $('description').textContent=description||file.scenario?.brief||'Earlier event log. Only the events captured in the original run are available.';
-    $('recordDate').textContent=file.run?[file.run.mode,new Date(file.createdAt).toLocaleString()].filter(v=>typeof v==='string').join(' · '):'Earlier recording';
+    const recorded=new Date(file.createdAt);
+    const kind=file.run?.mode==='live'?'Live recording':file.run?.mode==='scripted'?'Guided exercise':'Recording';
+    $('recordDate').textContent=Number.isNaN(recorded.getTime())?kind:kind+' · '+recorded.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+    $('recordDate').title=Number.isNaN(recorded.getTime())?'':recorded.toLocaleString();
     $('export').hidden=false;
     $('results').hidden=false;
     $('snapshotLink').hidden=!file.scenario;
     definition.render(file.scenario?<Definition scenario={file.scenario} archive/>:null);
-    state().reset();state().load(file.events);
+    state().reset();state().load(file);
   }
   select.onchange=()=>{
     const entry=library.find(e=>e.id===select.value);
