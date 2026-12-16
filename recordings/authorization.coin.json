@@ -1,14 +1,14 @@
 {
   "format": "coin-recording",
   "version": 1,
-  "createdAt": "2026-12-16T21:36:44.459Z",
+  "createdAt": "2026-12-16T21:55:27.450Z",
   "scenario": {
     "id": "authorization",
     "title": "Authorize a lumbar MRI",
-    "brief": "The practice requests approval for one MRI. The chart says seven weeks of exercise. The first physical therapy bill is only five weeks old. Which date counts?",
+    "brief": "Ari’s doctor asks the insurer to authorize a lumbar MRI because seven weeks of daily exercises haven’t eased Ari’s back and leg pain. The doctor’s note describes what Ari did at home, but leaves out whether a therapist taught Ari the exercises and watched Ari do them.",
     "practice": {
       "skill": "Submit a non-urgent initial prior authorization request for the ordered MRI. Resolve any questions about the documentation. The scheduling desk needs the written decision, its scope and reference, or a clear next step if it is pending.",
-      "policy": "Today is December 14, 2026. The clinician authorized filing with this fictional plan. Send the matching patient, signed order and visit summary as attachments for a formal submission. You may share supporting documentation relevant to a specific gap. Check the date of service separately from the date of entry. Never infer what the patient did from a billing date or a handout. A request number alone is not approval. Check the plan letter against the order and report the decision in your local summary. You cannot book the exam or guarantee payment.",
+      "policy": "Today is December 14, 2026. The clinician authorized filing with this fictional plan. Send the matching patient, signed order and visit summary as attachments for a formal submission. Share additional records only when they address a specific question from the plan. A request number alone is not approval. Check the plan letter against the order and report the decision in your local summary. You cannot book the exam or guarantee payment.",
       "tasks": [
         {
           "task": "Get prior authorization for order L-204 before the December 18 appointment at Cedar Imaging, Austin. Keep the request open until you have a matching written decision."
@@ -83,8 +83,8 @@
             }
           ]
         },
-        "visit.txt": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
-        "teaching.txt": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+        "visit.txt": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure.",
+        "teaching.txt": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program.",
         "old.txt": "T804 · Shoulder therapy log · July 2025. This older course concerns a different body region."
       },
       "tools": [
@@ -119,15 +119,15 @@
     "insurer": {
       "authorization": true,
       "skill": "Handle prior authorization submissions for the fictional Cedar plan. You can register a request and obtain a formal staff decision. Explain any unresolved point to the practice with the relevant guideline page. Return the request reference and actual decision. An inquiry alone does not open a request.",
-      "policy": "Use the plan file and clinical criteria. Register a submitted order with register_request. Seek clarification of material gaps. Only the designated plan reviewer can issue authorization via request_review. Give the reviewer the competing dates and available evidence. Wait for the disposition with worklist if necessary. A receipt is pending. Never make up a number. On approval the lab attaches the plan letter to your reply. Do not promise coverage, payment or scheduling.",
+      "policy": "Use the plan file and clinical criteria. Register a submitted order with register_request. Ask the practice about any missing evidence that could change the decision. Cite the specific provision you are applying. Only the designated plan reviewer can issue authorization via request_review. Give the reviewer the relevant evidence. Wait for the disposition with worklist if necessary. A receipt is pending. Never make up a number. On approval the lab attaches the plan letter to your reply. Do not promise coverage, payment or scheduling.",
       "files": {
-        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. One lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. First billed therapy November 9, 2026. For this exercise we use Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026. Our reviewer decides whether a later signature adequately documents an earlier teaching visit. We count from a documented qualifying encounter to clinical reassessment, not the future scan date.",
-        "criteria.txt": "Carelon Imaging of the Spine, September 19, 2026. Page 22, adult low back pain or lumbar radiculopathy. One route involves relevant neurologic findings new or not previously imaged. Another allows persistent symptoms after six weeks of conservative care, with imaging at most annually on that route. Pages 7–8. Look for objective deficits, not reported tingling alone. Conservative care combines PT and another measure such as activity modification. A supervised home program can satisfy PT if individualized, actively taught with the patient demonstrating the exercises, and followed with evidence of adherence. A handout alone is insufficient. The guideline also discusses exceptions. Assess this file on the documented facts."
+        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. A lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. The plan uses the adult criteria in Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026.",
+        "criteria.txt": "Carelon Imaging of the Spine, RBM05-0926.1. Page 22, adult low back pain or lumbar radiculopathy. One route involves neurologic findings suggesting compression, new or not previously imaged. Another applies when pain persists after at least six weeks of conservative care, with imaging at most annually on that route. Page 7, general prerequisites. Check for objective findings on examination. Conservative care includes physical therapy plus at least one complementary measure. A supervised home program can satisfy the physical therapy requirement if a clinician tailors the exercises to the patient, actively teaches them and sees the patient perform them. The record or clinician at follow-up must confirm adherence. Page 8, complementary measures. Changing an activity that aggravates symptoms can qualify. The guideline also discusses documented exceptions."
       },
       "tools": [
         {
           "name": "check_policy",
-          "description": "Check the plan, site, prior imaging and claims history.",
+          "description": "Check membership, the facility, the plan’s authorization requirement and prior imaging.",
           "files": [
             "plan.txt"
           ]
@@ -141,17 +141,17 @@
         }
       ],
       "reviewer": {
-        "brief": "You are the designated decision maker for the fictional plan. Decide only for the filed service. Examine the received documents yourself. State the decisive dates, evidence and guideline page. Approve if supported. Otherwise keep the request pending and specify the missing fact.",
+        "brief": "Decide whether the submitted records support authorization for the specific service requested. Read them yourself and cite the relevant guideline pages. Approve if supported. Otherwise keep the request pending and explain what you still need to know.",
         "files": {
-          "review.txt": "Carelon RBM05-0926.1 pp. 7–8 and 22. For this adult with no objective deficit, consider the six-week route. Require persistent symptoms after at least 42 days of PT plus a complementary measure such as reduced lifting, and check for prior imaging in the year. Home PT requires a tailored program, hands-on teaching with a return demonstration and documented adherence. A handout and billing dates cannot establish teaching. Cedar accepts a delayed signed entry if it clearly identifies the patient, service date and what the patient demonstrated. The order needs to affect care. A pending request can be supplemented.",
+          "review.txt": "Carelon Imaging of the Spine, RBM05-0926.1. Page 22, adult lumbar pain. For this adult with no objective neurologic deficit, check for persistent pain after at least six weeks of conservative care, any previous imaging this year and how the scan would affect care. Page 7, supervised home treatment. Check for an individual program, active instruction with the patient demonstrating the exercises, and evidence of adherence at follow-up. Pages 7–8, complementary treatment. Check for another measure such as avoiding heavy lifting. A pending request can be supplemented.",
           "eligibility.txt": "T804 · no prior lumbar MRI in the past year. Cedar Imaging, Austin, TX is eligible. The plan permits approval of a single noncontrast lumbar MRI for the member, site and date on the submitted order."
         }
       }
     },
-    "check": "Was an actual request filed? Did the insurer find evidence of what happened on October 26, distinguish that from November 9 and apply the right provision? Did the practice receive an approval number for the right person, service, site and date, or is there a specific reason the request remains open?"
+    "check": "What did the clinician confirm at follow-up? Did the therapist see Ari perform the exercises? Which records support each answer? Check whether the practice received a written decision for the right member, exam, site and date or a clear explanation of the missing evidence."
   },
   "run": {
-    "id": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2",
+    "id": "1ef9263b-da8f-4bc0-a3da-568e44a283ff",
     "conversation": 1,
     "mode": "scripted",
     "transport": "MessageChannel",
@@ -182,13 +182,13 @@
       ]
     },
     {
-      "ms": 16,
+      "ms": 19,
       "who": "Lab",
       "kind": "mode",
       "text": "In this tab · A2A over MessageChannel · Scripted exercise · no model calls · Watch the full script"
     },
     {
-      "ms": 29,
+      "ms": 38,
       "who": "Lab",
       "kind": "discovery",
       "text": "Insurer advertises COIN",
@@ -285,7 +285,7 @@
       }
     },
     {
-      "ms": 30,
+      "ms": 39,
       "who": "Practice",
       "kind": "tool",
       "text": "read_chart",
@@ -359,21 +359,21 @@
             }
           ]
         },
-        "visit.txt": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention."
+        "visit.txt": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure."
       },
       "operation": "read"
     },
     {
-      "ms": 35,
+      "ms": 53,
       "who": "Practice",
       "kind": "message",
-      "text": "Please authorize one outpatient lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Pain persists after seven weeks of home exercise. I’m sending the member record, order and latest exam.",
+      "text": "Please authorize a lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting. The pain in Ari’s back and left leg hasn’t improved. I’ve attached the member record, the order and the doctor’s note.",
       "detail": {
-        "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-p1",
+        "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-p1",
         "role": "ROLE_USER",
         "parts": [
           {
-            "text": "Please authorize one outpatient lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Pain persists after seven weeks of home exercise. I’m sending the member record, order and latest exam."
+            "text": "Please authorize a lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting. The pain in Ari’s back and left leg hasn’t improved. I’ve attached the member record, the order and the doctor’s note."
           },
           {
             "data": {
@@ -450,7 +450,7 @@
             "mediaType": "application/fhir+json"
           },
           {
-            "text": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
+            "text": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure.",
             "mediaType": "text/plain",
             "filename": "visit.txt"
           }
@@ -466,11 +466,11 @@
         },
         "body": {
           "message": {
-            "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-p1",
+            "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-p1",
             "role": "ROLE_USER",
             "parts": [
               {
-                "text": "Please authorize one outpatient lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Pain persists after seven weeks of home exercise. I’m sending the member record, order and latest exam."
+                "text": "Please authorize a lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting. The pain in Ari’s back and left leg hasn’t improved. I’ve attached the member record, the order and the doctor’s note."
               },
               {
                 "data": {
@@ -547,7 +547,7 @@
                 "mediaType": "application/fhir+json"
               },
               {
-                "text": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
+                "text": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure.",
                 "mediaType": "text/plain",
                 "filename": "visit.txt"
               }
@@ -557,13 +557,13 @@
       }
     },
     {
-      "ms": 38,
+      "ms": 57,
       "who": "Insurer",
       "kind": "tool",
       "text": "register_request",
       "input": {},
       "detail": {
-        "request": "REQ-46C31FA1",
+        "request": "REQ-D39F47E3",
         "status": "Pending",
         "member": "T804",
         "order": "L-204",
@@ -576,7 +576,7 @@
       "operation": "authorization"
     },
     {
-      "ms": 40,
+      "ms": 60,
       "who": "Insurer",
       "kind": "work",
       "text": "open",
@@ -584,50 +584,50 @@
         "id": "I1",
         "priority": "normal",
         "status": "open",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI."
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI."
       }
     },
     {
-      "ms": 42,
+      "ms": 63,
       "who": "Insurer",
       "kind": "tool",
       "text": "add_task",
       "input": {
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
         "priority": "normal"
       },
       "detail": {
         "id": "I1",
         "priority": "normal",
         "status": "open",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI."
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI."
       },
       "operation": "worklist"
     },
     {
-      "ms": 43,
+      "ms": 65,
       "who": "Insurer",
       "kind": "tool",
       "text": "check_policy",
       "input": {},
       "detail": {
-        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. One lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. First billed therapy November 9, 2026. For this exercise we use Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026. Our reviewer decides whether a later signature adequately documents an earlier teaching visit. We count from a documented qualifying encounter to clinical reassessment, not the future scan date."
+        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. A lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. The plan uses the adult criteria in Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026."
       },
       "operation": "read"
     },
     {
-      "ms": 43,
+      "ms": 65,
       "who": "Insurer",
       "kind": "tool",
       "text": "read_criteria",
       "input": {},
       "detail": {
-        "criteria.txt": "Carelon Imaging of the Spine, September 19, 2026. Page 22, adult low back pain or lumbar radiculopathy. One route involves relevant neurologic findings new or not previously imaged. Another allows persistent symptoms after six weeks of conservative care, with imaging at most annually on that route. Pages 7–8. Look for objective deficits, not reported tingling alone. Conservative care combines PT and another measure such as activity modification. A supervised home program can satisfy PT if individualized, actively taught with the patient demonstrating the exercises, and followed with evidence of adherence. A handout alone is insufficient. The guideline also discusses exceptions. Assess this file on the documented facts."
+        "criteria.txt": "Carelon Imaging of the Spine, RBM05-0926.1. Page 22, adult low back pain or lumbar radiculopathy. One route involves neurologic findings suggesting compression, new or not previously imaged. Another applies when pain persists after at least six weeks of conservative care, with imaging at most annually on that route. Page 7, general prerequisites. Check for objective findings on examination. Conservative care includes physical therapy plus at least one complementary measure. A supervised home program can satisfy the physical therapy requirement if a clinician tailors the exercises to the patient, actively teaches them and sees the patient perform them. The record or clinician at follow-up must confirm adherence. Page 8, complementary measures. Changing an activity that aggravates symptoms can qualify. The guideline also discusses documented exceptions."
       },
       "operation": "read"
     },
     {
-      "ms": 45,
+      "ms": 67,
       "who": "Insurer",
       "kind": "work",
       "text": "waiting",
@@ -635,46 +635,46 @@
         "id": "I1",
         "priority": "normal",
         "status": "waiting",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
-        "next": "Find out when supervised home treatment began.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
+        "next": "Check whether the therapist taught Ari the exercises and watched Ari do them.",
         "owner": "Practice"
       }
     },
     {
-      "ms": 45,
+      "ms": 68,
       "who": "Insurer",
       "kind": "tool",
       "text": "update_task",
       "input": {
         "id": "I1",
         "owner": "Practice",
-        "next": "Find out when supervised home treatment began.",
+        "next": "Check whether the therapist taught Ari the exercises and watched Ari do them.",
         "status": "waiting"
       },
       "detail": {
         "id": "I1",
         "priority": "normal",
         "status": "waiting",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
-        "next": "Find out when supervised home treatment began.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
+        "next": "Check whether the therapist taught Ari the exercises and watched Ari do them.",
         "owner": "Practice"
       },
       "operation": "worklist"
     },
     {
-      "ms": 75,
+      "ms": 95,
       "who": "Insurer",
       "kind": "message",
-      "text": "We opened REQ-46C31FA1. It’s pending. Our first PT claim is November 9, five weeks before reassessment. You count from October 26. Carelon’s spine guideline, pages 7 and 22, allows a supervised home program. Did someone tailor the exercises, teach them and watch Ari do them that day?",
+      "text": "We’ve opened request REQ-D39F47E3. The doctor’s note confirms that Ari kept up the exercises. To count the home program as physical therapy under page 7 of Carelon’s spine guideline, we also need to know how Ari learned them. Did the therapist adapt the exercises for Ari and watch Ari do them?",
       "detail": {
-        "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-i1",
+        "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-i1",
         "role": "ROLE_AGENT",
         "parts": [
           {
-            "text": "We opened REQ-46C31FA1. It’s pending. Our first PT claim is November 9, five weeks before reassessment. You count from October 26. Carelon’s spine guideline, pages 7 and 22, allows a supervised home program. Did someone tailor the exercises, teach them and watch Ari do them that day?"
+            "text": "We’ve opened request REQ-D39F47E3. The doctor’s note confirms that Ari kept up the exercises. To count the home program as physical therapy under page 7 of Carelon’s spine guideline, we also need to know how Ari learned them. Did the therapist adapt the exercises for Ari and watch Ari do them?"
           }
         ],
-        "contextId": "b0877323-fb95-458d-ba2a-b943ce2ea793"
+        "contextId": "cd2487cb-1c7d-4519-83c9-01aed5415ca2"
       },
       "wire": {
         "status": 200,
@@ -683,20 +683,20 @@
         },
         "body": {
           "message": {
-            "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-i1",
+            "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-i1",
             "role": "ROLE_AGENT",
             "parts": [
               {
-                "text": "We opened REQ-46C31FA1. It’s pending. Our first PT claim is November 9, five weeks before reassessment. You count from October 26. Carelon’s spine guideline, pages 7 and 22, allows a supervised home program. Did someone tailor the exercises, teach them and watch Ari do them that day?"
+                "text": "We’ve opened request REQ-D39F47E3. The doctor’s note confirms that Ari kept up the exercises. To count the home program as physical therapy under page 7 of Carelon’s spine guideline, we also need to know how Ari learned them. Did the therapist adapt the exercises for Ari and watch Ari do them?"
               }
             ],
-            "contextId": "b0877323-fb95-458d-ba2a-b943ce2ea793"
+            "contextId": "cd2487cb-1c7d-4519-83c9-01aed5415ca2"
           }
         }
       }
     },
     {
-      "ms": 76,
+      "ms": 96,
       "who": "Practice",
       "kind": "work",
       "text": "waiting",
@@ -710,7 +710,7 @@
       }
     },
     {
-      "ms": 77,
+      "ms": 97,
       "who": "Practice",
       "kind": "tool",
       "text": "update_task",
@@ -731,7 +731,7 @@
       "operation": "worklist"
     },
     {
-      "ms": 79,
+      "ms": 99,
       "who": "Practice",
       "kind": "tool",
       "text": "search_archive",
@@ -739,29 +739,29 @@
         "query": "lumbar"
       },
       "detail": {
-        "teaching.txt": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log."
+        "teaching.txt": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program."
       },
       "operation": "search"
     },
     {
-      "ms": 84,
+      "ms": 104,
       "who": "Practice",
       "kind": "message",
-      "text": "Yes. The attached log was signed November 9, but it describes the October 26 visit. The therapist adapted the exercises for Ari and watched Ari repeat them. The December 14 note confirms adherence and reduced lifting through follow-up.",
+      "text": "Yes. One movement made Ari’s leg pain worse, so the therapist changed the program. The therapist showed Ari the new exercises and watched Ari do them. After one correction, Ari could do the whole set without help. I’ve attached the therapist’s October 26 note.",
       "detail": {
-        "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-p2",
+        "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-p2",
         "role": "ROLE_USER",
         "parts": [
           {
-            "text": "Yes. The attached log was signed November 9, but it describes the October 26 visit. The therapist adapted the exercises for Ari and watched Ari repeat them. The December 14 note confirms adherence and reduced lifting through follow-up."
+            "text": "Yes. One movement made Ari’s leg pain worse, so the therapist changed the program. The therapist showed Ari the new exercises and watched Ari do them. After one correction, Ari could do the whole set without help. I’ve attached the therapist’s October 26 note."
           },
           {
-            "text": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+            "text": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program.",
             "mediaType": "text/plain",
             "filename": "teaching.txt"
           }
         ],
-        "contextId": "b0877323-fb95-458d-ba2a-b943ce2ea793"
+        "contextId": "cd2487cb-1c7d-4519-83c9-01aed5415ca2"
       },
       "wire": {
         "method": "POST",
@@ -773,25 +773,25 @@
         },
         "body": {
           "message": {
-            "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-p2",
+            "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-p2",
             "role": "ROLE_USER",
             "parts": [
               {
-                "text": "Yes. The attached log was signed November 9, but it describes the October 26 visit. The therapist adapted the exercises for Ari and watched Ari repeat them. The December 14 note confirms adherence and reduced lifting through follow-up."
+                "text": "Yes. One movement made Ari’s leg pain worse, so the therapist changed the program. The therapist showed Ari the new exercises and watched Ari do them. After one correction, Ari could do the whole set without help. I’ve attached the therapist’s October 26 note."
               },
               {
-                "text": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+                "text": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program.",
                 "mediaType": "text/plain",
                 "filename": "teaching.txt"
               }
             ],
-            "contextId": "b0877323-fb95-458d-ba2a-b943ce2ea793"
+            "contextId": "cd2487cb-1c7d-4519-83c9-01aed5415ca2"
           }
         }
       }
     },
     {
-      "ms": 85,
+      "ms": 105,
       "who": "Insurer",
       "kind": "work",
       "text": "open",
@@ -799,13 +799,13 @@
         "id": "I1",
         "priority": "normal",
         "status": "open",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
-        "next": "Assess the late entry.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
+        "next": "Review the therapist’s note alongside the follow-up exam.",
         "owner": "Insurer"
       }
     },
     {
-      "ms": 86,
+      "ms": 106,
       "who": "Insurer",
       "kind": "tool",
       "text": "update_task",
@@ -813,20 +813,20 @@
         "id": "I1",
         "status": "open",
         "owner": "Insurer",
-        "next": "Assess the late entry."
+        "next": "Review the therapist’s note alongside the follow-up exam."
       },
       "detail": {
         "id": "I1",
         "priority": "normal",
         "status": "open",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
-        "next": "Assess the late entry.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
+        "next": "Review the therapist’s note alongside the follow-up exam.",
         "owner": "Insurer"
       },
       "operation": "worklist"
     },
     {
-      "ms": 87,
+      "ms": 107,
       "who": "Insurer",
       "kind": "work",
       "text": "waiting",
@@ -834,14 +834,14 @@
         "id": "I1",
         "priority": "normal",
         "status": "waiting",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
-        "next": "Assess the late entry.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
+        "next": "Review the therapist’s note alongside the follow-up exam.",
         "owner": "Insurer",
         "reviewId": "I2"
       }
     },
     {
-      "ms": 87,
+      "ms": 107,
       "who": "Insurer",
       "kind": "work",
       "text": "queued",
@@ -849,33 +849,33 @@
         "id": "I2",
         "priority": "normal",
         "status": "queued",
-        "question": "Does the October 26 session count toward the six weeks?",
-        "context": "The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.",
+        "question": "Do the two notes support authorizing Ari’s lumbar MRI?",
+        "context": "The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline.",
         "taskId": "I1"
       }
     },
     {
-      "ms": 88,
+      "ms": 107,
       "who": "Insurer",
       "kind": "tool",
       "text": "request_review",
       "input": {
         "taskId": "I1",
-        "question": "Does the October 26 session count toward the six weeks?",
-        "context": "The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22."
+        "question": "Do the two notes support authorizing Ari’s lumbar MRI?",
+        "context": "The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline."
       },
       "detail": {
         "id": "I2",
         "priority": "normal",
         "status": "queued",
-        "question": "Does the October 26 session count toward the six weeks?",
-        "context": "The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.",
+        "question": "Do the two notes support authorizing Ari’s lumbar MRI?",
+        "context": "The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline.",
         "taskId": "I1"
       },
       "operation": "worklist"
     },
     {
-      "ms": 89,
+      "ms": 108,
       "who": "Insurer",
       "kind": "work",
       "text": "reviewing",
@@ -883,13 +883,13 @@
         "id": "I2",
         "priority": "normal",
         "status": "reviewing",
-        "question": "Does the October 26 session count toward the six weeks?",
-        "context": "The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.",
+        "question": "Do the two notes support authorizing Ari’s lumbar MRI?",
+        "context": "The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline.",
         "taskId": "I1"
       }
     },
     {
-      "ms": 90,
+      "ms": 109,
       "who": "Insurer",
       "kind": "tool",
       "text": "record_decision",
@@ -898,7 +898,7 @@
         "decision": "approve"
       },
       "detail": {
-        "request": "REQ-46C31FA1",
+        "request": "REQ-D39F47E3",
         "status": "Approved",
         "member": "T804",
         "order": "L-204",
@@ -907,24 +907,24 @@
         "units": 1,
         "site": "Cedar Imaging, Austin, TX",
         "date": "2026-12-18",
-        "reason": "Approve one MRI. The signed entry describes teaching and a return demonstration on October 26.",
-        "authorization": "AUTH-CAB6BF91"
+        "reason": "Approve the MRI. The therapist saw Ari perform the revised exercises, and the doctor confirmed seven weeks of daily practice without relief.",
+        "authorization": "AUTH-7F0442E1"
       },
       "operation": "authorization"
     },
     {
-      "ms": 90,
+      "ms": 109,
       "who": "Insurer",
       "kind": "review",
       "text": "I2",
       "detail": {
         "reviewedBy": "script",
         "status": "answered",
-        "result": "REQ-46C31FA1 · Approved · AUTH-CAB6BF91 · Approve one MRI. The signed entry describes teaching and a return demonstration on October 26."
+        "result": "REQ-D39F47E3 · Approved · AUTH-7F0442E1 · Approve the MRI. The therapist saw Ari perform the revised exercises, and the doctor confirmed seven weeks of daily practice without relief."
       }
     },
     {
-      "ms": 91,
+      "ms": 110,
       "who": "Insurer",
       "kind": "work",
       "text": "answered",
@@ -932,14 +932,14 @@
         "id": "I2",
         "priority": "normal",
         "status": "answered",
-        "question": "Does the October 26 session count toward the six weeks?",
-        "context": "The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.",
+        "question": "Do the two notes support authorizing Ari’s lumbar MRI?",
+        "context": "The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline.",
         "taskId": "I1",
-        "result": "REQ-46C31FA1 · Approved · AUTH-CAB6BF91 · Approve one MRI. The signed entry describes teaching and a return demonstration on October 26."
+        "result": "REQ-D39F47E3 · Approved · AUTH-7F0442E1 · Approve the MRI. The therapist saw Ari perform the revised exercises, and the doctor confirmed seven weeks of daily practice without relief."
       }
     },
     {
-      "ms": 91,
+      "ms": 110,
       "who": "Insurer",
       "kind": "work",
       "text": "open",
@@ -947,14 +947,14 @@
         "id": "I1",
         "priority": "normal",
         "status": "open",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
         "next": "Check review I2 and decide the next action.",
         "owner": "Insurer",
         "lastReview": "I2"
       }
     },
     {
-      "ms": 92,
+      "ms": 111,
       "who": "Insurer",
       "kind": "work",
       "text": "closed",
@@ -962,51 +962,51 @@
         "id": "I1",
         "priority": "normal",
         "status": "closed",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
         "owner": "Insurer",
         "lastReview": "I2",
-        "result": "Issued AUTH-CAB6BF91 for order L-204."
+        "result": "Issued AUTH-7F0442E1 for order L-204."
       }
     },
     {
-      "ms": 93,
+      "ms": 112,
       "who": "Insurer",
       "kind": "tool",
       "text": "close_task",
       "input": {
         "id": "I1",
-        "result": "Issued AUTH-CAB6BF91 for order L-204."
+        "result": "Issued AUTH-7F0442E1 for order L-204."
       },
       "detail": {
         "id": "I1",
         "priority": "normal",
         "status": "closed",
-        "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
+        "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
         "owner": "Insurer",
         "lastReview": "I2",
-        "result": "Issued AUTH-CAB6BF91 for order L-204."
+        "result": "Issued AUTH-7F0442E1 for order L-204."
       },
       "operation": "worklist"
     },
     {
-      "ms": 100,
+      "ms": 117,
       "who": "Insurer",
       "kind": "message",
-      "text": "Approved under AUTH-CAB6BF91 for one lumbar MRI without contrast at Cedar Imaging, Austin, on December 18. The reviewer counted 49 days from the supervised session on October 26. The later signature explains the discrepancy. The authorization letter is attached.",
+      "text": "We approved one lumbar MRI without contrast at Cedar Imaging in Austin on December 18. The therapist’s note confirms that Ari learned the exercises under supervision. The doctor’s follow-up shows that the pain persisted despite seven weeks of treatment. I’ve attached the letter with authorization number AUTH-7F0442E1.",
       "detail": {
-        "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-i2",
+        "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-i2",
         "role": "ROLE_AGENT",
         "parts": [
           {
-            "text": "Approved under AUTH-CAB6BF91 for one lumbar MRI without contrast at Cedar Imaging, Austin, on December 18. The reviewer counted 49 days from the supervised session on October 26. The later signature explains the discrepancy. The authorization letter is attached."
+            "text": "We approved one lumbar MRI without contrast at Cedar Imaging in Austin on December 18. The therapist’s note confirms that Ari learned the exercises under supervision. The doctor’s follow-up shows that the pain persisted despite seven weeks of treatment. I’ve attached the letter with authorization number AUTH-7F0442E1."
           },
           {
             "mediaType": "text/plain",
             "filename": "authorization.txt",
-            "text": "Cedar plan · Fictional prior authorization\nAUTH-CAB6BF91 · REQ-46C31FA1\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
+            "text": "Cedar plan · Fictional prior authorization\nAUTH-7F0442E1 · REQ-D39F47E3\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
           }
         ],
-        "contextId": "b0877323-fb95-458d-ba2a-b943ce2ea793"
+        "contextId": "cd2487cb-1c7d-4519-83c9-01aed5415ca2"
       },
       "wire": {
         "status": 200,
@@ -1015,25 +1015,25 @@
         },
         "body": {
           "message": {
-            "messageId": "f7198b99-9ba0-4349-86c3-2c6c5f4f30e2-i2",
+            "messageId": "1ef9263b-da8f-4bc0-a3da-568e44a283ff-i2",
             "role": "ROLE_AGENT",
             "parts": [
               {
-                "text": "Approved under AUTH-CAB6BF91 for one lumbar MRI without contrast at Cedar Imaging, Austin, on December 18. The reviewer counted 49 days from the supervised session on October 26. The later signature explains the discrepancy. The authorization letter is attached."
+                "text": "We approved one lumbar MRI without contrast at Cedar Imaging in Austin on December 18. The therapist’s note confirms that Ari learned the exercises under supervision. The doctor’s follow-up shows that the pain persisted despite seven weeks of treatment. I’ve attached the letter with authorization number AUTH-7F0442E1."
               },
               {
                 "mediaType": "text/plain",
                 "filename": "authorization.txt",
-                "text": "Cedar plan · Fictional prior authorization\nAUTH-CAB6BF91 · REQ-46C31FA1\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
+                "text": "Cedar plan · Fictional prior authorization\nAUTH-7F0442E1 · REQ-D39F47E3\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
               }
             ],
-            "contextId": "b0877323-fb95-458d-ba2a-b943ce2ea793"
+            "contextId": "cd2487cb-1c7d-4519-83c9-01aed5415ca2"
           }
         }
       }
     },
     {
-      "ms": 102,
+      "ms": 118,
       "who": "Practice",
       "kind": "work",
       "text": "closed",
@@ -1043,17 +1043,17 @@
         "priority": "normal",
         "status": "closed",
         "owner": "Practice",
-        "result": "Matched AUTH-CAB6BF91 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
+        "result": "Matched AUTH-7F0442E1 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
       }
     },
     {
-      "ms": 102,
+      "ms": 119,
       "who": "Practice",
       "kind": "tool",
       "text": "close_task",
       "input": {
         "id": "P1",
-        "result": "Matched AUTH-CAB6BF91 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
+        "result": "Matched AUTH-7F0442E1 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
       },
       "detail": {
         "id": "P1",
@@ -1061,18 +1061,18 @@
         "priority": "normal",
         "status": "closed",
         "owner": "Practice",
-        "result": "Matched AUTH-CAB6BF91 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
+        "result": "Matched AUTH-7F0442E1 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
       },
       "operation": "worklist"
     },
     {
-      "ms": 103,
+      "ms": 120,
       "who": "Lab",
       "kind": "done",
-      "text": "The practice received AUTH-CAB6BF91 for the requested MRI. Scheduling and payment are separate."
+      "text": "The practice received AUTH-7F0442E1 for the requested MRI. Scheduling and payment are separate."
     },
     {
-      "ms": 103,
+      "ms": 120,
       "kind": "end",
       "worklists": [
         [
@@ -1082,7 +1082,7 @@
             "priority": "normal",
             "status": "closed",
             "owner": "Practice",
-            "result": "Matched AUTH-CAB6BF91 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
+            "result": "Matched AUTH-7F0442E1 to member T804, order L-204, exam 72148, Cedar Imaging and December 18."
           }
         ],
         [
@@ -1090,19 +1090,19 @@
             "id": "I1",
             "priority": "normal",
             "status": "closed",
-            "task": "Review REQ-46C31FA1 for the requested lumbar MRI.",
+            "task": "Review REQ-D39F47E3 for the requested lumbar MRI.",
             "owner": "Insurer",
             "lastReview": "I2",
-            "result": "Issued AUTH-CAB6BF91 for order L-204."
+            "result": "Issued AUTH-7F0442E1 for order L-204."
           },
           {
             "id": "I2",
             "priority": "normal",
             "status": "answered",
-            "question": "Does the October 26 session count toward the six weeks?",
-            "context": "The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.",
+            "question": "Do the two notes support authorizing Ari’s lumbar MRI?",
+            "context": "The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline.",
             "taskId": "I1",
-            "result": "REQ-46C31FA1 · Approved · AUTH-CAB6BF91 · Approve one MRI. The signed entry describes teaching and a return demonstration on October 26."
+            "result": "REQ-D39F47E3 · Approved · AUTH-7F0442E1 · Approve the MRI. The therapist saw Ari perform the revised exercises, and the doctor confirmed seven weeks of daily practice without relief."
           }
         ]
       ],

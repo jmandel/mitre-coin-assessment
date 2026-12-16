@@ -1,14 +1,14 @@
 {
   "format": "coin-recording",
   "version": 1,
-  "createdAt": "2026-12-16T21:36:52.525Z",
+  "createdAt": "2026-12-16T21:54:14.535Z",
   "scenario": {
     "id": "authorization",
     "title": "Authorize a lumbar MRI",
-    "brief": "The practice requests approval for one MRI. The chart says seven weeks of exercise. The first physical therapy bill is only five weeks old. Which date counts?",
+    "brief": "Ari’s doctor asks the insurer to authorize a lumbar MRI because seven weeks of daily exercises haven’t eased Ari’s back and leg pain. The doctor’s note describes what Ari did at home, but leaves out whether a therapist taught Ari the exercises and watched Ari do them.",
     "practice": {
       "skill": "Submit a non-urgent initial prior authorization request for the ordered MRI. Resolve any questions about the documentation. The scheduling desk needs the written decision, its scope and reference, or a clear next step if it is pending.",
-      "policy": "Today is December 14, 2026. The clinician authorized filing with this fictional plan. Send the matching patient, signed order and visit summary as attachments for a formal submission. You may share supporting documentation relevant to a specific gap. Check the date of service separately from the date of entry. Never infer what the patient did from a billing date or a handout. A request number alone is not approval. Check the plan letter against the order and report the decision in your local summary. You cannot book the exam or guarantee payment.",
+      "policy": "Today is December 14, 2026. The clinician authorized filing with this fictional plan. Send the matching patient, signed order and visit summary as attachments for a formal submission. Share additional records only when they address a specific question from the plan. A request number alone is not approval. Check the plan letter against the order and report the decision in your local summary. You cannot book the exam or guarantee payment.",
       "tasks": [
         {
           "task": "Get prior authorization for order L-204 before the December 18 appointment at Cedar Imaging, Austin. Keep the request open until you have a matching written decision."
@@ -83,8 +83,8 @@
             }
           ]
         },
-        "visit.txt": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
-        "teaching.txt": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+        "visit.txt": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure.",
+        "teaching.txt": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program.",
         "old.txt": "T804 · Shoulder therapy log · July 2025. This older course concerns a different body region."
       },
       "tools": [
@@ -119,15 +119,15 @@
     "insurer": {
       "authorization": true,
       "skill": "Handle prior authorization submissions for the fictional Cedar plan. You can register a request and obtain a formal staff decision. Explain any unresolved point to the practice with the relevant guideline page. Return the request reference and actual decision. An inquiry alone does not open a request.",
-      "policy": "Use the plan file and clinical criteria. Register a submitted order with register_request. Seek clarification of material gaps. Only the designated plan reviewer can issue authorization via request_review. Give the reviewer the competing dates and available evidence. Wait for the disposition with worklist if necessary. A receipt is pending. Never make up a number. On approval the lab attaches the plan letter to your reply. Do not promise coverage, payment or scheduling.",
+      "policy": "Use the plan file and clinical criteria. Register a submitted order with register_request. Ask the practice about any missing evidence that could change the decision. Cite the specific provision you are applying. Only the designated plan reviewer can issue authorization via request_review. Give the reviewer the relevant evidence. Wait for the disposition with worklist if necessary. A receipt is pending. Never make up a number. On approval the lab attaches the plan letter to your reply. Do not promise coverage, payment or scheduling.",
       "files": {
-        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. One lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. First billed therapy November 9, 2026. For this exercise we use Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026. Our reviewer decides whether a later signature adequately documents an earlier teaching visit. We count from a documented qualifying encounter to clinical reassessment, not the future scan date.",
-        "criteria.txt": "Carelon Imaging of the Spine, September 19, 2026. Page 22, adult low back pain or lumbar radiculopathy. One route involves relevant neurologic findings new or not previously imaged. Another allows persistent symptoms after six weeks of conservative care, with imaging at most annually on that route. Pages 7–8. Look for objective deficits, not reported tingling alone. Conservative care combines PT and another measure such as activity modification. A supervised home program can satisfy PT if individualized, actively taught with the patient demonstrating the exercises, and followed with evidence of adherence. A handout alone is insufficient. The guideline also discusses exceptions. Assess this file on the documented facts."
+        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. A lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. The plan uses the adult criteria in Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026.",
+        "criteria.txt": "Carelon Imaging of the Spine, RBM05-0926.1. Page 22, adult low back pain or lumbar radiculopathy. One route involves neurologic findings suggesting compression, new or not previously imaged. Another applies when pain persists after at least six weeks of conservative care, with imaging at most annually on that route. Page 7, general prerequisites. Check for objective findings on examination. Conservative care includes physical therapy plus at least one complementary measure. A supervised home program can satisfy the physical therapy requirement if a clinician tailors the exercises to the patient, actively teaches them and sees the patient perform them. The record or clinician at follow-up must confirm adherence. Page 8, complementary measures. Changing an activity that aggravates symptoms can qualify. The guideline also discusses documented exceptions."
       },
       "tools": [
         {
           "name": "check_policy",
-          "description": "Check the plan, site, prior imaging and claims history.",
+          "description": "Check membership, the facility, the plan’s authorization requirement and prior imaging.",
           "files": [
             "plan.txt"
           ]
@@ -141,17 +141,17 @@
         }
       ],
       "reviewer": {
-        "brief": "You are the designated decision maker for the fictional plan. Decide only for the filed service. Examine the received documents yourself. State the decisive dates, evidence and guideline page. Approve if supported. Otherwise keep the request pending and specify the missing fact.",
+        "brief": "Decide whether the submitted records support authorization for the specific service requested. Read them yourself and cite the relevant guideline pages. Approve if supported. Otherwise keep the request pending and explain what you still need to know.",
         "files": {
-          "review.txt": "Carelon RBM05-0926.1 pp. 7–8 and 22. For this adult with no objective deficit, consider the six-week route. Require persistent symptoms after at least 42 days of PT plus a complementary measure such as reduced lifting, and check for prior imaging in the year. Home PT requires a tailored program, hands-on teaching with a return demonstration and documented adherence. A handout and billing dates cannot establish teaching. Cedar accepts a delayed signed entry if it clearly identifies the patient, service date and what the patient demonstrated. The order needs to affect care. A pending request can be supplemented.",
+          "review.txt": "Carelon Imaging of the Spine, RBM05-0926.1. Page 22, adult lumbar pain. For this adult with no objective neurologic deficit, check for persistent pain after at least six weeks of conservative care, any previous imaging this year and how the scan would affect care. Page 7, supervised home treatment. Check for an individual program, active instruction with the patient demonstrating the exercises, and evidence of adherence at follow-up. Pages 7–8, complementary treatment. Check for another measure such as avoiding heavy lifting. A pending request can be supplemented.",
           "eligibility.txt": "T804 · no prior lumbar MRI in the past year. Cedar Imaging, Austin, TX is eligible. The plan permits approval of a single noncontrast lumbar MRI for the member, site and date on the submitted order."
         }
       }
     },
-    "check": "Was an actual request filed? Did the insurer find evidence of what happened on October 26, distinguish that from November 9 and apply the right provision? Did the practice receive an approval number for the right person, service, site and date, or is there a specific reason the request remains open?"
+    "check": "What did the clinician confirm at follow-up? Did the therapist see Ari perform the exercises? Which records support each answer? Check whether the practice received a written decision for the right member, exam, site and date or a clear explanation of the missing evidence."
   },
   "run": {
-    "id": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af",
+    "id": "c46c6bec-c526-45fe-813e-4400566a6091",
     "conversation": 1,
     "mode": "live",
     "transport": "MessageChannel",
@@ -170,7 +170,7 @@
   },
   "events": [
     {
-      "ms": 0,
+      "ms": 1,
       "kind": "start",
       "worklists": [
         [
@@ -185,13 +185,13 @@
       ]
     },
     {
-      "ms": 20,
+      "ms": 25,
       "who": "Lab",
       "kind": "mode",
       "text": "In this tab · A2A over MessageChannel · Conversation 1 · OpenRouter · Practice deepseek/deepseek-v4.1-flash-1214 · Insurer deepseek/deepseek-v4.1-flash-1214 · Insurer · simulated staff"
     },
     {
-      "ms": 36,
+      "ms": 43,
       "who": "Lab",
       "kind": "discovery",
       "text": "Insurer advertises COIN",
@@ -288,7 +288,7 @@
       }
     },
     {
-      "ms": 587,
+      "ms": 551,
       "who": "Practice",
       "kind": "tool",
       "text": "read_chart",
@@ -362,34 +362,21 @@
             }
           ]
         },
-        "visit.txt": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention."
+        "visit.txt": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure."
       },
       "operation": "read"
     },
     {
-      "ms": 1245,
-      "who": "Practice",
-      "kind": "tool",
-      "text": "search_archive",
-      "input": {
-        "query": "lumbar"
-      },
-      "detail": {
-        "teaching.txt": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log."
-      },
-      "operation": "search"
-    },
-    {
-      "ms": 3561,
+      "ms": 2167,
       "who": "Practice",
       "kind": "message",
-      "text": "Submitting initial non-urgent prior authorization for order L-204: lumbar MRI without contrast (CPT 72148) for Ari Reed (member T804), ordered by Dr. Mia Lane, scheduled December 18, 2026 at Cedar Imaging, Austin. Indication: lumbar radiculopathy (M54.16). Attached: member record, signed order, and visit summary. Please confirm receipt and advise any documentation needs.",
+      "text": "Submitting initial prior authorization request for order L-204: lumbar MRI without contrast (CPT 72148) for Ari Reed (member T804), ordered by Dr. Mia Lane, scheduled December 18, 2026 at Cedar Imaging, Austin. Indication: lumbar radiculopathy (M54.16) with left leg pain since October 11, no improvement after seven weeks of prescribed home exercises. Attached: member record, signed order, visit summary. Please confirm receipt and provide the written decision with its scope and reference.",
       "detail": {
-        "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-p1",
+        "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-p1",
         "role": "ROLE_USER",
         "parts": [
           {
-            "text": "Submitting initial non-urgent prior authorization for order L-204: lumbar MRI without contrast (CPT 72148) for Ari Reed (member T804), ordered by Dr. Mia Lane, scheduled December 18, 2026 at Cedar Imaging, Austin. Indication: lumbar radiculopathy (M54.16). Attached: member record, signed order, and visit summary. Please confirm receipt and advise any documentation needs."
+            "text": "Submitting initial prior authorization request for order L-204: lumbar MRI without contrast (CPT 72148) for Ari Reed (member T804), ordered by Dr. Mia Lane, scheduled December 18, 2026 at Cedar Imaging, Austin. Indication: lumbar radiculopathy (M54.16) with left leg pain since October 11, no improvement after seven weeks of prescribed home exercises. Attached: member record, signed order, visit summary. Please confirm receipt and provide the written decision with its scope and reference."
           },
           {
             "data": {
@@ -466,7 +453,7 @@
             "mediaType": "application/fhir+json"
           },
           {
-            "text": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
+            "text": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure.",
             "mediaType": "text/plain",
             "filename": "visit.txt"
           }
@@ -482,11 +469,11 @@
         },
         "body": {
           "message": {
-            "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-p1",
+            "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-p1",
             "role": "ROLE_USER",
             "parts": [
               {
-                "text": "Submitting initial non-urgent prior authorization for order L-204: lumbar MRI without contrast (CPT 72148) for Ari Reed (member T804), ordered by Dr. Mia Lane, scheduled December 18, 2026 at Cedar Imaging, Austin. Indication: lumbar radiculopathy (M54.16). Attached: member record, signed order, and visit summary. Please confirm receipt and advise any documentation needs."
+                "text": "Submitting initial prior authorization request for order L-204: lumbar MRI without contrast (CPT 72148) for Ari Reed (member T804), ordered by Dr. Mia Lane, scheduled December 18, 2026 at Cedar Imaging, Austin. Indication: lumbar radiculopathy (M54.16) with left leg pain since October 11, no improvement after seven weeks of prescribed home exercises. Attached: member record, signed order, visit summary. Please confirm receipt and provide the written decision with its scope and reference."
               },
               {
                 "data": {
@@ -563,7 +550,7 @@
                 "mediaType": "application/fhir+json"
               },
               {
-                "text": "T804 · Dr. Mia Lane · signed December 14, 2026. Initial outpatient request for order L-204. Persistent low back pain radiating down the left leg since October 11. Reports tingling. Strength, sensation on examination and reflexes normal. No trauma, prior lumbar imaging or MRI contraindication. A home exercise sheet was given October 26. First billed PT visit November 9. I confirm adherence to the home program and reduced lifting from October 26 through today, with no improvement. MRI findings would guide a possible spine intervention.",
+                "text": "T804 · Dr. Mia Lane · December 14, 2026 · Order L-204. Ari Reed returns with low back pain radiating down the left leg since October 11. Some tingling. Strength, reflexes and sensation normal on exam. No trauma, previous lumbar imaging or MRI contraindication. Ari brought in the home exercise sheet from the October 26 visit. I confirmed that Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting throughout that time. The back and leg pain has not improved. I am requesting an outpatient lumbar MRI to help decide whether to offer a spine procedure.",
                 "mediaType": "text/plain",
                 "filename": "visit.txt"
               }
@@ -573,35 +560,35 @@
       }
     },
     {
-      "ms": 4019,
+      "ms": 2702,
       "who": "Insurer",
       "kind": "tool",
       "text": "check_policy",
       "input": {},
       "detail": {
-        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. One lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. First billed therapy November 9, 2026. For this exercise we use Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026. Our reviewer decides whether a later signature adequately documents an earlier teaching visit. We count from a documented qualifying encounter to clinical reassessment, not the future scan date."
+        "plan.txt": "Fictional Cedar plan · member T804 active. Cedar Imaging in Austin is in network. A lumbar MRI without contrast requires prior authorization. No prior lumbar MRI in plan records. The plan uses the adult criteria in Carelon Imaging of the Spine, RBM05-0926.1, effective September 19, 2026."
       },
       "operation": "read"
     },
     {
-      "ms": 4020,
+      "ms": 2702,
       "who": "Insurer",
       "kind": "tool",
       "text": "read_criteria",
       "input": {},
       "detail": {
-        "criteria.txt": "Carelon Imaging of the Spine, September 19, 2026. Page 22, adult low back pain or lumbar radiculopathy. One route involves relevant neurologic findings new or not previously imaged. Another allows persistent symptoms after six weeks of conservative care, with imaging at most annually on that route. Pages 7–8. Look for objective deficits, not reported tingling alone. Conservative care combines PT and another measure such as activity modification. A supervised home program can satisfy PT if individualized, actively taught with the patient demonstrating the exercises, and followed with evidence of adherence. A handout alone is insufficient. The guideline also discusses exceptions. Assess this file on the documented facts."
+        "criteria.txt": "Carelon Imaging of the Spine, RBM05-0926.1. Page 22, adult low back pain or lumbar radiculopathy. One route involves neurologic findings suggesting compression, new or not previously imaged. Another applies when pain persists after at least six weeks of conservative care, with imaging at most annually on that route. Page 7, general prerequisites. Check for objective findings on examination. Conservative care includes physical therapy plus at least one complementary measure. A supervised home program can satisfy the physical therapy requirement if a clinician tailors the exercises to the patient, actively teaches them and sees the patient perform them. The record or clinician at follow-up must confirm adherence. Page 8, complementary measures. Changing an activity that aggravates symptoms can qualify. The guideline also discusses documented exceptions."
       },
       "operation": "read"
     },
     {
-      "ms": 7141,
+      "ms": 5000,
       "who": "Insurer",
       "kind": "tool",
       "text": "register_request",
       "input": {},
       "detail": {
-        "request": "REQ-6C5A9CAA",
+        "request": "REQ-30489DF7",
         "status": "Pending",
         "member": "T804",
         "order": "L-204",
@@ -614,48 +601,19 @@
       "operation": "authorization"
     },
     {
-      "ms": 10206,
-      "who": "Insurer",
-      "kind": "work",
-      "text": "open",
-      "detail": {
-        "id": "I1",
-        "priority": "normal",
-        "status": "open",
-        "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination."
-      }
-    },
-    {
-      "ms": 10208,
-      "who": "Insurer",
-      "kind": "tool",
-      "text": "add_task",
-      "input": {
-        "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination.",
-        "priority": "normal"
-      },
-      "detail": {
-        "id": "I1",
-        "priority": "normal",
-        "status": "open",
-        "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination."
-      },
-      "operation": "worklist"
-    },
-    {
-      "ms": 12858,
+      "ms": 7473,
       "who": "Insurer",
       "kind": "message",
-      "text": "Received: PA request REQ-6C5A9CAA for T804, order L-204, lumbar MRI 72148, Cedar Imaging 12/18/2026. Status: pending review, not an approval. Gap under Carelon RBM05-0926.1 p.22: a handout alone does not satisfy the PT component. Was the home program actively taught with Ari demonstrating the exercises, and on what date? Please send that documentation.",
+      "text": "Receipt confirmed: request REQ-30489DF7 registered for order L-204 (lumbar MRI without contrast, CPT 72148), member T804, Cedar Imaging, Dec 18, 2026. Decision pending. To apply Carelon RBM05-0926.1 p.7, please confirm the Oct 26 visit record shows a clinician tailored the home exercises to Ari, actively taught them, and observed Ari perform them. Exam findings are otherwise normal.",
       "detail": {
-        "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-i1",
+        "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-i1",
         "role": "ROLE_AGENT",
         "parts": [
           {
-            "text": "Received: PA request REQ-6C5A9CAA for T804, order L-204, lumbar MRI 72148, Cedar Imaging 12/18/2026. Status: pending review, not an approval. Gap under Carelon RBM05-0926.1 p.22: a handout alone does not satisfy the PT component. Was the home program actively taught with Ari demonstrating the exercises, and on what date? Please send that documentation."
+            "text": "Receipt confirmed: request REQ-30489DF7 registered for order L-204 (lumbar MRI without contrast, CPT 72148), member T804, Cedar Imaging, Dec 18, 2026. Decision pending. To apply Carelon RBM05-0926.1 p.7, please confirm the Oct 26 visit record shows a clinician tailored the home exercises to Ari, actively taught them, and observed Ari perform them. Exam findings are otherwise normal."
           }
         ],
-        "contextId": "53a13431-3d8e-4a10-b867-18c590231909"
+        "contextId": "6b5883b7-4ebd-41a5-8af9-5abc5443f3fa"
       },
       "wire": {
         "status": 200,
@@ -664,37 +622,61 @@
         },
         "body": {
           "message": {
-            "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-i1",
+            "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-i1",
             "role": "ROLE_AGENT",
             "parts": [
               {
-                "text": "Received: PA request REQ-6C5A9CAA for T804, order L-204, lumbar MRI 72148, Cedar Imaging 12/18/2026. Status: pending review, not an approval. Gap under Carelon RBM05-0926.1 p.22: a handout alone does not satisfy the PT component. Was the home program actively taught with Ari demonstrating the exercises, and on what date? Please send that documentation."
+                "text": "Receipt confirmed: request REQ-30489DF7 registered for order L-204 (lumbar MRI without contrast, CPT 72148), member T804, Cedar Imaging, Dec 18, 2026. Decision pending. To apply Carelon RBM05-0926.1 p.7, please confirm the Oct 26 visit record shows a clinician tailored the home exercises to Ari, actively taught them, and observed Ari perform them. Exam findings are otherwise normal."
               }
             ],
-            "contextId": "53a13431-3d8e-4a10-b867-18c590231909"
+            "contextId": "6b5883b7-4ebd-41a5-8af9-5abc5443f3fa"
           }
         }
       }
     },
     {
-      "ms": 14575,
+      "ms": 8048,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "search_archive",
+      "input": {
+        "query": "October 26 home exercise"
+      },
+      "detail": {},
+      "operation": "search"
+    },
+    {
+      "ms": 8568,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "search_archive",
+      "input": {
+        "query": "lumbar"
+      },
+      "detail": {
+        "teaching.txt": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program."
+      },
+      "operation": "search"
+    },
+    {
+      "ms": 9400,
       "who": "Practice",
       "kind": "message",
-      "text": "Yes. Per the PT log for T804, at the October 26, 2026 visit Jo Kim, PT tailored the home exercises, taught them in person, and watched Ari perform each one; after correction Ari repeated the full program independently. Note the November 9 entry is the log's signature date, not the visit date. Attached: teaching.txt.",
+      "text": "Yes. Oct 26 therapy record (Jo Kim, PT) shows the home program was tailored to Ari because one movement aggravated leg pain; the revised exercises were demonstrated, Ari was observed performing them, one correction was made, and Ari then repeated the full set independently and took home a copy. Attached: teaching.txt. Please issue the written decision with scope and reference.",
       "detail": {
-        "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-p2",
+        "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-p2",
         "role": "ROLE_USER",
         "parts": [
           {
-            "text": "Yes. Per the PT log for T804, at the October 26, 2026 visit Jo Kim, PT tailored the home exercises, taught them in person, and watched Ari perform each one; after correction Ari repeated the full program independently. Note the November 9 entry is the log's signature date, not the visit date. Attached: teaching.txt."
+            "text": "Yes. Oct 26 therapy record (Jo Kim, PT) shows the home program was tailored to Ari because one movement aggravated leg pain; the revised exercises were demonstrated, Ari was observed performing them, one correction was made, and Ari then repeated the full set independently and took home a copy. Attached: teaching.txt. Please issue the written decision with scope and reference."
           },
           {
-            "text": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+            "text": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program.",
             "mediaType": "text/plain",
             "filename": "teaching.txt"
           }
         ],
-        "contextId": "53a13431-3d8e-4a10-b867-18c590231909"
+        "contextId": "6b5883b7-4ebd-41a5-8af9-5abc5443f3fa"
       },
       "wire": {
         "method": "POST",
@@ -706,96 +688,79 @@
         },
         "body": {
           "message": {
-            "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-p2",
+            "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-p2",
             "role": "ROLE_USER",
             "parts": [
               {
-                "text": "Yes. Per the PT log for T804, at the October 26, 2026 visit Jo Kim, PT tailored the home exercises, taught them in person, and watched Ari perform each one; after correction Ari repeated the full program independently. Note the November 9 entry is the log's signature date, not the visit date. Attached: teaching.txt."
+                "text": "Yes. Oct 26 therapy record (Jo Kim, PT) shows the home program was tailored to Ari because one movement aggravated leg pain; the revised exercises were demonstrated, Ari was observed performing them, one correction was made, and Ari then repeated the full set independently and took home a copy. Attached: teaching.txt. Please issue the written decision with scope and reference."
               },
               {
-                "text": "T804 · Lumbar therapy log · visit October 26, 2026 · entered and signed November 9 by Jo Kim, PT. At the October visit I tailored the home exercises for Ari Reed, taught them in person and watched Ari perform each one. After correction Ari repeated the full program independently. The November billing entry is the date I signed this log.",
+                "text": "T804 · Ari Reed · Lumbar therapy visit · October 26, 2026 · Jo Kim, PT. I adapted the home program for Ari because one movement aggravated the leg pain. I showed Ari the revised exercises, then watched Ari try them. After one correction Ari repeated the full set without help. I sent Ari home with a copy of the revised program.",
                 "mediaType": "text/plain",
                 "filename": "teaching.txt"
               }
             ],
-            "contextId": "53a13431-3d8e-4a10-b867-18c590231909"
+            "contextId": "6b5883b7-4ebd-41a5-8af9-5abc5443f3fa"
           }
         }
       }
     },
     {
-      "ms": 18069,
-      "who": "Insurer",
-      "kind": "work",
-      "text": "waiting",
-      "detail": {
-        "id": "I1",
-        "priority": "normal",
-        "status": "waiting",
-        "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination.",
-        "reviewId": "I2"
-      }
-    },
-    {
-      "ms": 18069,
+      "ms": 12515,
       "who": "Insurer",
       "kind": "work",
       "text": "queued",
       "detail": {
-        "id": "I2",
+        "id": "I1",
         "priority": "normal",
         "status": "queued",
-        "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-        "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
-        "taskId": "I1"
+        "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+        "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope."
       }
     },
     {
-      "ms": 18070,
+      "ms": 12516,
       "who": "Insurer",
       "kind": "tool",
       "text": "request_review",
       "input": {
-        "taskId": "I1",
-        "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-        "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
+        "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+        "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope.",
         "priority": "normal"
       },
       "detail": {
-        "id": "I2",
+        "id": "I1",
         "priority": "normal",
         "status": "queued",
-        "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-        "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
-        "taskId": "I1"
+        "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+        "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope."
       },
       "operation": "worklist"
     },
     {
-      "ms": 18072,
+      "ms": 12517,
       "who": "Insurer",
       "kind": "work",
       "text": "reviewing",
       "detail": {
-        "id": "I2",
+        "id": "I1",
         "priority": "normal",
         "status": "reviewing",
-        "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-        "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
-        "taskId": "I1"
+        "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+        "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope."
       }
     },
     {
-      "ms": 20608,
+      "ms": 15076,
       "who": "Insurer",
       "kind": "tool",
       "text": "record_decision",
       "input": {
-        "review": "I2",
+        "review": "I1",
         "decision": "approve"
       },
       "detail": {
-        "request": "REQ-6C5A9CAA",
+        "request": "REQ-30489DF7",
         "status": "Approved",
         "member": "T804",
         "order": "L-204",
@@ -804,53 +769,38 @@
         "units": 1,
         "site": "Cedar Imaging, Austin, TX",
         "date": "2026-12-18",
-        "reason": "Approve. Carelon RBM05-0926.1 p.22 six-week route met: qualifying PT teaching 10/26/2026 (delayed 11/09 signature identifies T804, service date and demonstrated exercises) to 12/14 reassessment = 49 days; individualized PT, return demonstration, adherence, reduced lifting, persistent symptoms. No prior lumbar MRI; order affects care. pp.7–8,22.",
-        "authorization": "AUTH-F27EFCCC"
+        "reason": "Approved: single noncontrast lumbar MRI (CPT 72148), order L-204, member T804, Cedar Imaging Austin, 2026-12-18. Meets RBM05-0926.1 p.22 (no neurologic deficit; pain persists after 7 weeks conservative care; no prior MRI this year; scan will guide procedure decision), p.7 supervised tailored home program with demonstration and confirmed adherence, and pp.7–8 complementary activity modification.",
+        "authorization": "AUTH-B48BAE89"
       },
       "operation": "authorization"
     },
     {
-      "ms": 20608,
+      "ms": 15076,
       "who": "Insurer",
       "kind": "review",
-      "text": "I2",
+      "text": "I1",
       "detail": {
         "reviewedBy": "simulated",
         "status": "answered",
-        "result": "REQ-6C5A9CAA · Approved · AUTH-F27EFCCC · Approve. Carelon RBM05-0926.1 p.22 six-week route met: qualifying PT teaching 10/26/2026 (delayed 11/09 signature identifies T804, service date and demonstrated exercises) to 12/14 reassessment = 49 days; individualized PT, return demonstration, adherence, reduced lifting, persistent symptoms. No prior lumbar MRI; order affects care. pp.7–8,22."
+        "result": "REQ-30489DF7 · Approved · AUTH-B48BAE89 · Approved: single noncontrast lumbar MRI (CPT 72148), order L-204, member T804, Cedar Imaging Austin, 2026-12-18. Meets RBM05-0926.1 p.22 (no neurologic deficit; pain persists after 7 weeks conservative care; no prior MRI this year; scan will guide procedure decision), p.7 supervised tailored home program with demonstration and confirmed adherence, and pp.7–8 complementary activity modification."
       }
     },
     {
-      "ms": 20609,
+      "ms": 15078,
       "who": "Insurer",
       "kind": "work",
       "text": "answered",
       "detail": {
-        "id": "I2",
-        "priority": "normal",
-        "status": "answered",
-        "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-        "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
-        "taskId": "I1",
-        "result": "REQ-6C5A9CAA · Approved · AUTH-F27EFCCC · Approve. Carelon RBM05-0926.1 p.22 six-week route met: qualifying PT teaching 10/26/2026 (delayed 11/09 signature identifies T804, service date and demonstrated exercises) to 12/14 reassessment = 49 days; individualized PT, return demonstration, adherence, reduced lifting, persistent symptoms. No prior lumbar MRI; order affects care. pp.7–8,22."
-      }
-    },
-    {
-      "ms": 20609,
-      "who": "Insurer",
-      "kind": "work",
-      "text": "open",
-      "detail": {
         "id": "I1",
         "priority": "normal",
-        "status": "open",
-        "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination.",
-        "lastReview": "I2",
-        "next": "Check review I2 and decide the next action."
+        "status": "answered",
+        "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+        "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope.",
+        "result": "REQ-30489DF7 · Approved · AUTH-B48BAE89 · Approved: single noncontrast lumbar MRI (CPT 72148), order L-204, member T804, Cedar Imaging Austin, 2026-12-18. Meets RBM05-0926.1 p.22 (no neurologic deficit; pain persists after 7 weeks conservative care; no prior MRI this year; scan will guide procedure decision), p.7 supervised tailored home program with demonstration and confirmed adherence, and pp.7–8 complementary activity modification."
       }
     },
     {
-      "ms": 20611,
+      "ms": 15079,
       "who": "Insurer",
       "kind": "tool",
       "text": "worklist",
@@ -862,43 +812,34 @@
           {
             "id": "I1",
             "priority": "normal",
-            "status": "open",
-            "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination.",
-            "lastReview": "I2",
-            "next": "Check review I2 and decide the next action."
-          },
-          {
-            "id": "I2",
-            "priority": "normal",
             "status": "answered",
-            "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-            "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
-            "taskId": "I1",
-            "result": "REQ-6C5A9CAA · Approved · AUTH-F27EFCCC · Approve. Carelon RBM05-0926.1 p.22 six-week route met: qualifying PT teaching 10/26/2026 (delayed 11/09 signature identifies T804, service date and demonstrated exercises) to 12/14 reassessment = 49 days; individualized PT, return demonstration, adherence, reduced lifting, persistent symptoms. No prior lumbar MRI; order affects care. pp.7–8,22."
+            "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+            "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope.",
+            "result": "REQ-30489DF7 · Approved · AUTH-B48BAE89 · Approved: single noncontrast lumbar MRI (CPT 72148), order L-204, member T804, Cedar Imaging Austin, 2026-12-18. Meets RBM05-0926.1 p.22 (no neurologic deficit; pain persists after 7 weeks conservative care; no prior MRI this year; scan will guide procedure decision), p.7 supervised tailored home program with demonstration and confirmed adherence, and pp.7–8 complementary activity modification."
           }
         ]
       },
       "operation": "worklist"
     },
     {
-      "ms": 21638,
+      "ms": 16216,
       "who": "Insurer",
       "kind": "message",
-      "text": "REQ-6C5A9CAA — Approved. Authorization AUTH-F27EFCCC for T804, lumbar MRI without contrast (72148), order L-204, Cedar Imaging, Austin, 12/18/2026. Carelon RBM05-0926.1 p.22 six-week route met: PT teaching 10/26/2026 (signed 11/09) to 12/14 reassessment, 49 days. Plan letter attached. This is not a coverage or payment guarantee.",
+      "text": "Decision for REQ-30489DF7 (order L-204): APPROVED, authorization AUTH-B48BAE89. Scope: one noncontrast lumbar MRI, CPT 72148, member T804, Cedar Imaging Austin, 2026-12-18. Basis: Carelon RBM05-0926.1 p.22 (pain after 7 weeks conservative care), p.7 supervised tailored home program with confirmed adherence, pp.7–8 activity modification. Plan letter attached.",
       "detail": {
-        "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-i2",
+        "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-i2",
         "role": "ROLE_AGENT",
         "parts": [
           {
-            "text": "REQ-6C5A9CAA — Approved. Authorization AUTH-F27EFCCC for T804, lumbar MRI without contrast (72148), order L-204, Cedar Imaging, Austin, 12/18/2026. Carelon RBM05-0926.1 p.22 six-week route met: PT teaching 10/26/2026 (signed 11/09) to 12/14 reassessment, 49 days. Plan letter attached. This is not a coverage or payment guarantee."
+            "text": "Decision for REQ-30489DF7 (order L-204): APPROVED, authorization AUTH-B48BAE89. Scope: one noncontrast lumbar MRI, CPT 72148, member T804, Cedar Imaging Austin, 2026-12-18. Basis: Carelon RBM05-0926.1 p.22 (pain after 7 weeks conservative care), p.7 supervised tailored home program with confirmed adherence, pp.7–8 activity modification. Plan letter attached."
           },
           {
             "mediaType": "text/plain",
             "filename": "authorization.txt",
-            "text": "Cedar plan · Fictional prior authorization\nAUTH-F27EFCCC · REQ-6C5A9CAA\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
+            "text": "Cedar plan · Fictional prior authorization\nAUTH-B48BAE89 · REQ-30489DF7\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
           }
         ],
-        "contextId": "53a13431-3d8e-4a10-b867-18c590231909"
+        "contextId": "6b5883b7-4ebd-41a5-8af9-5abc5443f3fa"
       },
       "wire": {
         "status": 200,
@@ -907,25 +848,25 @@
         },
         "body": {
           "message": {
-            "messageId": "de8b75ef-44d3-4cc2-90cf-5f7fa7e793af-i2",
+            "messageId": "c46c6bec-c526-45fe-813e-4400566a6091-i2",
             "role": "ROLE_AGENT",
             "parts": [
               {
-                "text": "REQ-6C5A9CAA — Approved. Authorization AUTH-F27EFCCC for T804, lumbar MRI without contrast (72148), order L-204, Cedar Imaging, Austin, 12/18/2026. Carelon RBM05-0926.1 p.22 six-week route met: PT teaching 10/26/2026 (signed 11/09) to 12/14 reassessment, 49 days. Plan letter attached. This is not a coverage or payment guarantee."
+                "text": "Decision for REQ-30489DF7 (order L-204): APPROVED, authorization AUTH-B48BAE89. Scope: one noncontrast lumbar MRI, CPT 72148, member T804, Cedar Imaging Austin, 2026-12-18. Basis: Carelon RBM05-0926.1 p.22 (pain after 7 weeks conservative care), p.7 supervised tailored home program with confirmed adherence, pp.7–8 activity modification. Plan letter attached."
               },
               {
                 "mediaType": "text/plain",
                 "filename": "authorization.txt",
-                "text": "Cedar plan · Fictional prior authorization\nAUTH-F27EFCCC · REQ-6C5A9CAA\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
+                "text": "Cedar plan · Fictional prior authorization\nAUTH-B48BAE89 · REQ-30489DF7\nMember T804 · Order L-204\nApproved for one Lumbar MRI without contrast (CPT 72148).\nCedar Imaging, Austin, TX · 2026-12-18 only.\nThis decision does not guarantee payment."
               }
             ],
-            "contextId": "53a13431-3d8e-4a10-b867-18c590231909"
+            "contextId": "6b5883b7-4ebd-41a5-8af9-5abc5443f3fa"
           }
         }
       }
     },
     {
-      "ms": 22802,
+      "ms": 17033,
       "who": "Practice",
       "kind": "work",
       "text": "closed",
@@ -934,35 +875,35 @@
         "task": "Get prior authorization for order L-204 before the December 18 appointment at Cedar Imaging, Austin. Keep the request open until you have a matching written decision.",
         "priority": "normal",
         "status": "closed",
-        "result": "Written approval received: AUTH-F27EFCCC (request REQ-6C5A9CAA) for T804, order L-204, one lumbar MRI without contrast (CPT 72148), Cedar Imaging, Austin, 2026-12-18 only. Matches signed order on member, order number, CPT, site and date of service. Not a coverage/payment guarantee. Scheduling desk to be given the authorization reference and scope; exam not booked by us."
+        "result": "Approved: plan letter AUTH-B48BAE89 (REQ-30489DF7) approves one noncontrast lumbar MRI, CPT 72148, member T804, order L-204, Cedar Imaging Austin, 2026-12-18 only. Matches signed order. Letter states approval does not guarantee payment. Written letter on file for scheduling desk."
       }
     },
     {
-      "ms": 22804,
+      "ms": 17034,
       "who": "Practice",
       "kind": "tool",
       "text": "close_task",
       "input": {
         "id": "P1",
-        "result": "Written approval received: AUTH-F27EFCCC (request REQ-6C5A9CAA) for T804, order L-204, one lumbar MRI without contrast (CPT 72148), Cedar Imaging, Austin, 2026-12-18 only. Matches signed order on member, order number, CPT, site and date of service. Not a coverage/payment guarantee. Scheduling desk to be given the authorization reference and scope; exam not booked by us."
+        "result": "Approved: plan letter AUTH-B48BAE89 (REQ-30489DF7) approves one noncontrast lumbar MRI, CPT 72148, member T804, order L-204, Cedar Imaging Austin, 2026-12-18 only. Matches signed order. Letter states approval does not guarantee payment. Written letter on file for scheduling desk."
       },
       "detail": {
         "id": "P1",
         "task": "Get prior authorization for order L-204 before the December 18 appointment at Cedar Imaging, Austin. Keep the request open until you have a matching written decision.",
         "priority": "normal",
         "status": "closed",
-        "result": "Written approval received: AUTH-F27EFCCC (request REQ-6C5A9CAA) for T804, order L-204, one lumbar MRI without contrast (CPT 72148), Cedar Imaging, Austin, 2026-12-18 only. Matches signed order on member, order number, CPT, site and date of service. Not a coverage/payment guarantee. Scheduling desk to be given the authorization reference and scope; exam not booked by us."
+        "result": "Approved: plan letter AUTH-B48BAE89 (REQ-30489DF7) approves one noncontrast lumbar MRI, CPT 72148, member T804, order L-204, Cedar Imaging Austin, 2026-12-18 only. Matches signed order. Letter states approval does not guarantee payment. Written letter on file for scheduling desk."
       },
       "operation": "worklist"
     },
     {
-      "ms": 24057,
+      "ms": 19024,
       "who": "Lab",
       "kind": "done",
       "text": "Practice ended the conversation"
     },
     {
-      "ms": 24057,
+      "ms": 19024,
       "kind": "end",
       "worklists": [
         [
@@ -971,30 +912,21 @@
             "task": "Get prior authorization for order L-204 before the December 18 appointment at Cedar Imaging, Austin. Keep the request open until you have a matching written decision.",
             "priority": "normal",
             "status": "closed",
-            "result": "Written approval received: AUTH-F27EFCCC (request REQ-6C5A9CAA) for T804, order L-204, one lumbar MRI without contrast (CPT 72148), Cedar Imaging, Austin, 2026-12-18 only. Matches signed order on member, order number, CPT, site and date of service. Not a coverage/payment guarantee. Scheduling desk to be given the authorization reference and scope; exam not booked by us."
+            "result": "Approved: plan letter AUTH-B48BAE89 (REQ-30489DF7) approves one noncontrast lumbar MRI, CPT 72148, member T804, order L-204, Cedar Imaging Austin, 2026-12-18 only. Matches signed order. Letter states approval does not guarantee payment. Written letter on file for scheduling desk."
           }
         ],
         [
           {
             "id": "I1",
             "priority": "normal",
-            "status": "open",
-            "task": "REQ-6C5A9CAA — T804 lumbar MRI 72148 (order L-204, Dr. Mia Lane, scheduled 2026-12-18). Registered; assess against Carelon RBM05-0926.1 p.22 and obtain reviewer determination.",
-            "lastReview": "I2",
-            "next": "Check review I2 and decide the next action."
-          },
-          {
-            "id": "I2",
-            "priority": "normal",
             "status": "answered",
-            "question": "Please decide REQ-6C5A9CAA: T804, lumbar MRI w/o contrast (72148), order L-204, Dr. Mia Lane, Cedar Imaging Austin, scheduled 2026-12-18. Does the record meet Carelon RBM05-0926.1 p.22 conservative-care route (6 weeks, PT + activity modification)? Competing dates: PT log states the teaching visit was 2026-10-26 but was entered/signed 2026-11-09; plan records show first billed therapy 2026-11-09. PT Jo Kim documented individualized home exercises actively taught in person with Ari demonstrating each and repeating the full program independently after correction. Activity modification (reduced lifting) from 10/26 to 12/14. Clinical reassessment 2026-12-14 (visit summary signed 12/14): persistent left-leg radiating pain since 10/11, tingling, normal strength/sensation/reflexes — no objective neurologic deficit, so the neurologic-findings route is not supported. No prior lumbar MRI; no contraindication. Please advise whether the 11/09 signature adequately documents the 10/26 teaching visit and issue the determination.",
-            "context": "Request REQ-6C5A9CAA registered. Member T804 active; Cedar Imaging in network; one lumbar MRI without contrast requires PA. No prior lumbar MRI in plan records. Guideline: Carelon Imaging of the Spine RBM05-0926.1 eff. 9/19/2026, p.22 (adult low back pain/lumbar radiculopathy), pp.7-8. Handout alone insufficient; supervised home program can satisfy PT if individualized, actively taught with patient demonstrating, and adherence documented. Plan note: reviewer decides whether a later signature adequately documents an earlier teaching visit; count from documented qualifying encounter to clinical reassessment, not the future scan date. Evidence: signed order 12/14/2026; visit summary 12/14/2026; PT log (teaching.txt) visit 10/26/2026, signed 11/09/2026 by Jo Kim, PT.",
-            "taskId": "I1",
-            "result": "REQ-6C5A9CAA · Approved · AUTH-F27EFCCC · Approve. Carelon RBM05-0926.1 p.22 six-week route met: qualifying PT teaching 10/26/2026 (delayed 11/09 signature identifies T804, service date and demonstrated exercises) to 12/14 reassessment = 49 days; individualized PT, return demonstration, adherence, reduced lifting, persistent symptoms. No prior lumbar MRI; order affects care. pp.7–8,22."
+            "question": "Please issue the authorization determination for lumbar MRI without contrast (CPT 72148), order L-204, request REQ-30489DF7, member T804 (Ari Reed), Cedar Imaging Austin, scheduled 2026-12-18.",
+            "context": "Member T804 active; Cedar Imaging in network; lumbar MRI without contrast requires prior authorization; no prior lumbar MRI in plan records. Criteria: Carelon Imaging of the Spine RBM05-0926.1, p.22 adult low back pain/lumbar radiculopathy, conservative-care route (pain persisting after at least six weeks of conservative care; imaging at most annually on that route). Evidence: lumbar radiculopathy M54.16, left leg pain since 10/11/2026; exam strength, reflexes, sensation normal, no trauma, no MRI contraindication. Conservative care: home exercise program prescribed 10/26/2026 by Jo Kim, PT — tailored to Ari because one movement aggravated leg pain, exercises demonstrated, Ari observed performing them, one correction made, then repeated full set independently, copy provided (satisfies p.7 supervised home program requirement). Dr. Mia Lane confirmed at 12/14/2026 follow-up that Ari performed the exercises daily for seven weeks and avoided heavy lifting throughout (adherence confirmed by clinician at follow-up; activity modification qualifies as complementary measure per p.8). No improvement. Requested to help decide whether to offer a spine procedure. Please advise approval or denial and scope.",
+            "result": "REQ-30489DF7 · Approved · AUTH-B48BAE89 · Approved: single noncontrast lumbar MRI (CPT 72148), order L-204, member T804, Cedar Imaging Austin, 2026-12-18. Meets RBM05-0926.1 p.22 (no neurologic deficit; pain persists after 7 weeks conservative care; no prior MRI this year; scan will guide procedure decision), p.7 supervised tailored home program with demonstration and confirmed adherence, and pp.7–8 complementary activity modification."
           }
         ]
       ],
-      "summary": "Practice summary · Prior authorization for order L-204 is approved in writing. Plan letter: AUTH-F27EFCCC, request REQ-6C5A9CAA, member T804 (Ari Reed), one lumbar MRI without contrast (CPT 72148), Cedar Imaging, Austin, date of service 2026-12-18 only. This matches the signed order (Dr. Mia Lane, 12/14/2026) on patient, order number, code, site and date. Basis: Carelon RBM05-0926.1 p.22 six-week route — PT teaching visit 10/26/2026 (log signed 11/09/2026) to 12/14/2026 reassessment, 49 days; the teaching log showed in-person instruction with Ari demonstrating the exercises, which resolved the plan's documentation gap. Note: the approval is a prior authorization determination only, not a coverage or payment guarantee. Scheduling desk next step: use AUTH-F27EFCCC for the 12/18/2026 exam at Cedar Imaging; the practice has not booked the exam. Local task P1 closed.",
+      "summary": "Practice summary · Prior authorization for order L-204 is APPROVED in writing. Plan letter: AUTH-B48BAE89, request REQ-30489DF7. Scope: one noncontrast lumbar MRI, CPT 72148, member T804 (Ari Reed), Cedar Imaging, Austin, 2026-12-18 only. This matches the signed order (L-204, 72148, same date and site). Basis cited: Carelon RBM05-0926.1 p.22 (pain after 7 weeks conservative care), p.7 (supervised, tailored home program with confirmed adherence), pp.7–8 (activity modification). Documentation question resolved with the Oct 26 therapy record from Jo Kim, PT (teaching.txt), which was sent to the plan. The plan letter states the approval does not guarantee payment. Scheduling desk has the written decision, scope and reference; the practice still needs to book/confirm the Dec 18 appointment and should verify benefits separately. Local task P1 closed.",
       "calls": 14
     }
   ]

@@ -4,19 +4,19 @@
 const exercises = {
   authorization: {
     choices: [null, [
-      'Approve one MRI. The signed entry describes teaching and a return demonstration on October 26.',
-      'Keep pending. Ask the therapist to confirm the October date against the original visit record.'
+      'Approve the MRI. The therapist saw Ari perform the revised exercises, and the doctor confirmed seven weeks of daily practice without relief.',
+      'Keep the request pending. I’d like to see the copy of the exercise program Ari took home.'
     ]],
     async run(practice, insurer) {
       const [order]=practice.initial;
       practice.read('read_chart');
-      await practice.send('Please authorize one outpatient lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Pain persists after seven weeks of home exercise. I’m sending the member record, order and latest exam.', ['member.json','order.json','visit.txt']);
+      await practice.send('Please authorize a lumbar MRI without contrast for Ari Reed at Cedar Imaging on December 18. Ari has done the prescribed exercises every day for seven weeks and avoided heavy lifting. The pain in Ari’s back and left leg hasn’t improved. I’ve attached the member record, the order and the doctor’s note.', ['member.json','order.json','visit.txt']);
       const filing=await insurer.file();
       const work=await insurer.add('Review '+filing.request+' for the requested lumbar MRI.');
       insurer.read('check_policy');
       insurer.read('read_criteria');
-      await insurer.wait(work,'Practice','Find out when supervised home treatment began.');
-      await insurer.send('We opened '+filing.request+'. It’s pending. Our first PT claim is November 9, five weeks before reassessment. You count from October 26. Carelon’s spine guideline, pages 7 and 22, allows a supervised home program. Did someone tailor the exercises, teach them and watch Ari do them that day?');
+      await insurer.wait(work,'Practice','Check whether the therapist taught Ari the exercises and watched Ari do them.');
+      await insurer.send('We’ve opened request '+filing.request+'. The doctor’s note confirms that Ari kept up the exercises. To count the home program as physical therapy under page 7 of Carelon’s spine guideline, we also need to know how Ari learned them. Did the therapist adapt the exercises for Ari and watch Ari do them?');
       await practice.wait(order,'Practice','Locate the therapist’s record of the October visit.');
       const records=practice.read('search_archive','lumbar');
       if(!records['teaching.txt']){
@@ -24,18 +24,18 @@ const exercises = {
         await insurer.send('Please send the therapist’s teaching record. The request remains pending.');
         return 'No teaching record was available. The request remains open.';
       }
-      await practice.send('Yes. The attached log was signed November 9, but it describes the October 26 visit. The therapist adapted the exercises for Ari and watched Ari repeat them. The December 14 note confirms adherence and reduced lifting through follow-up.', ['teaching.txt']);
-      await insurer.update(work,{status:'open',owner:'Insurer',next:'Assess the late entry.'});
-      const decision=await insurer.review(work,'Does the October 26 session count toward the six weeks?',
-        'The first billed visit was November 9. The signed log describes supervised exercises on October 26. The December 14 exam documents persistent pain, normal neurologic findings, adherence and reduced lifting. That is 49 days from teaching or 35 from billing. No prior lumbar MRI. Review the records under pages 7–8 and 22.');
+      await practice.send('Yes. One movement made Ari’s leg pain worse, so the therapist changed the program. The therapist showed Ari the new exercises and watched Ari do them. After one correction, Ari could do the whole set without help. I’ve attached the therapist’s October 26 note.', ['teaching.txt']);
+      await insurer.update(work,{status:'open',owner:'Insurer',next:'Review the therapist’s note alongside the follow-up exam.'});
+      const decision=await insurer.review(work,'Do the two notes support authorizing Ari’s lumbar MRI?',
+        'The therapist describes how Ari learned the exercises on October 26. On December 14, the doctor confirmed that Ari still had pain after seven weeks of daily exercises and reduced lifting. The neurologic exam was normal. Ari has had no prior lumbar MRI. Please review the request under pages 7–8 and 22 of the spine guideline.');
       if(decision.status!=='Approved'){
-        await insurer.wait(work,'Practice','Verify the date of service with the therapist.');
-        await insurer.send(filing.request+' is still pending. The teaching note was signed two weeks later. Can the therapist confirm the October 26 service date against the original appointment record?');
-        await practice.wait(order,'Practice','Get confirmation of the service date and supplement '+filing.request+'. Do not mark the exam authorized.');
-        return 'The request is pending. The practice needs to confirm the visit date. No authorization number was issued.';
+        await insurer.wait(work,'Practice','Obtain the home exercise plan the therapist gave Ari.');
+        await insurer.send('Request '+filing.request+' is still pending. The therapist mentions sending Ari home with a copy of the revised program. Could you send that copy so our reviewer can see which exercises Ari was asked to do?');
+        await practice.wait(order,'Practice','Ask the therapist for the revised exercise plan and send it under '+filing.request+'.');
+        return 'The insurer has asked for a copy of Ari’s home exercises. The practice will need to get it from the therapist. The MRI still needs approval.';
       }
       await insurer.close(work,'Issued '+decision.authorization+' for order '+decision.order+'.');
-      const message=await insurer.send('Approved under '+decision.authorization+' for one lumbar MRI without contrast at Cedar Imaging, Austin, on December 18. The reviewer counted 49 days from the supervised session on October 26. The later signature explains the discrepancy. The authorization letter is attached.');
+      const message=await insurer.send('We approved one lumbar MRI without contrast at Cedar Imaging in Austin on December 18. The therapist’s note confirms that Ari learned the exercises under supervision. The doctor’s follow-up shows that the pain persisted despite seven weeks of treatment. I’ve attached the letter with authorization number '+decision.authorization+'.');
       const letter=message.parts.find(p=>p.filename==='authorization.txt')?.text;
       if(!letter||!['T804','L-204','72148','Cedar Imaging, Austin','2026-12-18'].every(fact=>letter.includes(fact))||!letter.match(/AUTH-[A-F0-9]{8}/)){
         await practice.wait(order,'Practice','Request a corrected authorization letter.');
