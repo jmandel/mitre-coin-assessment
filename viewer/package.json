@@ -1,0 +1,8 @@
+{
+  "name": "coin-viewer",
+  "private": true,
+  "scripts": {
+    "build": "bun build ./viewer.jsx --target=browser --minify --outfile=../viewer.js --production"
+  },
+  "dependencies": { "react": "^19.2.0", "react-dom": "^19.2.0", "zustand": "^5.0.8" }
+}

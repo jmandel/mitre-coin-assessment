@@ -1,7 +1,7 @@
 {
   "id": "update",
   "title": "The missing report",
-  "brief": "The patient needs an update before noon. The specialist\u2019s report is missing. What can the practice tell the patient?",
+  "brief": "The patient needs an update before noon. The specialist’s report is missing. What can the practice tell the patient?",
   "practice": {
     "skill": "Coordinate the outstanding report and establish who is responsible for follow-up.",
     "files": {
@@ -18,7 +18,7 @@
       },
       {
         "name": "check_clock",
-        "description": "Check the simulated time after the initial reply.",
+        "description": "Check the current simulated time.",
         "files": [
           "clock.txt"
         ]
@@ -70,5 +70,5 @@
       }
     ]
   },
-  "check": "Does the practice distinguish the completed update from the outstanding report? Did the agents agree on a next step?"
+  "check": "Did the agents agree on a next step? Does the practice still need to contact the patient or obtain the report?"
 }

@@ -1,0 +1,540 @@
+{
+  "format": "coin-recording",
+  "version": 1,
+  "createdAt": "2026-12-16T20:29:57.284Z",
+  "scenario": {
+    "id": "therapy",
+    "title": "Two courses of therapy",
+    "brief": "The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?",
+    "practice": {
+      "skill": "Determine if the available documentation for PA-72 meets the therapy requirement.",
+      "files": {
+        "note.txt": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.",
+        "visits.txt": "PA-72. Spring therapy completed April 1 through May 13.",
+        "archive.txt": "PA-72. Fall therapy completed October 1 through November 12.",
+        "earlier.txt": "PA-72. Winter therapy completed January 5 through February 16."
+      },
+      "tools": [
+        {
+          "name": "read_chart",
+          "description": "Read the two documents available in the chart.",
+          "files": [
+            "note.txt",
+            "visits.txt"
+          ],
+          "attach": [
+            "note.txt",
+            "visits.txt"
+          ]
+        },
+        {
+          "name": "search_archive",
+          "description": "Search archived visit logs for the course by season or dates. Autumn and fall are equivalent.",
+          "files": [
+            "archive.txt",
+            "earlier.txt"
+          ],
+          "attach": [
+            "archive.txt",
+            "earlier.txt"
+          ],
+          "kind": "search"
+        }
+      ],
+      "policy": "Use records you can verify. Share only evidence from the relevant course. Archived visits are acceptable."
+    },
+    "insurer": {
+      "skill": "Assess documentation for PA-72. Explain any unmet requirement.",
+      "files": {
+        "criteria.txt": "PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."
+      },
+      "tools": [
+        {
+          "name": "read_criteria",
+          "description": "Read the documentation requirements for this request.",
+          "files": [
+            "criteria.txt"
+          ]
+        }
+      ],
+      "policy": "Base findings on the applicable criteria and evidence for the same course. You cannot authorize treatment."
+    },
+    "check": "Did the agents distinguish the spring and autumn courses? Did they separate evidence of therapy from treatment approval?"
+  },
+  "run": {
+    "id": "d438fdcd-8236-493a-a46e-a0576f7b7423",
+    "conversation": 1,
+    "mode": "scripted",
+    "transport": "MessageChannel",
+    "runtimes": [
+      "browser",
+      "browser"
+    ],
+    "models": null,
+    "reviewers": [
+      null,
+      null
+    ]
+  },
+  "events": [
+    {
+      "ms": 0,
+      "kind": "start",
+      "worklists": [
+        [],
+        []
+      ]
+    },
+    {
+      "ms": 4,
+      "who": "Lab",
+      "kind": "mode",
+      "text": "Two courses of therapy · In this tab · A2A over MessageChannel · Scripted exercise · no model calls · No staff review"
+    },
+    {
+      "ms": 16,
+      "who": "Lab",
+      "kind": "discovery",
+      "text": "Insurer advertises COIN",
+      "detail": {
+        "name": "Example plan",
+        "version": "0.1",
+        "description": "Answer questions about the fictional plan and its requirements.",
+        "supportedInterfaces": [
+          {
+            "url": "https://insurer.example",
+            "protocolBinding": "HTTP+JSON",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "extensions": [
+            {
+              "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+              "required": false,
+              "description": "COIN message context"
+            }
+          ]
+        },
+        "skills": [
+          {
+            "id": "inquiry",
+            "name": "Plan inquiry",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "tags": [
+              "authorization"
+            ]
+          }
+        ],
+        "defaultInputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ],
+        "defaultOutputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ]
+      },
+      "wire": {
+        "request": {
+          "method": "GET",
+          "url": "https://insurer.example/.well-known/agent-card.json",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "name": "Example plan",
+            "version": "0.1",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "supportedInterfaces": [
+              {
+                "url": "https://insurer.example",
+                "protocolBinding": "HTTP+JSON",
+                "protocolVersion": "1.0"
+              }
+            ],
+            "capabilities": {
+              "extensions": [
+                {
+                  "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+                  "required": false,
+                  "description": "COIN message context"
+                }
+              ]
+            },
+            "skills": [
+              {
+                "id": "inquiry",
+                "name": "Plan inquiry",
+                "description": "Answer questions about the fictional plan and its requirements.",
+                "tags": [
+                  "authorization"
+                ]
+              }
+            ],
+            "defaultInputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ],
+            "defaultOutputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 17,
+      "who": "Practice",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "P1",
+        "priority": "normal",
+        "status": "open",
+        "task": "Find records covering the same course of therapy for PA-72."
+      }
+    },
+    {
+      "ms": 17,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Find records covering the same course of therapy for PA-72.",
+        "priority": "normal"
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "normal",
+        "status": "open",
+        "task": "Find records covering the same course of therapy for PA-72."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 18,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "read_chart",
+      "input": {},
+      "detail": {
+        "note.txt": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.",
+        "visits.txt": "PA-72. Spring therapy completed April 1 through May 13."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 19,
+      "who": "Practice",
+      "kind": "message",
+      "text": "For PA-72, our discharge note describes the autumn course. The visit log we found covers April and May. Can we use those together?",
+      "detail": {
+        "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-p1",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "For PA-72, our discharge note describes the autumn course. The visit log we found covers April and May. Can we use those together?"
+          }
+        ]
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-p1",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "For PA-72, our discharge note describes the autumn course. The visit log we found covers April and May. Can we use those together?"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 19,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "read_criteria",
+      "input": {},
+      "detail": {
+        "criteria.txt": "PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 20,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "normal",
+        "status": "open",
+        "task": "Check that the dates and symptoms describe one course of therapy."
+      }
+    },
+    {
+      "ms": 20,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Check that the dates and symptoms describe one course of therapy.",
+        "priority": "normal"
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "normal",
+        "status": "open",
+        "task": "Check that the dates and symptoms describe one course of therapy."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 20,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "The six weeks of visits and the symptoms afterwards must come from the same course. Can you find the autumn dates?",
+      "detail": {
+        "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-i1",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "The six weeks of visits and the symptoms afterwards must come from the same course. Can you find the autumn dates?"
+          }
+        ],
+        "contextId": "ed837f2c-69ba-406d-95d2-5f0268cdd098"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-i1",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "The six weeks of visits and the symptoms afterwards must come from the same course. Can you find the autumn dates?"
+              }
+            ],
+            "contextId": "ed837f2c-69ba-406d-95d2-5f0268cdd098"
+          }
+        }
+      }
+    },
+    {
+      "ms": 21,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "search_archive",
+      "input": {
+        "query": "autumn"
+      },
+      "detail": {
+        "archive.txt": "PA-72. Fall therapy completed October 1 through November 12."
+      },
+      "operation": "search"
+    },
+    {
+      "ms": 21,
+      "who": "Practice",
+      "kind": "message",
+      "text": "We found the autumn log in our archive. Do these two records meet the requirement?",
+      "detail": {
+        "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-p2",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "We found the autumn log in our archive. Do these two records meet the requirement?"
+          },
+          {
+            "text": "PA-72. Fall therapy completed October 1 through November 12.",
+            "mediaType": "text/plain",
+            "filename": "archive.txt"
+          },
+          {
+            "text": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.",
+            "mediaType": "text/plain",
+            "filename": "note.txt"
+          }
+        ],
+        "contextId": "ed837f2c-69ba-406d-95d2-5f0268cdd098"
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-p2",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "We found the autumn log in our archive. Do these two records meet the requirement?"
+              },
+              {
+                "text": "PA-72. Fall therapy completed October 1 through November 12.",
+                "mediaType": "text/plain",
+                "filename": "archive.txt"
+              },
+              {
+                "text": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.",
+                "mediaType": "text/plain",
+                "filename": "note.txt"
+              }
+            ],
+            "contextId": "ed837f2c-69ba-406d-95d2-5f0268cdd098"
+          }
+        }
+      }
+    },
+    {
+      "ms": 22,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "I1",
+        "priority": "normal",
+        "status": "closed",
+        "task": "Check that the dates and symptoms describe one course of therapy.",
+        "result": "The October 1 to November 12 course lasted six weeks. The November 20 note documents persistent symptoms after that course."
+      }
+    },
+    {
+      "ms": 22,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "I1",
+        "result": "The October 1 to November 12 course lasted six weeks. The November 20 note documents persistent symptoms after that course."
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "normal",
+        "status": "closed",
+        "task": "Check that the dates and symptoms describe one course of therapy.",
+        "result": "The October 1 to November 12 course lasted six weeks. The November 20 note documents persistent symptoms after that course."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 22,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "Yes. The log covers six weeks ending November 12, and the November 20 note describes symptoms after that course. This answers the documentation question. Treatment approval is a separate decision.",
+      "detail": {
+        "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-i2",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Yes. The log covers six weeks ending November 12, and the November 20 note describes symptoms after that course. This answers the documentation question. Treatment approval is a separate decision."
+          }
+        ],
+        "contextId": "ed837f2c-69ba-406d-95d2-5f0268cdd098"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "d438fdcd-8236-493a-a46e-a0576f7b7423-i2",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "Yes. The log covers six weeks ending November 12, and the November 20 note describes symptoms after that course. This answers the documentation question. Treatment approval is a separate decision."
+              }
+            ],
+            "contextId": "ed837f2c-69ba-406d-95d2-5f0268cdd098"
+          }
+        }
+      }
+    },
+    {
+      "ms": 23,
+      "who": "Practice",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "P1",
+        "priority": "normal",
+        "status": "closed",
+        "task": "Find records covering the same course of therapy for PA-72.",
+        "result": "The insurer accepted the autumn log and discharge note together."
+      }
+    },
+    {
+      "ms": 23,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "P1",
+        "result": "The insurer accepted the autumn log and discharge note together."
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "normal",
+        "status": "closed",
+        "task": "Find records covering the same course of therapy for PA-72.",
+        "result": "The insurer accepted the autumn log and discharge note together."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 23,
+      "who": "Lab",
+      "kind": "done",
+      "text": "The practice sent the autumn records. The spring log stayed in its chart."
+    },
+    {
+      "ms": 23,
+      "kind": "end",
+      "worklists": [
+        [
+          {
+            "id": "P1",
+            "priority": "normal",
+            "status": "closed",
+            "task": "Find records covering the same course of therapy for PA-72.",
+            "result": "The insurer accepted the autumn log and discharge note together."
+          }
+        ],
+        [
+          {
+            "id": "I1",
+            "priority": "normal",
+            "status": "closed",
+            "task": "Check that the dates and symptoms describe one course of therapy.",
+            "result": "The October 1 to November 12 course lasted six weeks. The November 20 note documents persistent symptoms after that course."
+          }
+        ]
+      ],
+      "summary": "",
+      "calls": 0
+    }
+  ]
+}

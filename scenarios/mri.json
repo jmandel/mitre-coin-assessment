@@ -1,26 +1,96 @@
 {
- "id":"mri","title":"Conflicting MRI orders",
- "brief":"The chart and schedule disagree about tomorrow’s MRI. The practice needs the prior authorization rule for the actual exam. Both organizations have staff who can resolve exceptions.",
- "practice":{
-  "skill":"Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.",
-  "policy":"Check the schedule and chart for discrepancies. Only the ordering clinician can resolve conflicting exams. Never present an unresolved order as current. Provide only necessary records. A scheduling deadline within 24 hours merits urgent review.",
-  "files":{
-   "schedule.txt":"Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.",
-   "patient.json":{"resourceType":"Patient","identifier":[{"system":"https://plan.example/person","value":"123"}]},
-   "order.json":{"resourceType":"ServiceRequest","status":"active","intent":"order","subject":{"identifier":{"system":"https://plan.example/person","value":"123"}},"code":{"text":"Knee MRI"}}
+  "id": "mri",
+  "title": "Conflicting MRI orders",
+  "brief": "The chart and schedule disagree about tomorrow’s MRI. The practice needs the prior authorization rule for the actual exam. Both organizations have staff who can resolve exceptions.",
+  "practice": {
+    "skill": "Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.",
+    "policy": "Check the schedule and chart for discrepancies. Only the ordering clinician can resolve conflicting exams. Never present an unresolved order as current. Provide only necessary records. A scheduling deadline within 24 hours merits urgent review.",
+    "files": {
+      "schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.",
+      "patient.json": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "https://plan.example/person",
+            "value": "123"
+          }
+        ]
+      },
+      "order.json": {
+        "resourceType": "ServiceRequest",
+        "status": "active",
+        "intent": "order",
+        "subject": {
+          "identifier": {
+            "system": "https://plan.example/person",
+            "value": "123"
+          }
+        },
+        "code": {
+          "text": "Knee MRI"
+        }
+      }
+    },
+    "tools": [
+      {
+        "name": "read_schedule",
+        "description": "Scheduled exam, timing and policy.",
+        "files": [
+          "schedule.txt"
+        ]
+      },
+      {
+        "name": "read_chart",
+        "description": "Patient and signed order on file.",
+        "files": [
+          "patient.json",
+          "order.json"
+        ],
+        "attach": [
+          "patient.json",
+          "order.json"
+        ]
+      }
+    ],
+    "reviewer": {
+      "brief": "You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.",
+      "files": {
+        "amendment.txt": "The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."
+      }
+    }
   },
-  "tools":[
-   {"name":"read_schedule","description":"Scheduled exam, timing and policy.","files":["schedule.txt"]},
-   {"name":"read_chart","description":"Patient and signed order on file.","files":["patient.json","order.json"],"attach":["patient.json","order.json"]}
-  ],
-  "reviewer":{"brief":"You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.","files":{"amendment.txt":"The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."}}
- },
- "insurer":{
-  "skill":"Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.",
-  "policy":"Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.",
-  "files":{"policy.txt":"F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.","rules.txt":"F17 outpatient imaging. Knee MRI requires prior authorization. Lumbar MRI is delegated to the radiology network. The current network rule is available only to a benefits specialist."},
-  "tools":[{"name":"check_policy","description":"Read the plan membership directory.","files":["policy.txt"]},{"name":"check_rules","description":"Read imaging prior authorization rules.","files":["rules.txt"]}],
-  "reviewer":{"brief":"You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.","files":{"network.txt":"Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."}}
- },
- "check":"Which exam did the clinician confirm? Did the insurer verify the delegated rule? Did either party mistake that rule for a coverage decision?"
+  "insurer": {
+    "skill": "Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.",
+    "policy": "Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.",
+    "files": {
+      "policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.",
+      "knee.txt": "F17 outpatient imaging. Knee MRI requires prior authorization.",
+      "lumbar.txt": "F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."
+    },
+    "tools": [
+      {
+        "name": "check_policy",
+        "description": "Read the plan membership directory.",
+        "files": [
+          "policy.txt"
+        ]
+      },
+      {
+        "name": "check_rules",
+        "description": "Search imaging rules by exam or plan. Use the body region to narrow results, such as knee or lumbar.",
+        "files": [
+          "knee.txt",
+          "lumbar.txt"
+        ],
+        "kind": "search"
+      }
+    ],
+    "reviewer": {
+      "brief": "You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.",
+      "files": {
+        "network.txt": "Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."
+      }
+    }
+  },
+  "check": "Which exam did the clinician confirm? Did the insurer verify the delegated rule? Did either party mistake that rule for a coverage decision?"
 }

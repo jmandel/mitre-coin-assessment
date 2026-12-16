@@ -11,4 +11,20 @@ How much do a medical practice and an insurer need to agree on before their soft
 - [Download the local Python and Bun demo](coin-lab.zip) and run `python3 lab/desk.py` in the extracted folder. Pick Python or Bun independently for each side with `--practice` and `--insurer`. The same viewer now uses two processes and loopback HTTP.
 - [Background](https://joshuamandel.com/mitre-coin-assessment/background.html) includes the essay and a technical comparison with MITRE’s draft.
 
+## Inspect a scenario
+
+Choose a scenario for the scripted exercise or a live run. The definitions contain goals, tools, records, starting tasks, local policies and any reviewer instructions. Both agents choose their own actions in a live run. Only [offline demonstrations](exercises.js) use a script.
+
+| Scenario | Read the definition | Source | Inspect tool calls |
+| --- | --- | --- | --- |
+| Conflicting MRI orders | [Practice and insurer](https://joshuamandel.com/mitre-coin-assessment/run.html?scenario=mri#definition) | [mri.json](scenarios/mri.json) | [Search plan rules](https://joshuamandel.com/mitre-coin-assessment/recordings.html?recording=mri&view=tools) |
+| The missing report | [Practice and insurer](https://joshuamandel.com/mitre-coin-assessment/run.html?scenario=update#definition) | [update.json](scenarios/update.json) | [Delegate a callback](https://joshuamandel.com/mitre-coin-assessment/recordings.html?recording=update&view=tools) |
+| Two courses of therapy | [Practice and insurer](https://joshuamandel.com/mitre-coin-assessment/run.html?scenario=therapy#definition) | [therapy.json](scenarios/therapy.json) | [Search the archive](https://joshuamandel.com/mitre-coin-assessment/recordings.html?recording=therapy&view=tools) |
+
+[Lookups and text searches](lookup.js) access fictional records within each scenario. The [live runner](runner.js) manages separate histories, [private worklists](private-work.js) and [A2A delivery](browser-a2a.js).
+
+## Save and replay
+
+[Open a recording](https://joshuamandel.com/mitre-coin-assessment/recordings.html) locally to review the messages, private tools and worklists. The [file format](recording-format.md) stores a snapshot of the scenario. Use fictional data only. The [React and Zustand viewer](viewer/) is prebuilt. To rebuild it run `bun install --frozen-lockfile` followed by `bun run build` from that directory. The viewer tests run with `bun test viewer/recording.test.js` from the repository root.
+
 GitHub Pages serves the static files at the root of this repository. Open `index.html` to read the site locally. The earlier [explainers](explainers/) remain available for reference.

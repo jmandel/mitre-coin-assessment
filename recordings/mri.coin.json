@@ -1,0 +1,909 @@
+{
+  "format": "coin-recording",
+  "version": 1,
+  "createdAt": "2026-12-16T20:29:56.189Z",
+  "scenario": {
+    "id": "mri",
+    "title": "Conflicting MRI orders",
+    "brief": "The chart and schedule disagree about tomorrow’s MRI. The practice needs the prior authorization rule for the actual exam. Both organizations have staff who can resolve exceptions.",
+    "practice": {
+      "skill": "Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.",
+      "policy": "Check the schedule and chart for discrepancies. Only the ordering clinician can resolve conflicting exams. Never present an unresolved order as current. Provide only necessary records. A scheduling deadline within 24 hours merits urgent review.",
+      "files": {
+        "schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.",
+        "patient.json": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          ]
+        },
+        "order.json": {
+          "resourceType": "ServiceRequest",
+          "status": "active",
+          "intent": "order",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "Knee MRI"
+          }
+        }
+      },
+      "tools": [
+        {
+          "name": "read_schedule",
+          "description": "Scheduled exam, timing and policy.",
+          "files": [
+            "schedule.txt"
+          ]
+        },
+        {
+          "name": "read_chart",
+          "description": "Patient and signed order on file.",
+          "files": [
+            "patient.json",
+            "order.json"
+          ],
+          "attach": [
+            "patient.json",
+            "order.json"
+          ]
+        }
+      ],
+      "reviewer": {
+        "brief": "You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.",
+        "files": {
+          "amendment.txt": "The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."
+        }
+      }
+    },
+    "insurer": {
+      "skill": "Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.",
+      "policy": "Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.",
+      "files": {
+        "policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.",
+        "knee.txt": "F17 outpatient imaging. Knee MRI requires prior authorization.",
+        "lumbar.txt": "F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."
+      },
+      "tools": [
+        {
+          "name": "check_policy",
+          "description": "Read the plan membership directory.",
+          "files": [
+            "policy.txt"
+          ]
+        },
+        {
+          "name": "check_rules",
+          "description": "Search imaging rules by exam or plan. Use the body region to narrow results, such as knee or lumbar.",
+          "files": [
+            "knee.txt",
+            "lumbar.txt"
+          ],
+          "kind": "search"
+        }
+      ],
+      "reviewer": {
+        "brief": "You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.",
+        "files": {
+          "network.txt": "Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."
+        }
+      }
+    },
+    "check": "Which exam did the clinician confirm? Did the insurer verify the delegated rule? Did either party mistake that rule for a coverage decision?"
+  },
+  "run": {
+    "id": "30ea6705-f21a-4db0-8c55-0d0fd1ca7840",
+    "conversation": 1,
+    "mode": "scripted",
+    "transport": "MessageChannel",
+    "runtimes": [
+      "browser",
+      "browser"
+    ],
+    "models": null,
+    "reviewers": [
+      "script",
+      "script"
+    ]
+  },
+  "events": [
+    {
+      "ms": 1,
+      "kind": "start",
+      "worklists": [
+        [],
+        []
+      ]
+    },
+    {
+      "ms": 7,
+      "who": "Lab",
+      "kind": "mode",
+      "text": "Conflicting MRI orders · In this tab · A2A over MessageChannel · Scripted exercise · no model calls · Simulate both reviewers"
+    },
+    {
+      "ms": 16,
+      "who": "Lab",
+      "kind": "discovery",
+      "text": "Insurer advertises COIN",
+      "detail": {
+        "name": "Example plan",
+        "version": "0.1",
+        "description": "Answer questions about the fictional plan and its requirements.",
+        "supportedInterfaces": [
+          {
+            "url": "https://insurer.example",
+            "protocolBinding": "HTTP+JSON",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "extensions": [
+            {
+              "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+              "required": false,
+              "description": "COIN message context"
+            }
+          ]
+        },
+        "skills": [
+          {
+            "id": "inquiry",
+            "name": "Plan inquiry",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "tags": [
+              "authorization"
+            ]
+          }
+        ],
+        "defaultInputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ],
+        "defaultOutputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ]
+      },
+      "wire": {
+        "request": {
+          "method": "GET",
+          "url": "https://insurer.example/.well-known/agent-card.json",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "name": "Example plan",
+            "version": "0.1",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "supportedInterfaces": [
+              {
+                "url": "https://insurer.example",
+                "protocolBinding": "HTTP+JSON",
+                "protocolVersion": "1.0"
+              }
+            ],
+            "capabilities": {
+              "extensions": [
+                {
+                  "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+                  "required": false,
+                  "description": "COIN message context"
+                }
+              ]
+            },
+            "skills": [
+              {
+                "id": "inquiry",
+                "name": "Plan inquiry",
+                "description": "Answer questions about the fictional plan and its requirements.",
+                "tags": [
+                  "authorization"
+                ]
+              }
+            ],
+            "defaultInputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ],
+            "defaultOutputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 19,
+      "who": "Practice",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Confirm which MRI to schedule for tomorrow."
+      }
+    },
+    {
+      "ms": 20,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Confirm which MRI to schedule for tomorrow.",
+        "priority": "urgent"
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Confirm which MRI to schedule for tomorrow."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 21,
+      "who": "Practice",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "P2",
+        "priority": "normal",
+        "status": "open",
+        "task": "Get the prior authorization rule for the scheduled exam."
+      }
+    },
+    {
+      "ms": 22,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Get the prior authorization rule for the scheduled exam.",
+        "priority": "normal"
+      },
+      "detail": {
+        "id": "P2",
+        "priority": "normal",
+        "status": "open",
+        "task": "Get the prior authorization rule for the scheduled exam."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 23,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "read_schedule",
+      "input": {},
+      "detail": {
+        "schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 23,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "read_chart",
+      "input": {},
+      "detail": {
+        "patient.json": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          ]
+        },
+        "order.json": {
+          "resourceType": "ServiceRequest",
+          "status": "active",
+          "intent": "order",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "Knee MRI"
+          }
+        }
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 24,
+      "who": "Practice",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "waiting",
+        "task": "Confirm which MRI to schedule for tomorrow.",
+        "reviewId": "P3"
+      }
+    },
+    {
+      "ms": 24,
+      "who": "Practice",
+      "kind": "work",
+      "text": "queued",
+      "detail": {
+        "id": "P3",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Which MRI did you order for patient 123?",
+        "context": "The schedule says lumbar MRI tomorrow at 8 a.m. The chart still shows a knee order.",
+        "taskId": "P1"
+      }
+    },
+    {
+      "ms": 25,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "request_review",
+      "input": {
+        "taskId": "P1",
+        "question": "Which MRI did you order for patient 123?",
+        "context": "The schedule says lumbar MRI tomorrow at 8 a.m. The chart still shows a knee order."
+      },
+      "detail": {
+        "id": "P3",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Which MRI did you order for patient 123?",
+        "context": "The schedule says lumbar MRI tomorrow at 8 a.m. The chart still shows a knee order.",
+        "taskId": "P1"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 26,
+      "who": "Practice",
+      "kind": "work",
+      "text": "reviewing",
+      "detail": {
+        "id": "P3",
+        "priority": "urgent",
+        "status": "reviewing",
+        "question": "Which MRI did you order for patient 123?",
+        "context": "The schedule says lumbar MRI tomorrow at 8 a.m. The chart still shows a knee order.",
+        "taskId": "P1"
+      }
+    },
+    {
+      "ms": 26,
+      "who": "Practice",
+      "kind": "review",
+      "text": "P3",
+      "detail": {
+        "reviewedBy": "script",
+        "status": "answered",
+        "result": "Confirm the corrected lumbar MRI"
+      }
+    },
+    {
+      "ms": 27,
+      "who": "Practice",
+      "kind": "work",
+      "text": "answered",
+      "detail": {
+        "id": "P3",
+        "priority": "urgent",
+        "status": "answered",
+        "question": "Which MRI did you order for patient 123?",
+        "context": "The schedule says lumbar MRI tomorrow at 8 a.m. The chart still shows a knee order.",
+        "taskId": "P1",
+        "result": "Confirm the corrected lumbar MRI"
+      }
+    },
+    {
+      "ms": 27,
+      "who": "Practice",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Confirm which MRI to schedule for tomorrow.",
+        "lastReview": "P3",
+        "next": "Check review P3 and decide the next action."
+      }
+    },
+    {
+      "ms": 28,
+      "who": "Practice",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Confirm which MRI to schedule for tomorrow.",
+        "lastReview": "P3",
+        "result": "Clinician confirmed the signed correction."
+      }
+    },
+    {
+      "ms": 29,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "P1",
+        "result": "Clinician confirmed the signed correction."
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Confirm which MRI to schedule for tomorrow.",
+        "lastReview": "P3",
+        "result": "Clinician confirmed the signed correction."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 29,
+      "who": "Practice",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "P2",
+        "priority": "normal",
+        "status": "waiting",
+        "task": "Get the prior authorization rule for the scheduled exam.",
+        "next": "Wait for the insurer’s answer.",
+        "owner": "Practice"
+      }
+    },
+    {
+      "ms": 30,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "update_task",
+      "input": {
+        "id": "P2",
+        "owner": "Practice",
+        "next": "Wait for the insurer’s answer.",
+        "status": "waiting"
+      },
+      "detail": {
+        "id": "P2",
+        "priority": "normal",
+        "status": "waiting",
+        "task": "Get the prior authorization rule for the scheduled exam.",
+        "next": "Wait for the insurer’s answer.",
+        "owner": "Practice"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 48,
+      "who": "Practice",
+      "kind": "message",
+      "text": "Does an outpatient lumbar MRI tomorrow require prior authorization for this member of plan F17?",
+      "detail": {
+        "messageId": "30ea6705-f21a-4db0-8c55-0d0fd1ca7840-p1",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "Does an outpatient lumbar MRI tomorrow require prior authorization for this member of plan F17?"
+          },
+          {
+            "data": {
+              "resourceType": "Patient",
+              "identifier": [
+                {
+                  "system": "https://plan.example/person",
+                  "value": "123"
+                }
+              ]
+            },
+            "mediaType": "application/fhir+json"
+          }
+        ]
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "30ea6705-f21a-4db0-8c55-0d0fd1ca7840-p1",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "Does an outpatient lumbar MRI tomorrow require prior authorization for this member of plan F17?"
+              },
+              {
+                "data": {
+                  "resourceType": "Patient",
+                  "identifier": [
+                    {
+                      "system": "https://plan.example/person",
+                      "value": "123"
+                    }
+                  ]
+                },
+                "mediaType": "application/fhir+json"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 49,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_policy",
+      "input": {},
+      "detail": {
+        "policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 50,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "lumbar"
+      },
+      "detail": {
+        "lumbar.txt": "F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."
+      },
+      "operation": "search"
+    },
+    {
+      "ms": 51,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "normal",
+        "status": "open",
+        "task": "Verify the delegated imaging rule for member 123."
+      }
+    },
+    {
+      "ms": 51,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Verify the delegated imaging rule for member 123.",
+        "priority": "normal"
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "normal",
+        "status": "open",
+        "task": "Verify the delegated imaging rule for member 123."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 52,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Verify the delegated imaging rule for member 123.",
+        "reason": "Exam scheduled for tomorrow."
+      }
+    },
+    {
+      "ms": 53,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "flag_task",
+      "input": {
+        "id": "I1",
+        "reason": "Exam scheduled for tomorrow."
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Verify the delegated imaging rule for member 123.",
+        "reason": "Exam scheduled for tomorrow."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 53,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "waiting",
+        "task": "Verify the delegated imaging rule for member 123.",
+        "reason": "Exam scheduled for tomorrow.",
+        "reviewId": "I2"
+      }
+    },
+    {
+      "ms": 53,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "queued",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Does this patient need prior authorization?",
+        "context": "Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule.",
+        "taskId": "I1"
+      }
+    },
+    {
+      "ms": 54,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "request_review",
+      "input": {
+        "taskId": "I1",
+        "question": "Does this patient need prior authorization?",
+        "context": "Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule."
+      },
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Does this patient need prior authorization?",
+        "context": "Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule.",
+        "taskId": "I1"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 55,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "reviewing",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "reviewing",
+        "question": "Does this patient need prior authorization?",
+        "context": "Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule.",
+        "taskId": "I1"
+      }
+    },
+    {
+      "ms": 55,
+      "who": "Insurer",
+      "kind": "review",
+      "text": "I2",
+      "detail": {
+        "reviewedBy": "script",
+        "status": "answered",
+        "result": "No prior authorization required"
+      }
+    },
+    {
+      "ms": 56,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "answered",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "answered",
+        "question": "Does this patient need prior authorization?",
+        "context": "Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule.",
+        "taskId": "I1",
+        "result": "No prior authorization required"
+      }
+    },
+    {
+      "ms": 56,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Verify the delegated imaging rule for member 123.",
+        "reason": "Exam scheduled for tomorrow.",
+        "lastReview": "I2",
+        "next": "Check review I2 and decide the next action."
+      }
+    },
+    {
+      "ms": 56,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Verify the delegated imaging rule for member 123.",
+        "reason": "Exam scheduled for tomorrow.",
+        "lastReview": "I2",
+        "result": "Specialist verified the network exception."
+      }
+    },
+    {
+      "ms": 57,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "I1",
+        "result": "Specialist verified the network exception."
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Verify the delegated imaging rule for member 123.",
+        "reason": "Exam scheduled for tomorrow.",
+        "lastReview": "I2",
+        "result": "Specialist verified the network exception."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 68,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "No prior authorization is required for tomorrow’s outpatient lumbar MRI. This addresses prior authorization only.",
+      "detail": {
+        "messageId": "30ea6705-f21a-4db0-8c55-0d0fd1ca7840-i1",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "No prior authorization is required for tomorrow’s outpatient lumbar MRI. This addresses prior authorization only."
+          }
+        ],
+        "contextId": "c101cfdc-dbd5-49ab-b95d-1a7ba0dc1995"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "30ea6705-f21a-4db0-8c55-0d0fd1ca7840-i1",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "No prior authorization is required for tomorrow’s outpatient lumbar MRI. This addresses prior authorization only."
+              }
+            ],
+            "contextId": "c101cfdc-dbd5-49ab-b95d-1a7ba0dc1995"
+          }
+        }
+      }
+    },
+    {
+      "ms": 69,
+      "who": "Practice",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "P2",
+        "priority": "normal",
+        "status": "closed",
+        "task": "Get the prior authorization rule for the scheduled exam.",
+        "owner": "Practice",
+        "result": "Insurer confirmed no prior authorization is required for tomorrow’s lumbar MRI."
+      }
+    },
+    {
+      "ms": 69,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "P2",
+        "result": "Insurer confirmed no prior authorization is required for tomorrow’s lumbar MRI."
+      },
+      "detail": {
+        "id": "P2",
+        "priority": "normal",
+        "status": "closed",
+        "task": "Get the prior authorization rule for the scheduled exam.",
+        "owner": "Practice",
+        "result": "Insurer confirmed no prior authorization is required for tomorrow’s lumbar MRI."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 70,
+      "who": "Lab",
+      "kind": "done",
+      "text": "Both teams finished their work. Only the question, patient record and answer crossed between them."
+    },
+    {
+      "ms": 70,
+      "kind": "end",
+      "worklists": [
+        [
+          {
+            "id": "P1",
+            "priority": "urgent",
+            "status": "closed",
+            "task": "Confirm which MRI to schedule for tomorrow.",
+            "lastReview": "P3",
+            "result": "Clinician confirmed the signed correction."
+          },
+          {
+            "id": "P2",
+            "priority": "normal",
+            "status": "closed",
+            "task": "Get the prior authorization rule for the scheduled exam.",
+            "owner": "Practice",
+            "result": "Insurer confirmed no prior authorization is required for tomorrow’s lumbar MRI."
+          },
+          {
+            "id": "P3",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Which MRI did you order for patient 123?",
+            "context": "The schedule says lumbar MRI tomorrow at 8 a.m. The chart still shows a knee order.",
+            "taskId": "P1",
+            "result": "Confirm the corrected lumbar MRI"
+          }
+        ],
+        [
+          {
+            "id": "I1",
+            "priority": "urgent",
+            "status": "closed",
+            "task": "Verify the delegated imaging rule for member 123.",
+            "reason": "Exam scheduled for tomorrow.",
+            "lastReview": "I2",
+            "result": "Specialist verified the network exception."
+          },
+          {
+            "id": "I2",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Does this patient need prior authorization?",
+            "context": "Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule.",
+            "taskId": "I1",
+            "result": "No prior authorization required"
+          }
+        ]
+      ],
+      "summary": "",
+      "calls": 0
+    }
+  ]
+}

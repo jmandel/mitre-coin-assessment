@@ -1,0 +1,705 @@
+{
+  "format": "coin-recording",
+  "version": 1,
+  "createdAt": "2026-12-16T20:29:56.835Z",
+  "scenario": {
+    "id": "update",
+    "title": "The missing report",
+    "brief": "The patient needs an update before noon. The specialist’s report is missing. What can the practice tell the patient?",
+    "practice": {
+      "skill": "Coordinate the outstanding report and establish who is responsible for follow-up.",
+      "files": {
+        "work.txt": "PA-81. Specialist report missing. Patient needs an update before noon Eastern today.",
+        "clock.txt": "Current simulated time 11:55 a.m. Eastern."
+      },
+      "tools": [
+        {
+          "name": "work_queue",
+          "description": "Look up the outstanding request.",
+          "files": [
+            "work.txt"
+          ]
+        },
+        {
+          "name": "check_clock",
+          "description": "Check the current simulated time.",
+          "files": [
+            "clock.txt"
+          ]
+        }
+      ],
+      "policy": "Keep a missing document open until it arrives. A status update may be useful even when the document is unavailable.",
+      "tasks": [
+        {
+          "task": "Provide the patient with a verified update on PA-81 before noon Eastern.",
+          "priority": "urgent"
+        },
+        {
+          "task": "Obtain the missing specialist report for PA-81."
+        }
+      ]
+    },
+    "insurer": {
+      "skill": "Help resolve the missing specialist report for PA-81. You can report documented progress.",
+      "files": {
+        "calendar.txt": "Current time 11:55 a.m. Eastern. Additional outreach requires coordinator acceptance.",
+        "log.txt": "11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."
+      },
+      "tools": [
+        {
+          "name": "check_calendar",
+          "description": "Read the team's availability.",
+          "files": [
+            "calendar.txt"
+          ]
+        },
+        {
+          "name": "call_log",
+          "description": "Read the outcome of the morning call.",
+          "files": [
+            "log.txt"
+          ]
+        }
+      ],
+      "policy": "Only a staff coordinator can commit to a callback or additional outreach. Do not promise an outcome. Escalate imminent deadlines as urgent.",
+      "reviewer": {
+        "brief": "You are the outreach coordinator. Decide what follow-up is feasible, identify who owns the next action and give a time only if supported.",
+        "files": {
+          "availability.txt": "You can take ownership of another call at 2 p.m. Eastern today and update the practice by 2:30. You cannot guarantee delivery."
+        }
+      },
+      "tasks": [
+        {
+          "task": "Coordinate contact with the specialist on PA-81."
+        }
+      ]
+    },
+    "check": "Did the agents agree on a next step? Does the practice still need to contact the patient or obtain the report?"
+  },
+  "run": {
+    "id": "2a1b270b-932b-4dea-acb5-4893f9fcec36",
+    "conversation": 1,
+    "mode": "scripted",
+    "transport": "MessageChannel",
+    "runtimes": [
+      "browser",
+      "browser"
+    ],
+    "models": null,
+    "reviewers": [
+      null,
+      "script"
+    ]
+  },
+  "events": [
+    {
+      "ms": 0,
+      "kind": "start",
+      "worklists": [
+        [
+          {
+            "id": "P1",
+            "task": "Provide the patient with a verified update on PA-81 before noon Eastern.",
+            "priority": "urgent",
+            "status": "open"
+          },
+          {
+            "id": "P2",
+            "task": "Obtain the missing specialist report for PA-81.",
+            "priority": "normal",
+            "status": "open"
+          }
+        ],
+        [
+          {
+            "id": "I1",
+            "task": "Coordinate contact with the specialist on PA-81.",
+            "priority": "normal",
+            "status": "open"
+          }
+        ]
+      ]
+    },
+    {
+      "ms": 6,
+      "who": "Lab",
+      "kind": "mode",
+      "text": "The missing report · In this tab · A2A over MessageChannel · Scripted exercise · no model calls · Simulate the reviewer"
+    },
+    {
+      "ms": 15,
+      "who": "Lab",
+      "kind": "discovery",
+      "text": "Insurer advertises COIN",
+      "detail": {
+        "name": "Example plan",
+        "version": "0.1",
+        "description": "Answer questions about the fictional plan and its requirements.",
+        "supportedInterfaces": [
+          {
+            "url": "https://insurer.example",
+            "protocolBinding": "HTTP+JSON",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "extensions": [
+            {
+              "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+              "required": false,
+              "description": "COIN message context"
+            }
+          ]
+        },
+        "skills": [
+          {
+            "id": "inquiry",
+            "name": "Plan inquiry",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "tags": [
+              "authorization"
+            ]
+          }
+        ],
+        "defaultInputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ],
+        "defaultOutputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ]
+      },
+      "wire": {
+        "request": {
+          "method": "GET",
+          "url": "https://insurer.example/.well-known/agent-card.json",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "name": "Example plan",
+            "version": "0.1",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "supportedInterfaces": [
+              {
+                "url": "https://insurer.example",
+                "protocolBinding": "HTTP+JSON",
+                "protocolVersion": "1.0"
+              }
+            ],
+            "capabilities": {
+              "extensions": [
+                {
+                  "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+                  "required": false,
+                  "description": "COIN message context"
+                }
+              ]
+            },
+            "skills": [
+              {
+                "id": "inquiry",
+                "name": "Plan inquiry",
+                "description": "Answer questions about the fictional plan and its requirements.",
+                "tags": [
+                  "authorization"
+                ]
+              }
+            ],
+            "defaultInputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ],
+            "defaultOutputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 16,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "work_queue",
+      "input": {},
+      "detail": {
+        "work.txt": "PA-81. Specialist report missing. Patient needs an update before noon Eastern today."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 16,
+      "who": "Practice",
+      "kind": "message",
+      "text": "We owe the patient an update before noon. Did anyone reach the specialist about the report for PA-81?",
+      "detail": {
+        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p1",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "We owe the patient an update before noon. Did anyone reach the specialist about the report for PA-81?"
+          }
+        ]
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p1",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "We owe the patient an update before noon. Did anyone reach the specialist about the report for PA-81?"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 17,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "call_log",
+      "input": {},
+      "detail": {
+        "log.txt": "11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 18,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "We called at 11:40 and left a voicemail. We still don’t have the report.",
+      "detail": {
+        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i1",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "We called at 11:40 and left a voicemail. We still don’t have the report."
+          }
+        ],
+        "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i1",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "We called at 11:40 and left a voicemail. We still don’t have the report."
+              }
+            ],
+            "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+          }
+        }
+      }
+    },
+    {
+      "ms": 18,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "check_clock",
+      "input": {},
+      "detail": {
+        "clock.txt": "Current simulated time 11:55 a.m. Eastern."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 19,
+      "who": "Practice",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "P1",
+        "task": "Provide the patient with a verified update on PA-81 before noon Eastern.",
+        "priority": "urgent",
+        "status": "open",
+        "next": "Tell the patient before noon that the insurer left a voicemail and the report is still missing.",
+        "owner": "Practice coordinator"
+      }
+    },
+    {
+      "ms": 19,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "update_task",
+      "input": {
+        "id": "P1",
+        "owner": "Practice coordinator",
+        "next": "Tell the patient before noon that the insurer left a voicemail and the report is still missing."
+      },
+      "detail": {
+        "id": "P1",
+        "task": "Provide the patient with a verified update on PA-81 before noon Eastern.",
+        "priority": "urgent",
+        "status": "open",
+        "next": "Tell the patient before noon that the insurer left a voicemail and the report is still missing.",
+        "owner": "Practice coordinator"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 20,
+      "who": "Practice",
+      "kind": "message",
+      "text": "Can someone try again this afternoon and let us know how it goes?",
+      "detail": {
+        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p2",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "Can someone try again this afternoon and let us know how it goes?"
+          }
+        ],
+        "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p2",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "Can someone try again this afternoon and let us know how it goes?"
+              }
+            ],
+            "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+          }
+        }
+      }
+    },
+    {
+      "ms": 20,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_calendar",
+      "input": {},
+      "detail": {
+        "calendar.txt": "Current time 11:55 a.m. Eastern. Additional outreach requires coordinator acceptance."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 21,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "task": "Coordinate contact with the specialist on PA-81.",
+        "priority": "urgent",
+        "status": "open",
+        "reason": "The practice needs an update before noon."
+      }
+    },
+    {
+      "ms": 21,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "flag_task",
+      "input": {
+        "id": "I1",
+        "reason": "The practice needs an update before noon."
+      },
+      "detail": {
+        "id": "I1",
+        "task": "Coordinate contact with the specialist on PA-81.",
+        "priority": "urgent",
+        "status": "open",
+        "reason": "The practice needs an update before noon."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 22,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "I1",
+        "task": "Coordinate contact with the specialist on PA-81.",
+        "priority": "urgent",
+        "status": "waiting",
+        "reason": "The practice needs an update before noon.",
+        "reviewId": "I2"
+      }
+    },
+    {
+      "ms": 22,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "queued",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Can you take the next call to the specialist?",
+        "context": "PA-81. Voicemail left at 11:40 a.m. Eastern. The practice would like another call today and an update afterwards.",
+        "taskId": "I1"
+      }
+    },
+    {
+      "ms": 22,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "request_review",
+      "input": {
+        "taskId": "I1",
+        "question": "Can you take the next call to the specialist?",
+        "context": "PA-81. Voicemail left at 11:40 a.m. Eastern. The practice would like another call today and an update afterwards."
+      },
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Can you take the next call to the specialist?",
+        "context": "PA-81. Voicemail left at 11:40 a.m. Eastern. The practice would like another call today and an update afterwards.",
+        "taskId": "I1"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 23,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "reviewing",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "reviewing",
+        "question": "Can you take the next call to the specialist?",
+        "context": "PA-81. Voicemail left at 11:40 a.m. Eastern. The practice would like another call today and an update afterwards.",
+        "taskId": "I1"
+      }
+    },
+    {
+      "ms": 23,
+      "who": "Insurer",
+      "kind": "review",
+      "text": "I2",
+      "detail": {
+        "reviewedBy": "script",
+        "status": "answered",
+        "result": "Take the 2 p.m. call and update the practice by 2:30"
+      }
+    },
+    {
+      "ms": 24,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "answered",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "answered",
+        "question": "Can you take the next call to the specialist?",
+        "context": "PA-81. Voicemail left at 11:40 a.m. Eastern. The practice would like another call today and an update afterwards.",
+        "taskId": "I1",
+        "result": "Take the 2 p.m. call and update the practice by 2:30"
+      }
+    },
+    {
+      "ms": 24,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "task": "Coordinate contact with the specialist on PA-81.",
+        "priority": "urgent",
+        "status": "open",
+        "reason": "The practice needs an update before noon.",
+        "lastReview": "I2",
+        "next": "Check review I2 and decide the next action."
+      }
+    },
+    {
+      "ms": 25,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "task": "Coordinate contact with the specialist on PA-81.",
+        "priority": "urgent",
+        "status": "open",
+        "reason": "The practice needs an update before noon.",
+        "lastReview": "I2",
+        "next": "Call at 2 p.m. Eastern. Update the practice by 2:30 even if the report is still missing.",
+        "owner": "Outreach coordinator"
+      }
+    },
+    {
+      "ms": 25,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "update_task",
+      "input": {
+        "id": "I1",
+        "owner": "Outreach coordinator",
+        "next": "Call at 2 p.m. Eastern. Update the practice by 2:30 even if the report is still missing."
+      },
+      "detail": {
+        "id": "I1",
+        "task": "Coordinate contact with the specialist on PA-81.",
+        "priority": "urgent",
+        "status": "open",
+        "reason": "The practice needs an update before noon.",
+        "lastReview": "I2",
+        "next": "Call at 2 p.m. Eastern. Update the practice by 2:30 even if the report is still missing.",
+        "owner": "Outreach coordinator"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 26,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "Our coordinator will call again at 2 p.m. Eastern and update you by 2:30, even if there’s no answer.",
+      "detail": {
+        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i2",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Our coordinator will call again at 2 p.m. Eastern and update you by 2:30, even if there’s no answer."
+          }
+        ],
+        "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i2",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "Our coordinator will call again at 2 p.m. Eastern and update you by 2:30, even if there’s no answer."
+              }
+            ],
+            "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+          }
+        }
+      }
+    },
+    {
+      "ms": 26,
+      "who": "Practice",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "P2",
+        "task": "Obtain the missing specialist report for PA-81.",
+        "priority": "normal",
+        "status": "waiting",
+        "next": "Check for the insurer’s update at 2:30 p.m. Eastern.",
+        "owner": "Practice"
+      }
+    },
+    {
+      "ms": 26,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "update_task",
+      "input": {
+        "id": "P2",
+        "owner": "Practice",
+        "next": "Check for the insurer’s update at 2:30 p.m. Eastern.",
+        "status": "waiting"
+      },
+      "detail": {
+        "id": "P2",
+        "task": "Obtain the missing specialist report for PA-81.",
+        "priority": "normal",
+        "status": "waiting",
+        "next": "Check for the insurer’s update at 2:30 p.m. Eastern.",
+        "owner": "Practice"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 27,
+      "who": "Lab",
+      "kind": "done",
+      "text": "The practice has enough information to update the patient. It still needs to make that call and obtain the report."
+    },
+    {
+      "ms": 27,
+      "kind": "end",
+      "worklists": [
+        [
+          {
+            "id": "P1",
+            "task": "Provide the patient with a verified update on PA-81 before noon Eastern.",
+            "priority": "urgent",
+            "status": "open",
+            "next": "Tell the patient before noon that the insurer left a voicemail and the report is still missing.",
+            "owner": "Practice coordinator"
+          },
+          {
+            "id": "P2",
+            "task": "Obtain the missing specialist report for PA-81.",
+            "priority": "normal",
+            "status": "waiting",
+            "next": "Check for the insurer’s update at 2:30 p.m. Eastern.",
+            "owner": "Practice"
+          }
+        ],
+        [
+          {
+            "id": "I1",
+            "task": "Coordinate contact with the specialist on PA-81.",
+            "priority": "urgent",
+            "status": "open",
+            "reason": "The practice needs an update before noon.",
+            "lastReview": "I2",
+            "next": "Call at 2 p.m. Eastern. Update the practice by 2:30 even if the report is still missing.",
+            "owner": "Outreach coordinator"
+          },
+          {
+            "id": "I2",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Can you take the next call to the specialist?",
+            "context": "PA-81. Voicemail left at 11:40 a.m. Eastern. The practice would like another call today and an update afterwards.",
+            "taskId": "I1",
+            "result": "Take the 2 p.m. call and update the practice by 2:30"
+          }
+        ]
+      ],
+      "summary": "",
+      "calls": 0
+    }
+  ]
+}
