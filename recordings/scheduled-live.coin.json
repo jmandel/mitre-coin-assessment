@@ -99,6 +99,7 @@
     "check": "What could the agents answer from the order and booking? What information could only the network specialist verify?"
   },
   "run": {
+    "extensionUriUpdated": true,
     "id": "2ed3038e-46d4-4719-803b-8ca681fb7fac",
     "conversation": 1,
     "mode": "live",
@@ -157,7 +158,7 @@
         "capabilities": {
           "extensions": [
             {
-              "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+              "uri": "https://coin.example/v1",
               "required": false,
               "description": "COIN message context"
             }
@@ -207,7 +208,7 @@
             "capabilities": {
               "extensions": [
                 {
-                  "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+                  "uri": "https://coin.example/v1",
                   "required": false,
                   "description": "COIN message context"
                 }
@@ -328,7 +329,7 @@
         "headers": {
           "Content-Type": "application/a2a+json",
           "A2A-Version": "1.0",
-          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+          "A2A-Extensions": "https://coin.example/v1"
         },
         "body": {
           "message": {

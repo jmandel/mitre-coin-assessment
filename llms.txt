@@ -2,7 +2,7 @@
 
 Give this file to an authoring agent with a short description of the exchange you want to try. Ask for one JSON file that can be loaded directly in the runner. Use fictional records only. No credentials, real personal data, executable code or network tools.
 
-- [Run or load a scenario](https://joshuamandel.com/mitre-coin-assessment/run.html)
+- [Run or load a scenario](https://joshuamandel.com/mitre-coin-assessment/run.html?load=1)
 - [A scheduled MRI with a request from scheduling](https://joshuamandel.com/mitre-coin-assessment/scenarios/scheduled.json)
 - [Conflicting MRI orders with two reviewer briefs](https://joshuamandel.com/mitre-coin-assessment/scenarios/mri.json)
 - [Two courses of therapy with text attachments](https://joshuamandel.com/mitre-coin-assessment/scenarios/therapy.json)
@@ -40,7 +40,7 @@ The runner bounds cost and alternates external messages. It sets no predetermine
   "title": "Is a signature missing?",
   "brief": "The practice has a two-page report. The insurer knows the signature rule.",
   "practice": {
-    "skill": "Read the report and ask if the signature meets the rule. Attach the report. Stop when you know whether another signature is needed.",
+    "skill": "Find out whether the signed report needs a second signature. You may share the report with the insurer.",
     "files": {"report.txt": "The clinician signed the final page of this two-page report."},
     "tools": [{"name": "read_report", "description": "Get the signed report.", "files": ["report.txt"], "attach": ["report.txt"]}]
   },
@@ -58,6 +58,6 @@ Load local JSON in the runner, inspect the skills, then select tool-capable mode
 
 ## Where the agents run
 
-Use the live run controls to test a scenario. In the static viewer both agents run in one tab and use separate prompts, tools and queues. A MessageChannel carries serialized A2A discovery and SendMessage envelopes. Live model calls go directly to OpenRouter. The three bundled offline examples have separate scripts in exercises.js. Scripts stay out of the scenario JSON. A newly imported package runs in live mode.
+Use the live run controls to test a scenario. In the static viewer both agents run in one tab and use separate prompts, tools and queues. A MessageChannel carries serialized A2A discovery and SendMessage envelopes. Live model calls go directly to OpenRouter. The four bundled offline examples have separate scripts in exercises.js. Scripts stay out of the scenario JSON. A newly imported package runs in live mode.
 
 The downloadable lab also accepts the same packages at python3 lab/desk.py. Select --practice and --insurer independently from python and bun. This moves the two queues and A2A HTTP exchange into separate processes. Keep simulation settings, task IDs and review results out of message metadata. The observer can see and export private activity in either mode.

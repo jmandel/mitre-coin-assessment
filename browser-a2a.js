@@ -3,7 +3,7 @@
 // responses inside one tab. The two agents never receive each other's objects.
 function browserA2A(signal) {
   const {port1: practice, port2: insurer} = new MessageChannel();
-  const uri = 'https://joshuamandel.com/mitre-coin-assessment/coin/v1';
+  const uri = 'https://coin.example/v1';
   const url = 'https://insurer.example';
   const media = 'application/a2a+json', fhir = 'application/fhir+json';
   const description = 'Answer questions about the fictional plan and its requirements.';

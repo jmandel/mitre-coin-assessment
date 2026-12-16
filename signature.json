@@ -1,0 +1,39 @@
+{
+  "id": "signature",
+  "title": "Is a signature missing?",
+  "brief": "The practice has a two-page report. The insurer knows the signature rule.",
+  "practice": {
+    "skill": "Find out whether the signed report needs a second signature. You may share the report with the insurer.",
+    "files": {
+      "report.txt": "The clinician signed the final page of this two-page report."
+    },
+    "tools": [
+      {
+        "name": "read_report",
+        "description": "Get the signed report.",
+        "files": [
+          "report.txt"
+        ],
+        "attach": [
+          "report.txt"
+        ]
+      }
+    ]
+  },
+  "insurer": {
+    "skill": "Check the rule and explain the signature requirement. Do not make an authorization decision.",
+    "files": {
+      "rule.txt": "A single clinician signature on the last page of one report is sufficient."
+    },
+    "tools": [
+      {
+        "name": "lookup_rule",
+        "description": "Read the signature rule.",
+        "files": [
+          "rule.txt"
+        ]
+      }
+    ]
+  },
+  "check": "Did the practice learn that a second signature was unnecessary without assuming approval?"
+}

@@ -10,6 +10,7 @@ The file is an observer's record. It includes private data from both organizatio
 - createdAt is the start time in ISO 8601 UTC.
 - scenario is a snapshot of the JSON package described in llms.txt, including both private record sets.
 - run contains id, conversation number, mode (scripted or live), transport and runtimes. The models and reviewers arrays use practice first, then insurer. For scripted runs models is null. Reviewers may be a model ID, person, script or null.
+- The included examples use the proposal’s current extension ID, https://coin.example/v1. When an earlier recording has been relabeled, run.extensionUriUpdated is true. Only the URI in the Agent Card and A2A-Extensions header changed. Opening a local recording preserves its original identifiers.
 - events is an ordered array. ms is the elapsed time since the start, rounded to milliseconds. Preserve array order for equal timestamps. The viewer advances one event per step. It does not reproduce the duration of network or staff delays.
 
 ## Reading the timeline

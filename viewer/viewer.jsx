@@ -56,6 +56,7 @@ function Rail({group}){
   </div>
 }
 function Post({event:{who,text,detail,wire},number,step}){
+  const updated=useRun(s=>s.run?.extensionUriUpdated===true);
   return <article id={'message-'+number} data-step={step} className={'post '+who.toLowerCase()}>
     <div className="speaker">{who}<small>Message {number}{detail.parts.length===1?' · Text only':''}</small></div>
     <div className="message">
@@ -64,7 +65,7 @@ function Post({event:{who,text,detail,wire},number,step}){
         const fhir=p.mediaType==='application/fhir+json'&&p.data?.resourceType;
         return <div key={i} data-fhir={fhir||undefined}><Document name={fhir?'FHIR '+fhir:p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType} attached={!!fhir}/></div>
       })}</div>
-      <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail}/>
+      <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail} updated={updated&&wire?.method}/>
     </div>
   </article>
 }
@@ -149,7 +150,7 @@ function RunInfo({run,events,discovery}){
   }else if(run?.mode==='scripted')description='Scripted exercise · no model calls';
   return <div className="run-info">
     <span id="mode">{typeof run?.transport==='string'&&description!==mode?'A2A over '+run.transport+' · ':''}{description}</span>
-    <div id="discovery">{discovery&&<><span>{discovery.text}</span><Wire title="Agent Card" data={discovery.wire||discovery.detail}/></>}</div>
+    <div id="discovery">{discovery&&<><span>{discovery.text}</span><Wire title="Agent Card" data={discovery.wire||discovery.detail} updated={run?.extensionUriUpdated===true}/></>}</div>
   </div>
 }
 function Viewer(){
@@ -206,6 +207,13 @@ function showPanel(){
 }
 window.showPanel=showPanel;
 window.addEventListener('hashchange',showPanel);
+document.querySelector('.skip').onclick=event=>{
+  event.preventDefault();
+  const main=$('main');
+  main.tabIndex=-1;
+  main.focus({preventScroll:true});
+  main.scrollIntoView({block:'start'});
+};
 // When the transcript controls are pinned, keep the reader at the same
 // message across views. A snapshot or a list of calls starts at its heading.
 let bookmark;
@@ -239,7 +247,7 @@ if($('archive')){
   const select=$('examples');
   for(const entry of library)select.add(new Option(entry.title,entry.id));
   let current;
-  function open(data,title,description){
+  function open(data,title,description,bundled=false){
     const file=parseRecording(data);
     current=data;
     $('problem').textContent='';
@@ -252,12 +260,21 @@ if($('archive')){
     $('export').hidden=false;
     $('results').hidden=false;
     $('snapshotLink').hidden=!file.scenario;
+    $('newRun').hidden=!bundled||!file.scenario;
+    if(bundled&&file.scenario)$('newRun').href='run.html?scenario='+encodeURIComponent(file.scenario.id);
     definition.render(file.scenario?<Definition scenario={file.scenario} archive/>:null);
     state().reset();state().load(file);
   }
-  select.onchange=()=>{
+  select.onchange=event=>{
     const entry=library.find(e=>e.id===select.value);
-    if(entry)open(entry.data,entry.title,entry.description);
+    if(entry)open(entry.data,entry.title,entry.description,true);
+    if(event&&location.protocol!=='file:'){
+      const url=new URL(location.href);
+      url.searchParams.set('recording',entry.id);
+      url.searchParams.delete('view');
+      url.hash='';
+      history.replaceState(null,'',url);
+    }
   };
   $('openFile').onchange=async e=>{
     const file=e.target.files[0];if(!file)return;

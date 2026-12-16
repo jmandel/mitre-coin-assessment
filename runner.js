@@ -8,6 +8,7 @@ let current,recording,startedAt;
 let key='', active, scenario, log=[], count=0;
 const models=['deepseek/deepseek-v4.1-flash-1214','openai/gpt-4.1-mini'];
 const states='coin-pkce-v1';
+const examples=JSON.parse($('packages').dataset.examples);
 const scenarios=JSON.parse($('packages').textContent);
 const note=text=>{$('notice').textContent=text};
 const safeName=s=>typeof s==='string' && /^[a-z][a-z0-9_-]{0,47}$/.test(s);
@@ -111,13 +112,25 @@ function setMode(live){
 }
 $('guided').onclick=()=>setMode(false);
 $('live').onclick=()=>setMode(true);
+function loadingFile(loading){
+  $('loadIntro').hidden=!loading;
+  for(const id of ['setupIntro','runOptions','switcher'])$(id).hidden=loading;
+  document.querySelector('.setup-foot').hidden=loading;
+  if(loading){
+    $('exampleLink').hidden=true;
+    document.title='Load a scenario · COIN';
+  }
+}
 function choose(updateUrl=false){
+  loadingFile(false);
+  $('loadError').textContent='';
   scenario=scenarios[$('scenario').selectedIndex];
   current=cases.get(scenario);settings();
   $('again').hidden=!current;
   recording=current?.file;
   $('results').hidden=$('returnRun').hidden=!recording;
-  $('runTitle').textContent=scenario.title;
+  $('runTitle').textContent=$('setupTitle').textContent=scenario.title;
+  document.title=scenario.title+' · New run · COIN';
   if(recording){
     window.resetEvents();window.finishRecording(recording);
     $('progress').textContent=recording.run.mode==='scripted'?'Guided exercise':recording.events.at(-1).calls+' OpenRouter calls requested';
@@ -138,11 +151,8 @@ function choose(updateUrl=false){
   $('modeChoice').hidden=!exercise;
   setMode(!exercise||$('live').getAttribute('aria-pressed')==='true');
   $('exerciseHint').textContent=p||i?'Choose from prepared replies and see how each decision changes the script. No key or model calls. Switch to live agents to write your own reply.':'Watch the scripted exchange and inspect the records each side uses. This exercise has no staff decisions and needs no key.';
-  $('exampleLink').hidden=!exercise;
-  if(exercise){
-    $('exampleLink').href=scenario.id==='scheduled'?'recordings.html?recording=scheduled-live':scenario.id==='mri'?'recordings.html?recording=mri-live&view=messages#message-3':'recordings.html?recording='+scenario.id+'&view=messages';
-    $('exampleLink').textContent=scenario.id==='scheduled'?'Watch DeepSeek handle this request →':scenario.id==='mri'?'See the FHIR patient and order in a recorded message →':'See a recorded conversation →';
-  }
+  $('exampleLink').hidden=uploaded||!examples[scenario.id];
+  if(!uploaded)$('exampleLink').href='recordings.html?recording='+encodeURIComponent(examples[scenario.id]);
   const searchable=roles.flatMap(r=>scenario[r].tools.filter(t=>t.kind==='search').map(t=>'#'+r+'-'+t.name));
   $('testLookup').hidden=!searchable.length;
   if(searchable.length)$('testLookup').href=searchable[0];
@@ -151,6 +161,7 @@ function choose(updateUrl=false){
   if(updateUrl){
     const url=new URL(location.href);
     if(location.protocol!=='file:'){
+      url.searchParams.delete('load');
       if(uploaded)url.searchParams.delete('scenario');else url.searchParams.set('scenario',scenario.id);
     }
     url.hash='';
@@ -162,15 +173,21 @@ function choose(updateUrl=false){
 }
 function register(s){validate(s);$('scenario').add(new Option(s.title,s.id))}
 scenarios.forEach(register);
-$('scenario').onchange=()=>choose(true);
+function showChoice(){
+  choose(true);
+  window.scrollTo(0,0);
+  $('setupTitle').tabIndex=-1;
+  $('setupTitle').focus({preventScroll:true});
+}
+$('scenario').onchange=showChoice;
 $('upload').onchange=async e=>{
  const file=e.target.files[0]; if(!file)return;
  try{
    assert(file.size<=65536,'Choose a JSON package under 64 KiB.');
    const s=JSON.parse(await file.text());validate(s);
    imports.add(s);
-   scenarios.push(s);register(s);$('scenario').selectedIndex=scenarios.length-1;choose(true);note('Package loaded locally.');
- }catch(err){note(err instanceof SyntaxError?'Invalid JSON.':err.message)}
+   scenarios.push(s);register(s);$('scenario').selectedIndex=scenarios.length-1;showChoice();note('Package loaded locally.');
+ }catch(err){$('loadError').textContent=err instanceof SyntaxError?'Invalid JSON.':err.message}
  e.target.value='';
 };
 function download(data,name){
@@ -542,5 +559,9 @@ async function begin(resume,exercise=null){
 const requested=new URLSearchParams(location.search).get('scenario');
 const index=scenarios.findIndex(s=>s.id===requested);
 if(index>=0)$('scenario').selectedIndex=index;
-choose();if(new URLSearchParams(location.search).get("mode")==="live")setMode(true);callback();
+const params=new URLSearchParams(location.search);
+choose();
+if(params.get('load')==='1'&&!params.has('code'))loadingFile(true);
+if(params.get('mode')==='live')setMode(true);
+callback();
 })();

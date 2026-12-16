@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The COIN extension for A2A · COIN</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="wrap"><a class="brand" href="index.html">COIN<img src="flight.svg" alt=""></a><nav aria-label="Site"><a href="framework.html">Core model</a><a href="guide.html" aria-current="page">A2A + FHIR</a><a href="run.html">Try it</a><a href="background.html">Background</a></nav></header>
+<title>The COIN extension for A2A · COIN</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="navigation.css?v=250fa7e3fa8f"><link rel="stylesheet" href="site.css?v=e53b35eac516"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="index.html">COIN<img src="flight.svg" alt=""></a><nav aria-label="Site"><a href="framework.html">Core model</a><a href="guide.html" aria-current="page">A2A + FHIR</a><a href="scenarios.html">Try it</a><a href="recordings.html">Recordings</a><a href="background.html">Background</a></nav></header>
 <main class="wrap guide" id="main"><div class="content"><div class="mast"><div class="tag"></div><h1>COIN over A2A</h1><p class="lead">A practice and an insurer can exchange ordinary messages, attach FHIR records and ask each other about anything that’s unclear. How much more do they need to agree on?</p></div>
 <div class="book"><aside><strong>On this page</strong><a href="#s1">Overview</a><a href="#s2">One convention</a><a href="#s3">Opting in</a><a href="#s4">Patient and order</a><a href="#s5">Correcting the order</a><a href="#s6">Core model mapping</a><a href="#s7">Watch the agents</a><a href="#s8">Compare implementations</a></aside><article><section id="s1"><h2>Start with a question</h2>
 <p>A practice wants to know if an MRI requires prior authorization. The policy covers a family, so the insurer needs to identify the patient and the specific order.</p><div class="paper"><div class="line"><b>Practice</b><span>“Does an MRI need prior authorization under family policy F17?”</span></div><div class="line"><b>Insurer</b><span>“F17 covers a family. Which patient and order do you mean?”</span></div></div>
 <p>The practice can answer in words. It can also attach records the insurer’s software already knows how to read. The proposal below gives agents a way to advertise that capability.</p>
-<p><a href="run.html">Run your own conversation →</a> &nbsp; · &nbsp; <a href="deepseek.html">Watch a recording →</a></p></section>
+<p><a href="scenarios.html">Choose a scenario →</a> &nbsp; · &nbsp; <a href="recordings.html">Watch a recording →</a></p></section>
 <section id="s2"><h2>What the extension means</h2>
 <p>We propose one optional <a href="https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md#46-extensions">A2A extension</a>. An agent offering this version can do three things in a patient-specific inquiry.</p>
 <ol><li>Read the question alongside FHIR R4 Patient and ServiceRequest resources sent as A2A data parts.</li>
@@ -13,11 +13,11 @@
 <li>Handle a correction in ordinary language. Identify what changed and explain whether the earlier answer still applies.</li></ol>
 <p>The agreement concerns how the recipient handles the exchange. It adds no mandatory fields to messages. The sender can still ask a general question before either party knows which records will be needed.</p></section>
 <section id="s3"><h2>How agents opt in</h2>
-<p>The insurer advertises the proposed versioned URI in its Agent Card. Here is the relevant fragment.</p><pre><code>{
+<p>The insurer lists the extension in its Agent Card. We use <code>https://coin.example/v1</code> to identify this independent proposal. The practice sends requests to the insurer’s A2A endpoint.</p><pre><code>{
   &quot;capabilities&quot;: {
     &quot;extensions&quot;: [
       {
-        &quot;uri&quot;: &quot;https://joshuamandel.com/mitre-coin-assessment/coin/v1&quot;,
+        &quot;uri&quot;: &quot;https://coin.example/v1&quot;,
         &quot;required&quot;: false
       }
     ]
@@ -27,7 +27,7 @@
 <pre><code>POST /message:send HTTP/1.1
 Content-Type: application/a2a+json
 A2A-Version: 1.0
-A2A-Extensions: https://joshuamandel.com/mitre-coin-assessment/coin/v1</code></pre><pre><code>{
+A2A-Extensions: https://coin.example/v1</code></pre><pre><code>{
   &quot;message&quot;: {
     &quot;role&quot;: &quot;ROLE_USER&quot;,
     &quot;messageId&quot;: &quot;p1&quot;,
@@ -93,7 +93,7 @@ A2A-Extensions: https://joshuamandel.com/mitre-coin-assessment/coin/v1</code></p
 <section id="s7"><h2>Watch two agents work</h2>
 <p>The scheduling desk has a signed order and a booking for tomorrow morning. It asks the practice’s agent to find out by 4 p.m. whether the MRI needs prior authorization. The agent can look up the order and the facility itself.</p>
 <p>The insurer can match the patient to the plan and look up the rule. Only a network specialist can verify the agreement for this particular imaging center. That’s where a person comes in.</p>
-<p><a href="run.html">Try the exercise →</a> &nbsp; · &nbsp; <a href="recordings.html?recording=scheduled-live">Watch the DeepSeek run →</a></p>
+<p><a href="run.html?scenario=scheduled">Try the exercise →</a> &nbsp; · &nbsp; <a href="recordings.html?recording=scheduled-live">Watch the DeepSeek run →</a></p>
 <h3>What leaves the organization?</h3>
 <p>When an agent asks a colleague for help, it puts a question on its own worklist. It can give the question priority, link it to an existing task, and tell the other agent that it’s waiting. The reviewer answers locally. The agent decides what to say next.</p>
 <p>Read the timeline from top to bottom. Each row pairs a message with the private work that preceded it. Select “Worklists” to see both teams’ tasks at that point. Choose “Messages only” to see what each party sent. Inspect any message to see its A2A representation. The agents can exchange words and FHIR records without including local task IDs, queue states or reviewer notes.</p>
@@ -109,7 +109,7 @@ A2A-Extensions: https://joshuamandel.com/mitre-coin-assessment/coin/v1</code></p
 <p>Use “Save recording” to keep the scenario and a timeline of what happened, including private data and reviewer answers. <a href="recordings.html">Replay the file locally</a> to inspect each step without calling a model. See the <a href="recording-format.md">recording format</a>.</p>
 <h3>How do two agents communicate in one tab?</h3>
 <p>The browser keeps separate histories, worklists and tool access for the two agents. It sends serialized requests and responses through a <code>MessageChannel</code> in the tab. The practice discovers the Agent Card, opts in with <code>A2A-Extensions</code> and sends a <code>SendMessage</code> request. The insurer assigns a context ID. Expand any message to see the <a href="https://a2a-protocol.org/latest/specification/#11-httpjson-protocol-binding">HTTP+JSON</a> headers and body. This exercise needs no application server. Live model calls go directly to OpenRouter.</p>
-<p>You can supply your own scenario with goals, policies, tools and optional reviewers. See the <a href="llms.txt">authoring guide</a>.</p>
+<p>You can supply your own scenario with goals, policies, tools and optional reviewers. See the <a href="authoring.html">authoring guide</a>.</p>
 <h3>What outlasts a conversation?</h3>
 <p>Try “The missing report.” The practice starts with two tasks, giving the patient an update and obtaining the report. The insurer has its own outreach queue. Return to setup and select “New conversation · keep tasks” to give each agent a fresh chat and its own worklist. Each side can pick up the work even after the conversation ends. Reloading the page clears both lists.</p>
 <h3>Run two local processes over HTTP</h3>
@@ -127,5 +127,5 @@ python3 lab/desk.py --practice python --insurer bun</code></pre>
 <p>From the combined download, run all four pairings with one command.</p>
 <pre><code>python3 lab/compare.py
 python3 lab/test_desk.py</code></pre></section></article></div></div>
-<a class="next" href="background.html">Background <span>→</span></a></main>
+<a class="next" href="scenarios.html">Try a scenario <span>→</span></a></main>
 <footer class="wrap"><span>COIN &nbsp; / &nbsp; Working draft</span><span>An independent proposal for healthcare interoperability</span></footer></body></html>

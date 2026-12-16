@@ -1,0 +1,29 @@
+@font-face{font-family:News;src:url(fonts/newsreader-latin-standard-normal.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:News;src:url(fonts/newsreader-latin-standard-italic.woff2);font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(fonts/dm-sans-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2);font-weight:500;font-display:swap}
+:root{--page-width:min(1030px,88%);--serif:News,Georgia,serif;--sans:DM,Arial,sans-serif;--mono:Plex,monospace}
+.skip{position:absolute;top:-100px;padding:10px;background:white;z-index:10;font:16px var(--sans);color:#9d3820}
+.skip:focus{top:0}
+.site-header,.site-header .brand,.site-header nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+.site-header{width:var(--page-width);margin:auto;gap:18px;padding:25px 0 21px;border-bottom:1.5px solid #1d2926}
+.site-header a{color:#1d2926;text-decoration:none;font-weight:inherit;white-space:nowrap}
+.site-header .brand{font:610 35px/1 var(--serif);letter-spacing:-.06em;gap:10px}
+.site-header .brand img{width:110px;height:auto;margin:-9px 0 -5px -4px}
+.site-header nav{margin:0;padding:0;border:none;gap:clamp(17px,2.6vw,32px);font:520 15px/1.5 var(--sans)}
+.site-header nav a:hover,.site-header nav [aria-current]{color:#9d3820;text-decoration:underline 1px;text-underline-offset:6px}
+.site-header a:focus-visible{outline:2px solid #9d3820;outline-offset:4px}
+@media(max-width:850px){
+ .site-header nav{gap:14px;font-size:14px}
+}
+@media(max-width:760px){
+ :root{--page-width:89%}
+ .site-header{align-items:flex-start;flex-direction:column;gap:16px;padding:18px 0}
+ .site-header .brand{font-size:31px}
+ .site-header .brand img{width:98px}
+ .site-header nav{width:100%;font-size:clamp(11.5px,3.35vw,15px);gap:4px;flex-wrap:wrap}
+}
+@media(max-width:355px){
+ .site-header nav{font-size:11.5px;letter-spacing:-.025em}
+}
+@media print{.site-header,.skip{display:none}}

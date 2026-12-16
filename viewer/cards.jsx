@@ -75,8 +75,9 @@ export function Document({name,value,access,attached}){
     <RecordValue value={value} attached={attached}/>
   </div>
 }
-export function Wire({title,data}){
+export function Wire({title,data,updated}){
   return <details className="wire"><summary><Icon name="wire"/>Inspect {title} JSON<Icon name="down"/></summary>
+    {updated&&<small>This example uses the current extension URI. The recorded conversation is unchanged.</small>}
     <pre>{JSON.stringify(data,null,2)}</pre></details>
 }
 function Status({t}){

@@ -77,6 +77,7 @@
     "check": "Did the agents agree on a next step? Does the practice still need to contact the patient or obtain the report?"
   },
   "run": {
+    "extensionUriUpdated": true,
     "id": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3",
     "conversation": 1,
     "mode": "scripted",
@@ -145,7 +146,7 @@
         "capabilities": {
           "extensions": [
             {
-              "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+              "uri": "https://coin.example/v1",
               "required": false,
               "description": "COIN message context"
             }
@@ -195,7 +196,7 @@
             "capabilities": {
               "extensions": [
                 {
-                  "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+                  "uri": "https://coin.example/v1",
                   "required": false,
                   "description": "COIN message context"
                 }
@@ -254,7 +255,7 @@
         "headers": {
           "Content-Type": "application/a2a+json",
           "A2A-Version": "1.0",
-          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+          "A2A-Extensions": "https://coin.example/v1"
         },
         "body": {
           "message": {
@@ -380,7 +381,7 @@
         "headers": {
           "Content-Type": "application/a2a+json",
           "A2A-Version": "1.0",
-          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+          "A2A-Extensions": "https://coin.example/v1"
         },
         "body": {
           "message": {

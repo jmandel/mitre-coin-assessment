@@ -52,7 +52,7 @@ export default function Definition({scenario:s,config,archive=false}){
   const {uploaded,common,reviewerGuide,tools,exercise}=config||{};
   const back=<a className="back-link" href={archive?'#results':'#setup'}>{archive?'← Back to recording':'← Back to setup'}</a>;
   return <>
-    {back}
+    <div className="definition-nav">{back}<a href="scenarios.html">All scenarios</a></div>
     <div className="definitionHead"><span className="eyebrow">{archive?'Recorded scenario':'Scenario definition'} · {s.id}</span>
       <h1>{s.title}</h1>
       <p>{s.brief}</p>
@@ -67,7 +67,7 @@ export default function Definition({scenario:s,config,archive=false}){
     <h2>What to check afterwards</h2><p>{s.check}</p>
     {tools&&<>
       <h2>What the live runner adds</h2>
-      <p>The scenario supplies the facts. The agents decide when to look things up and what to send. The offline exercise follows a separate script.</p>
+      <p>The scenario supplies the facts. The agents decide when to look things up and what to send. {exercise&&'The offline exercise follows a separate script.'}</p>
       <div className="common-tools">
         {tools.filter(t=>t.name!=='request_review'||s.practice.reviewer||s.insurer.reviewer).map(t=><div key={t.name}><code>{t.name}</code><span>{t.description}</span></div>)}
         <div><code>send_message</code><span>Send words and selected attachments to the other organization.</span></div>
