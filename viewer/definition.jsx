@@ -1,21 +1,16 @@
 import React, {useState} from 'react';
+import {Document} from './cards';
 import lookupFiles from '../lookup.js';
 
 const repo='https://github.com/jmandel/mitre-coin-assessment/blob/main/';
 export function Source({path,children}){
   return <a target="_blank" rel="noreferrer" href={repo+path}>{children} ↗</a>
 }
-export function Data({value}){
-  return <pre>{typeof value==='string'?value:JSON.stringify(value,null,2)}</pre>
-}
 function Files({files,tools}){
   return Object.entries(files||{}).map(([name,value])=>{
     const attachments=tools?.filter(t=>t.attach?.includes(name)).map(t=>t.name);
-    return <div className="filebody" key={name}>
-      <b>{name}</b>
-      {tools&&<small>{attachments.length?'May attach after '+attachments.join(' or '):'Private file'}</small>}
-      {typeof value==='string'?<p>{value}</p>:<Data value={value}/>}
-    </div>
+    const access=tools?(attachments.length?'May attach after '+attachments.join(' or '):'Private file'):'Reviewer only';
+    return <Document key={name} name={name} access={access} value={value}/>
   })
 }
 function TrySearch({actor,tool,side}){
@@ -27,7 +22,7 @@ function TrySearch({actor,tool,side}){
     <input id={id+'-query'} type="search" value={query} maxLength={160} onChange={e=>setQuery(e.target.value)} placeholder="Type one or more words" autoComplete="off"/>
     <small>Runs locally. This won’t change the conversation.</small>
     <div aria-live="polite">
-      {hits&&(Object.keys(hits).length?Object.entries(hits).map(([name,value])=><div key={name}><b>{name}</b><Data value={value}/></div>):<p>No files match these terms.</p>)}
+      {hits&&(Object.keys(hits).length?Object.entries(hits).map(([name,value])=><Document key={name} name={name} value={value}/>):<p>No files match these terms.</p>)}
     </div>
   </div>
 }
@@ -79,7 +74,13 @@ export default function Definition({scenario:s,config,archive=false}){
       <h4>Shared instructions for the agents</h4><p>{common}</p>
       {(s.practice.reviewer||s.insurer.reviewer)&&<><h4>Instructions for simulated reviewers</h4><p>{reviewerGuide}</p></>}
     </>}
-    <details id="sourcebox"><summary>Full scenario JSON</summary><pre id="source">{JSON.stringify(s,null,2)}</pre></details>
-    {!archive&&<a href="#scenario">↑ Back to setup</a>}
+    <div className="action definition-footer">
+      {!archive&&<a href="#scenario">↑ Back to setup</a>}
+      <button onClick={()=>{
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));
+        link.download='scenario.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      }}>Download scenario JSON</button>
+    </div>
   </>
 }

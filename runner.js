@@ -70,11 +70,12 @@ function humanReply(side,brief,item,signal,choices){
    const records=add('div','','records');
    add('b','Your role and private records','',records);
    add('p',brief.brief,'',records);
+   const recordViews=[];
    for(const [file,value] of Object.entries(brief.files)){
      add('small',file,'',records);
-     add(typeof value==='string'?'p':'pre',typeof value==='string'?value:JSON.stringify(value,null,2),'',records);
+     recordViews.push(window.renderPrivateRecord(add('div','','review-record',records),value));
    }
-   const cleanup=()=>{panel.remove();link.remove();signal.removeEventListener('abort',cancel)};
+   const cleanup=()=>{recordViews.forEach(dispose=>dispose());panel.remove();link.remove();signal.removeEventListener('abort',cancel)};
    const cancel=()=>{cleanup();reject(signal.reason)};
    const reply=content=>{cleanup();resolve(content)};
    signal.addEventListener('abort',cancel,{once:true});

@@ -45,7 +45,7 @@ export function parseRecording(data) {
   return file;
 }
 export function project(events){
-  const lists=[new Map(),new Map()],history=[[],[]],messages=[],calls=[];
+  const lists=[new Map(),new Map()],messages=[],calls=[];
   let discovery,done='',summary='';
   for(const e of events){
     const i=e.who==='Practice'?0:1;
@@ -57,8 +57,60 @@ export function project(events){
     if(e.kind==='message')messages.push(e);
     if(e.kind==='work')lists[i].set(e.detail.id,e.detail);
     if(e.kind==='tool')calls.push(e);
-    if(['review','work','tool'].includes(e.kind))history[i].unshift(e);
     if(e.kind==='done')done=e.text;
   }
-  return {lists,history,messages,calls,discovery,done,summary}
+  return {lists,messages,calls,discovery,done,summary}
+}
+
+// Keep the complete timeline for playback. The activity list describes each
+// change once, using only information available at the current playback step.
+const tracked=['status','priority','owner','next','reviewId','lastReview','reason','result','question','task','context','taskId'];
+export function activity(events,side){
+  const items=new Map(),changes=[],reviews=new Map();
+  events.forEach((e,index)=>{
+    if(e.kind==='start'){
+      for(const t of e.worklists[side==='Practice'?0:1])items.set(t.id,t);
+    }
+    if(e.who!==side)return;
+    const entry={...e,step:index+1};
+    if(e.kind==='tool'){
+      // The work event already contains the result of a successful mutation.
+      if(e.operation==='worklist'&&e.text!=='worklist'&&e.detail.id&&!e.detail.error){
+        const prev=changes.at(-1);
+        if(prev?.kind==='work'&&prev.detail.id===e.detail.id){
+          prev.tool=e.text;
+          return;
+        }
+      }
+      changes.push(entry);
+    }
+    if(e.kind==='review'){
+      reviews.set(e.text,entry);
+      changes.push({...entry,ticket:items.get(e.text)});
+    }
+    if(e.kind==='work'){
+      const t=e.detail;
+      const before=items.get(t.id);
+      items.set(t.id,t);
+      const diff=tracked.filter(k=>t[k]!==before?.[k]);
+      if(!diff.length)return;
+      const review=reviews.get(t.id);
+      if(review&&review.detail.status===t.status&&review.detail.result===t.result){
+        reviews.delete(t.id);
+        const duplicate=changes.findIndex(c=>c.step===review.step);
+        if(duplicate>=0)changes.splice(duplicate,1);
+        entry.reviewedBy=review.detail.reviewedBy;
+      }
+      if(t.question&&['queued','reviewing','answered','unavailable'].includes(t.status)){
+        const i=changes.findLastIndex(c=>c.kind==='work'&&c.detail.id===t.id);
+        const previous=i<0?null:changes[i];
+        if(previous?.progress&&previous.detail.status!==t.status){
+          entry.progress=[...previous.progress,t.status];
+          changes.splice(i,1);
+        }else entry.progress=[t.status];
+      }
+      changes.push({...entry,before,diff});
+    }
+  });
+  return changes.reverse();
 }

@@ -2,8 +2,9 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createPortal, flushSync} from 'react-dom';
 import {create} from 'zustand';
-import Definition, {Data} from './definition';
-import {parseRecording,project} from './recording';
+import Definition from './definition';
+import {Item,Activity,Call,Wire,Document,RecordValue} from './cards';
+import {parseRecording,project,activity} from './recording';
 
 const $=id=>document.getElementById(id);
 const sides=['Practice','Insurer'];
@@ -23,35 +24,19 @@ const terminal=t=>['closed','answered','unavailable'].includes(t.status);
 const rank=t=>terminal(t)?4:(t.priority==='urgent'?0:2)+(t.status==='waiting'?1:0);
 const action={queued:'Queued for review',reviewing:'Review started',answered:'Review returned',unavailable:'Review interrupted',open:'Task open',waiting:'Waiting',closed:'Task closed'};
 const role=i=>i?'insurer':'practice';
-function Inspect({title,data}){
-  return <details><summary>{title}</summary><Data value={data}/></details>
-}
-function Ticket({item:t}){
-  return <div id={'task-'+t.id} className={'ticket'+(t.priority==='urgent'&&!terminal(t)?' urgent':'')+(['closed','answered'].includes(t.status)?' finished':'')}>
-    <b>{t.id} · {t.question?'Human review':'Task'} · {t.status}{t.priority==='urgent'?' · urgent':''}</b>
-    <p className="subject">{t.question||t.task}</p>
-    {t.owner&&<p>Owner · {t.owner}</p>}{t.next&&<p>Next · {t.next}</p>}
-    {t.taskId&&<p>For task {t.taskId}</p>}{t.reviewId&&<p>Waiting on {t.reviewId}</p>}
-    {t.lastReview&&<p>Review returned · {t.lastReview}</p>}
-    {t.context&&<Inspect title="Context sent to reviewer" data={t.context}/>}
-    {t.reason&&<p>{t.reason}</p>}{t.result&&<p className="answer">{t.result}</p>}
-  </div>
-}
 function toolTitle(e){
   const query=e.input?.query;
   return e.text+(typeof query==='string'?' (“'+query+'”)':'')
 }
 function PrivateSide({i,list,events}){
+  const replies=new Map(events.filter(e=>e.reviewedBy).map(e=>[e.detail.id,e.reviewedBy]));
   const items=[...list.values()].sort((a,b)=>rank(a)-rank(b));
   return <div className={'desk '+role(i)}>
     <small>Private to the {role(i)}</small><h2>{sides[i]} worklist</h2>
-    <div id={role(i)+'Q'}>{items.map(t=><Ticket key={t.id} item={t}/>)}</div>
+    <div id={role(i)+'Q'}>{items.map(t=><div key={t.id} id={'task-'+t.id} className="ticket"><Item item={t} who={replies.get(t.id)}/></div>)}</div>
     <div className="history" id={role(i)+'History'}>
-      {!!events.length&&<b>Activity</b>}
-      {events.map((e,n)=><div className="private tool" key={events.length-n}>
-        <Inspect title={e.kind==='tool'?toolTitle(e):e.kind==='review'?e.text+' · Answer from '+e.detail.reviewedBy:e.detail.id+' · '+(action[e.text]||e.text)}
-          data={e.kind==='tool'?{input:e.input,result:e.detail}:e.detail}/>
-      </div>)}
+      {!!events.length&&<div className="activity-header"><h3>Activity</h3><small>Latest first</small></div>}
+      {events.map(e=><Activity key={e.step} event={e}/>)}
     </div>
   </div>
 }
@@ -64,8 +49,9 @@ function Conversation({messages,partial}){
         <div className="speaker">{who}</div>
         <div className="message">
           <p>{text}</p>
-          <div className="tags">{detail.parts.slice(1).map((p,i)=><span key={i}>{p.data?.resourceType||p.filename||'Attachment'}</span>)}</div>
-          <Inspect title={wire?(wire.method?'A2A request · POST /message:send':'A2A response · 200'):'A2A message · '+detail.messageId.slice(-8)} data={wire||detail}/>
+          <div className="attachments">{detail.parts.slice(1).map((p,i)=>
+            <Document key={i} name={p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType}/>)}</div>
+          <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail}/>
         </div>
       </li>)}
     </ol>
@@ -80,15 +66,7 @@ function ToolCalls({calls}){
     </select></div>
     <p>These results went back to the calling agent. Open a message in the conversation to check which files the agent sent.</p>
     {!rows.length&&<p>No matching calls at this point.</p>}
-    {rows.map((e,i)=><article key={i} className={'call '+e.who.toLowerCase()}>
-      <div><b>{e.who}</b><small>{e.operation==='search'?'Local search':e.operation==='read'?'File read':e.operation==='worklist'?'Task tool':'Recorded call'}{Number.isFinite(e.ms)?' · +'+(e.ms/1000).toFixed(1)+'s':''}</small></div>
-      <div><code>{e.text}</code><h3>Input</h3>
-        {e.input===undefined?<p>This recording predates input logging.</p>:Object.keys(e.input||{}).length?<Data value={e.input}/>:<p>No arguments</p>}
-      </div>
-      <div><h3>Result</h3>
-        {!Object.keys(e.detail).length?<p>No matches</p>:e.operation==='worklist'||e.text==='worklist'?<Data value={e.detail}/>:Object.entries(e.detail).map(([file,value])=><div key={file}><b>{file}</b><Data value={value}/></div>)}
-      </div>
-    </article>)}
+    {rows.map((e,i)=><Call key={i} event={e}/>)}
   </section>
 }
 function Playback(){
@@ -107,8 +85,8 @@ function Playback(){
 }
 function Viewer(){
   const {events,cursor,view,replay,revision}=useRun();
-  const snapshot=project(events.slice(0,cursor));
-  const {discovery,lists,history,messages,calls,done,summary}=snapshot;
+  const visible=events.slice(0,cursor);
+  const {discovery,lists,messages,calls,done,summary}=project(visible);
   useLayoutEffect(()=>{
     for(const id of ['messages','all','tools'])$(id).setAttribute('aria-pressed',String(view===id));
     document.body.classList.toggle('only',view==='messages');
@@ -121,9 +99,9 @@ function Viewer(){
     {replay&&<Playback/>}
     <div key={revision}>
       {view==='tools'?<ToolCalls calls={calls}/>:<>
-        <div id="discovery">{discovery&&<Inspect title={discovery.text+' · Agent Card'} data={discovery.wire||discovery.detail}/>}</div>
+        <div id="discovery">{discovery&&<><span>{discovery.text}</span><Wire title="Agent Card" data={discovery.wire||discovery.detail}/></>}</div>
         <div className="board">
-          <section id="worklists" aria-label="Private worklists">{sides.map((name,i)=><PrivateSide key={name} i={i} list={lists[i]} events={history[i]}/>)}</section>
+          <section id="worklists" aria-label="Private worklists">{sides.map((name,i)=><PrivateSide key={name} i={i} list={lists[i]} events={activity(visible,name)}/>)}</section>
           <Conversation messages={messages} partial={replay&&cursor<events.length}/>
         </div>
       </>}
@@ -131,8 +109,13 @@ function Viewer(){
   </>
 }
 const definition=$('definition')&&createRoot($('definition'));
-createRoot($('watch')).render(<Viewer/>);
+flushSync(()=>createRoot($('watch')).render(<Viewer/>));
 for(const id of ['all','messages','tools'])$(id).onclick=()=>state().select(id);
+window.renderPrivateRecord=(node,value)=>{
+  const root=createRoot(node);
+  root.render(<RecordValue value={value}/>);
+  return ()=>root.unmount();
+};
 window.describeScenario=(scenario,config)=>flushSync(()=>definition.render(<Definition scenario={scenario} config={config}/>));
 window.resetEvents=()=>state().reset();
 window.showEvent=event=>state().append(event);
@@ -178,6 +161,13 @@ if($('archive')){
   };
   const requested=new URLSearchParams(location.search).get('recording')||$('archive').dataset.default;
   select.value=library.find(e=>e.id===requested)?.id||library[0].id;
-  select.onchange();
+  flushSync(()=>select.onchange());
+  if(/^#activity-[0-9]+$/.test(location.hash)){
+    const row=$(location.hash.slice(1));
+    if(row){
+      flushSync(()=>row.querySelector('button').click());
+      requestAnimationFrame(()=>row.scrollIntoView({block:'center'}));
+    }
+  }
   if(new URLSearchParams(location.search).get('view')==='tools')state().select('tools');
 }

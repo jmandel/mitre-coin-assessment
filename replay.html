@@ -41,7 +41,8 @@ article{--accent:#9a3c1f;--wash:#f9ebe0;--edge:#e29772;min-width:0}
 .tags span{font:550 12px/1.5 system-ui;color:var(--accent);background:#ffffffa3;padding:2px 7px;border-radius:4px}
 .private{margin:12px 0 0 12px;border-left:1px dashed var(--edge);padding-left:15px}
 .private:empty{display:none}
-.tool+.tool{margin-top:9px}.tool summary{font:500 13px/1.4 monospace;overflow-wrap:anywhere}
+.lookup-label{font:600 14px system-ui;color:var(--accent)}.lookup-label::first-letter{text-transform:uppercase}
+.lookup-label span{font:13px system-ui;color:var(--dim)}.tool+.tool{margin-top:9px}.tool summary{font:500 13px/1.4 monospace;overflow-wrap:anywhere}
 .tool summary span{font:13px system-ui;color:var(--dim)}
 .result{font-size:14px;color:var(--dim);margin:3px 0 0;overflow-wrap:anywhere}
 .only .private,.only #discovery{display:none}
@@ -108,16 +109,18 @@ function append({who,kind,text,detail}){
     $('state').textContent='Running';return
   }
   if(kind==='done'){$('end').textContent=$('state').textContent=text;finished=true;return}
-  if(kind==='discovery'){inspect($('discovery'),text+'  ·  Agent Card',detail);return}
+  if(kind==='discovery'){inspect($('discovery'),text+'  ·  Inspect Agent Card JSON',detail);return}
   if(!round || (who==='Practice' && sides.Insurer.message))start();
   const side=sides[who];
   if(kind==='tool'){
     const box=add(side.tools,'div','','tool');
-    const title=inspect(box,text,detail);add(title,'span',' · private lookup');
+    const title=add(box,'div',text.replaceAll('_',' '),'lookup-label');
+    add(title,'span',' · private lookup');
     let value=typeof detail==='string'?detail:detail.clinician;
     if(text==='read_chart')value='Member '+detail[0].identifier[0].value+' · '+detail[1].code.text;
     if(text==='read_schedule')value='Policy '+detail.policy+' · '+detail.request;
     if(value)add(box,'p',value,'result');
+    if(text==='read_inbox'&&detail.order)add(box,'p','Corrected order · '+detail.order.code.text,'result');
     return
   }
   const message=side.message=add(side.pane,'div','','message');
@@ -125,7 +128,7 @@ function append({who,kind,text,detail}){
   add(message,'p',text);
   const tags=add(message,'div','','tags');
   for(const part of detail.parts)if(part.data?.resourceType)add(tags,'span',part.data.resourceType);
-  inspect(message,'A2A message · '+detail.messageId,detail)
+  inspect(message,'Inspect A2A message JSON · '+detail.messageId,detail)
 }
 async function read(){
  try{

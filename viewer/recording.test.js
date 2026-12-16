@@ -33,3 +33,27 @@ test('read earlier event arrays',async()=>{
   expect(project(file.events).messages).toHaveLength(6);
   expect(file.scenario).toBeUndefined();
 });
+
+import {activity} from './recording';
+test('show one reply with the review history and no future answers',async()=>{
+  const {events}=await Bun.file(new URL('../recordings/update.coin.json',import.meta.url)).json();
+  const received=events.findIndex(e=>e.kind==='review');
+  const partial=activity(events.slice(0,received),'Insurer');
+  expect(partial.find(e=>e.detail.id==='I2').progress).toEqual(['queued','reviewing']);
+  expect(partial.some(e=>e.detail.result)).toBe(false);
+  const full=activity(events,'Insurer');
+  const replies=full.filter(e=>e.detail.id==='I2');
+  expect(replies).toHaveLength(1);
+  expect(replies[0].progress).toEqual(['queued','reviewing','answered']);
+  expect(replies[0].reviewedBy).toBe('script');
+  expect(replies[0].detail.result).toContain('2 p.m.');
+  expect(full.find(e=>e.detail.owner).diff).toContain('owner');
+  expect(full.filter(e=>e.tool==='update_task')).toHaveLength(1);
+});
+test('same status with changed next step is meaningful, repeated snapshots are not',()=>{
+  const update=next=>({kind:'work',who:'Practice',text:'waiting',detail:{id:'P1',task:'Call back',status:'waiting',next}});
+  const entries=activity([update('Call at 11'),update('Call at 11'),update('Call at noon')],'Practice');
+  expect(entries).toHaveLength(2);
+  expect(entries[0].diff).toEqual(['next']);
+  expect(entries[0].before.next).toBe('Call at 11');
+});
