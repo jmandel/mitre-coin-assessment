@@ -4,26 +4,38 @@
 <main class="wrap index" id="main"><div class="content">
 <article class="opening">
 <h1>Conversational interoperability</h1>
-<p class="intro">What if a medical practice and an insurer could put their software agents in touch and let them work out the details?</p>
-<div class="routes"><a href="framework.html">Core model</a><span>→</span><a href="guide.html">Mapping to A2A and FHIR</a><span>→</span><a href="run.html">Run a conversation</a></div>
-<div class="spread outline"><div><h2>Getting approval before Monday</h2>
-<p>A patient is scheduled for treatment on Monday. The practice asks its software agent to find out what’s holding up the insurer’s approval and gather any missing records.</p>
-<div class="transcript" aria-label="Example exchange">
-<div><time>9:06</time><div><b>Practice</b><p>What’s missing from the authorization request?</p></div></div>
-<div><time>9:07</time><div><b>Insurer</b><p>We need the specialist’s report showing how the patient responded to therapy.</p></div></div>
-<div><time>9:10</time><div><b>Practice</b><p>The specialist’s office says the report won’t be ready until Tuesday. Would the therapist’s discharge note work?</p></div></div>
-<div><time>9:11</time><div><b>Insurer</b><p>Yes, if it describes the outcome and includes the treatment dates.</p></div></div>
-</div></div><aside class="margin"><b>About this proposal</b><p>We’re exploring how little two teams need to agree on in advance to build agents that work well together.</p><p>Our starting point is <a href="https://mitre.github.io/COIN/">MITRE COIN draft-3</a>. This site presents an independent proposal.</p><p><a href="background.html">Why we’d simplify the standard</a></p></aside></div>
+<p class="intro">A medical practice and an insurer can agree on who will do what in ordinary conversation. Each can keep a precise record of its own work.</p>
+<div class="routes"><a href="framework.html">Core model</a><span>→</span><a href="guide.html">Mapping to A2A and FHIR</a><span>→</span><a href="run.html">Try a review</a></div>
+<div class="leadcase"><h2>Who’s going to call the specialist?</h2>
+<p>A patient is waiting for the insurer to approve treatment. The insurer needs a specialist’s report. The practice wants to give the patient an update today, even if the report is still missing. Its agent asks the insurer’s agent for help.</p></div>
+<figure class="desks">
+<figcaption>At 11:40 a.m., here’s what each side knows.</figcaption>
+<div class="deskgrid">
+<div class="say"><b>Conversation</b>
+<p><small>Practice</small>“Could you call the specialist and let us know by noon how it went?”</p>
+<p><small>Insurer</small>“Yes. I’ll update you by noon even if I can’t reach anyone.”</p>
+<p><small>Insurer · 11:40 a.m.</small>“I left a voicemail. We’re still waiting for the report.”</p></div>
+<div class="practice-list"><b>Practice worklist</b>
+<p><small>Done</small>Get an update from the insurer.</p>
+<p><small>Due by noon</small>Tell the patient where things stand.</p>
+<p><small>Still open</small>Get the specialist’s report.</p></div>
+<div class="insurer-list"><b>Insurer worklist</b>
+<p><small>Call log</small>Left a voicemail at the specialist’s office.</p>
+<p><small>Done</small>Report back to the practice by noon.</p>
+<p><small>Coordinator review</small>Who can try again this afternoon?</p></div>
+</div></figure>
 <div class="spread argument"><div>
-<h2>Who had to anticipate the delay?</h2>
-<p>Imagine building a form for the practice. It has a slot for the specialist’s report. Now the report will be late. Did anyone think to include a slot for a substitute? What if the discharge note has the outcome but the dates are in a separate visit log?</p>
-<p>An agent can read the note, spot the missing dates, find the log and ask whether the insurer will take the two together. It can do that even if the people who built the form never imagined this combination of events.</p>
-<p>That’s the opportunity in <strong>conversational interoperability (COIN)</strong>. The two agents need to understand what the insurer will accept. The practice can decide how to find it, keep track of unfinished work and involve staff when needed.</p>
+<h2>What did the developers have to agree on?</h2>
+<p>Both agents understood that the insurer would call and report back. The practice could set a reminder for noon. The insurer could assign the call, log the attempt and ask a coordinator to arrange a second try. The practice never had to learn how the insurer assigns work.</p>
+<p>That’s the opportunity in <strong>conversational interoperability (COIN)</strong>. An agent can turn a few words into several tasks in its own organization’s systems. The two teams can build quite different systems and still work together.</p>
 <h2>How much should we standardize?</h2>
-<p>Start with what the agents need to communicate. Let them ask questions in ordinary language and share records in formats they already understand. Then measure what goes wrong. Every new rule costs every team something to implement. A rule earns its place when it fixes a recurring problem well enough to justify that cost.</p>
-</div><aside class="margin"><b>Read the proposal</b>
-<p><a href="framework.html">Core model</a><br>What do the two sides need to understand?</p>
-<p><a href="guide.html">A2A + FHIR</a><br>One optional A2A extension, FHIR records and working examples in Python and TypeScript.</p>
+<p>Start with ordinary messages and the records the agents need to share. Then measure how often agents miss a deadline, overlook a question or act on the wrong record. If an agent forgets to call, improve its reminders. If two organizations repeatedly misunderstand each other, try a shared convention and measure whether it helps.</p>
+</div><aside class="margin"><b>Try it yourself</b>
+<p><a href="run.html">Take a shift as a reviewer</a> in a short MRI exercise. Or run “The missing report” with live agents and watch each team manage its own queue.</p>
+<p><a href="worklist.html">Watch a recorded exchange</a> and see what each agent does with a colleague’s advice.</p>
+<b>About this proposal</b>
+<p>Our starting point is <a href="https://mitre.github.io/COIN/">MITRE COIN draft-3</a>. This site presents an independent proposal.</p>
+<p><a href="background.html">Why we’d simplify the standard</a></p>
 </aside></div>
 </article>
 </div>

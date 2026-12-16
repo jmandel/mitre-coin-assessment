@@ -19,7 +19,7 @@ Use the same shape for practice and insurer. Both require skill, files and tools
 - files maps simple filenames to content. Use letters, digits, underscores and hyphens before the extension. A .txt file holds a JSON string. A .json file holds a fictional FHIR R4 resource object with resourceType. These files are inline. Nothing is fetched from a URL or path.
 - tools is an array of zero to twelve read-only lookups. Each tool has a unique name following the id rules, a description, and a nonempty files list of filenames from that side. Optional attach lists the subset the model may send as files after this lookup. Omit it for a private lookup. A model can still paraphrase what it reads. Every tool is available immediately and can be read once per turn. Turn-indexed unlocks such as after are rejected.
 - policy is a local rule in plain language. Give a reason for escalation such as conflicting signed orders or a decision outside this agent’s authority. Do not put a reviewer’s private information or configuration in an agent's skill or policy.
-- reviewer is optional. Use an object like {"brief":"You are the clinician responsible for resolving conflicting orders. State only what your records establish.", "files":{"note.txt":"Today's signed order is for a lumbar MRI."}}. Only the isolated simulated reviewer receives this brief and these records. The reviewer also sees the assigned question, context and priority. Give the reviewer enough information to reason independently, including what to do if the question is incomplete. Do not script the answer.
+- reviewer is optional. Use an object like {"brief":"You are the clinician responsible for resolving conflicting orders. State only what your records establish.", "files":{"note.txt":"Today's signed order is for a lumbar MRI."}}. The reviewer gets the brief and records. The agent sees only the review result. The person running the lab can review for either side or delegate the ticket to a separate model. Keep the scenario independent of that choice. The reviewer also sees the assigned question, context and priority. Give the reviewer enough information to reason independently, including what to do if the question is incomplete. Do not script the answer.
 
 ## Worklists
 
@@ -53,3 +53,9 @@ The runner bounds cost and alternates external messages. It sets no predetermine
 ## Test
 
 Load local JSON in the runner, inspect the skills, then select tool-capable models. Running sends prompts, selected data and messages to OpenRouter and costs credits. The observer can see both sides. The models have separate histories. Check the actual attachments under A2A message and compare each claim with the tool results. Save the transcript. Change one fact, run again and see if the answer changes appropriately. The runner stops at four exchanges, ten tool rounds per turn or 24 model calls overall, including reviews. These are demo limits.
+
+## Where the agents run
+
+Use the live run controls to test a scenario. In the static viewer both agents run in one tab and use separate prompts, tools and queues. A MessageChannel carries serialized A2A discovery and SendMessage envelopes. Live model calls go directly to OpenRouter. The offline MRI exercise uses a separate script solely to demonstrate the reviewer interface. It never determines the order of turns in a live run.
+
+The downloadable lab also accepts the same packages at python3 lab/desk.py. Select --practice and --insurer independently from python and bun. This moves the two queues and A2A HTTP exchange into separate processes. Keep simulation settings, task IDs and review results out of message metadata. The observer can see and export private activity in either mode.

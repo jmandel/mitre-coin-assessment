@@ -175,3 +175,24 @@ a[href^="https://"]::after{content:"\00a0↗";font:normal .82em var(--sans);disp
 .mapping tr:target{background:#f5efdd}
 .mapping tr{scroll-margin-top:20vh}
 @media(max-width:560px){.parts>div{grid-template-columns:1fr auto;gap:3px}.parts span{grid-column:1/-1;grid-row:2}.parts small{font-size:13px}}
+.leadcase{max-width:700px;margin-top:42px}
+.desks{margin:30px 0 44px}
+.desks figcaption{font:16px/1.4 var(--sans);color:var(--muted);margin:0 0 14px}
+.deskgrid{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:3%}
+.deskgrid>div{border-top:2px solid var(--ink);padding-top:14px}
+.deskgrid b{font:550 26px/1.12 var(--serif);letter-spacing:-.03em}
+.deskgrid small{display:block;font:550 12px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--label);margin-bottom:5px}
+.deskgrid p{padding-top:12px;margin:12px 0 0;font:16px/1.4 var(--sans);border-top:var(--line)}
+.deskgrid .say{grid-column:2;grid-row:1}
+.deskgrid .say p{font:21px/1.34 var(--serif);border:0;background:#f1f2eb;padding:13px 16px}
+.deskgrid .say p:first-of-type,.deskgrid .practice-list{--label:#9d3820}
+.deskgrid .say p+p,.deskgrid .insurer-list{--label:#106054}
+.deskgrid .practice-list{grid-column:1;grid-row:1;border-color:var(--label)}
+.deskgrid .insurer-list{border-color:var(--label)}
+@media(max-width:760px){
+ .deskgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+ .deskgrid .say{grid-column:1/-1}
+ .deskgrid .practice-list{grid-row:2}
+ .deskgrid b{font-size:21px}.deskgrid p{font-size:15px}.deskgrid small{font-size:11px}
+}
+.argument .margin p+b{display:block;margin-top:24px}

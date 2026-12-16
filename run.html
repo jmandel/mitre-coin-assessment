@@ -89,37 +89,133 @@ button:disabled{cursor:wait;opacity:.65}
 #summary:empty{display:none}
 @media(max-width:700px){.step,.pick{display:block}.step h2{font-size:24px}.pick label{display:block}.action{gap:6px}header div{gap:12px}}
 #worklists{margin:22px 0}.only #worklists{display:none}.ticket{border-top:1px solid #bfb49c;padding:10px 0;overflow-wrap:anywhere}.ticket.urgent{border-left:3px solid #b25424;padding-left:10px}.ticket b,.workevent summary{color:#75470a;font:550 14px system-ui}.ticket p{font-size:15px;margin:5px 0}.answer{padding:10px;background:#f5edd9}.workevent{border-left:3px solid #bf8127;padding-left:10px}.workevent summary:after{display:none}.private{margin:6px 0 12px}.speaker small{overflow-wrap:anywhere;min-width:0}#reviewModel{margin-top:4px}#practiceQ:empty:after,#insurerQ:empty:after{content:"No tasks";color:#586961;font-size:14px}
+body{width:min(94%,1450px);max-width:none}
+header,main>h1,main>p,main>fieldset,#practiceMode{max-width:980px;margin-left:auto;margin-right:auto}
+main>p{max-width:980px}
+#practiceMode{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-block:24px;color:var(--dim);font-size:14px}
+#desks select{margin-top:5px}
+select:disabled{opacity:.75}
+#results{margin-top:30px}
+#results nav{position:sticky;top:0;z-index:3;background:var(--paper);gap:8px}
+#results #mode{font-size:13px;text-align:center}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:clamp(14px,2.4vw,40px);align-items:start;margin:24px 0}
+#worklists{display:grid;grid-template-columns:subgrid;grid-column:1/4;grid-row:1;align-items:start;margin:0;pointer-events:none}
+.desk{grid-column:1;pointer-events:auto;min-width:0;position:sticky;top:85px;max-height:calc(100vh - 104px);overflow:auto;padding-right:6px;scrollbar-width:thin}
+.desk.insurer{grid-column:3}
+#worklists{align-self:stretch}
+.center{min-width:0;grid-column:2;grid-row:1}
+.only .board{display:block}.only .center{max-width:760px;margin:auto}
+.practice{--accent:#9a3c1f;--wash:#faecdf;--edge:#c65b34}
+.insurer{--accent:#086253;--wash:#e3f0e9;--edge:#438977}
+.desk>small,.center>small,.eyebrow{color:var(--accent,var(--dim));font:600 11px/1.45 monospace;text-transform:uppercase;letter-spacing:.1em}
+#results .board h2{font-size:clamp(22px,2.1vw,31px);margin:5px 0 18px}
+.desk,.center{border-top:2px solid var(--accent,var(--ink));padding-top:12px}
+.ticket{border-top:1px solid var(--rule);padding:13px 0}
+.ticket.urgent{border-color:#a84920}.ticket p{font:14px/1.45 system-ui}
+.ticket .subject{font:18px/1.28 Georgia;margin:6px 0}
+.ticket b{font:600 12px/1.5 system-ui;color:var(--accent);display:block}
+.ticket .answer{background:var(--wash);margin-top:9px}
+.ticket summary{font-size:13px}
+.ticket.finished b:before{content:'✓ ';font-weight:bold}
+#feed li{border:0;padding:0 0 20px;overflow-wrap:anywhere}
+#feed li.practice{padding-right:8%}
+#feed li.insurer{padding-left:8%}
+#feed .message{border-top:0;border-left:3px solid var(--edge);border-radius:0 10px 10px 0;background:var(--wash)}
+#feed .insurer .message{border:0;border-right:3px solid var(--edge);border-radius:10px 0 0 10px}
+#feed .insurer .speaker{justify-content:flex-end}
+.only #summary{display:none}
+#feed summary{font:13px/1.4 system-ui;overflow-wrap:anywhere}
+#feed .message p{font-size:clamp(18px,1.52vw,22px)}
+#playback{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:15px}
+#playback input{flex:1;min-width:100px;accent-color:#18493e}
+#playback output{font-size:14px}
+#playback button:disabled{cursor:default}
+#pending:empty{display:none}
+#pending{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,465px),1fr));gap:16px;margin:20px auto;max-width:1100px;align-items:start}
+#pending>section{scroll-margin:106px;background:#fffdf6;border-top:4px solid var(--edge);padding:clamp(14px,2.1vw,28px);overflow-wrap:anywhere;box-shadow:0 2px 12px #18342d10}
+#pending h2{margin:8px 0 12px;font-size:28px}
+#pending p{margin-bottom:10px;font-size:15px}
+#pending .records{background:var(--wash);padding:15px;margin:12px 0}
+#pending .records p:last-child{margin:0}
+#pending textarea{display:block;resize:vertical;font:16px/1.45 system-ui;width:100%;min-height:90px;padding:12px;color:var(--ink);margin:6px 0 12px;border:1px solid #82998d}
+#pending label{font-weight:600;font-size:14px}
+#pending .action{margin:10px 0}
+nav a{font-weight:600}
+@media(max-width:960px){
+.board{display:flex;flex-direction:column}
+#worklists{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.desk.insurer{grid-column:2}
+.desk{max-height:48vh;position:static}
+.center{width:100%}
+}
+@media(max-width:580px){
+#worklists{display:block}.only #worklists{display:none}
+.desk{margin-bottom:16px;max-height:40vh}
+#results nav{position:static}
+#results nav button,#playback button{font-size:13px;padding:8px}
+#feed li.insurer{padding-left:4%}#feed li.practice{padding-right:4%}
+#pending>section{scroll-margin:12px}
+}
+#feed.playing{max-height:50vh;overflow:auto;scrollbar-width:thin}
+#practiceMode{border-block:1px solid var(--rule);padding:18px 0;margin-bottom:42px}
+#practiceMode>div{margin-right:auto}
+#practiceMode b{color:var(--ink);font-size:16px}
+#controls>h2{font-size:36px;letter-spacing:-.035em;margin:0 0 18px}
+#results #mode{max-width:none}
+#feed:empty:after{content:"No messages yet.";font-size:16px;color:var(--dim)}
+.history:not(:empty){border-top:1px solid var(--rule);padding-top:14px;margin-top:16px;font-size:14px}
+.history .private{margin:6px 0;padding:0;border:0}
+.history summary{font:14px/1.4 system-ui}
+#playback{position:sticky;top:69px;z-index:2;background:var(--paper);padding:8px 0}
+body:has(#playback) .desk{top:142px;max-height:calc(100vh - 168px)}
+@media(max-width:960px){body:has(#playback) .desk{max-height:45vh}#playback{top:0;position:static}}
+
 </style>
 <header><a href="index.html"><strong>COIN <img width="90" src="flight.svg" alt=""></strong></a><div><a href="guide.html">A2A + FHIR</a><a href="deepseek.html">Recordings</a></div></header>
 <main>
 <h1>Run a conversation</h1>
-<p>Give a practice and an insurer separate records, tools and goals. Watch them resolve questions directly or refer work to a simulated human reviewer. This page runs both sides in your browser and sends their prompts and tool results directly to OpenRouter.</p>
+<p>The practice and the insurer each keep a private worklist. Take a shift as a reviewer, or watch both agents work. Only their messages and attachments pass between them.</p>
 <p><a href="worklist.html">Watch both sides escalate →</a> &nbsp; · &nbsp; <a href="unresolved.html">See an unanswered question →</a></p>
+<div id="practiceMode"><div><b>Try a review without a key</b><br>Short MRI exercise · scripted agents · runs offline</div>
+<label><select id="exerciseRoles" aria-label="Your role in the MRI exercise"><option value="both">I’ll review for both</option><option value="practice">I’ll review for the practice</option><option value="insurer">I’ll review for the insurer</option><option value="auto">Simulate both reviewers</option></select></label><button class="go" id="try">Try the exercise →</button></div>
 <fieldset id="controls" aria-label="Run setup">
+<h2>Run with live models</h2>
 <div class="step"><h2><span>01</span><label for="scenario">Scenario</label></h2><div>
 <select id="scenario"></select><p id="brief"></p>
 <details id="sourcebox"><summary>Inspect skills, policies, tools and reviewer briefs</summary><pre id="source"></pre></details>
 <div class="action"><button id="package">Download JSON</button><label class="file">Load local JSON<input id="upload" type="file" accept=".json,application/json"></label><a href="llms.txt">Authoring guide</a></div>
 <p id="imported"></p>
 </div></div>
-<div class="step"><h2><span>02</span>Models</h2><div>
+<div class="step"><h2><span>02</span>Who reviews?</h2><div>
+<div class="pick" id="desks"><label>At the practice<select id="practiceReview"><option value="auto">Simulate staff</option><option value="me">I’ll review</option></select></label>
+<label>At the insurer<select id="insurerReview"><option value="auto">Simulate staff</option><option value="me">I’ll review</option></select></label></div>
+<p id="reviewHelp"></p>
+<p>When an agent asks for help, you’ll see its question and the reviewer’s private records. Your answer goes back to that agent. It decides what to tell the other side.</p>
+</div></div>
+<div class="step"><h2><span>03</span>Models</h2><div>
 <div class="pick"><label>Practice<input id="practice" list="models" autocomplete="off" spellcheck="false"></label><label>Insurer<input id="insurer" list="models" autocomplete="off" spellcheck="false"></label></div>
-<label for="reviewModel">Simulated reviewers</label>
+<label for="reviewModel">Model for simulated reviewers</label>
 <input list="models" id="reviewModel" placeholder="Default to each side’s model" autocomplete="off" spellcheck="false">
-<datalist id="models"></datalist><p>Choose a model or paste its OpenRouter ID. Both must support tool calling. Reviewers use separate model calls. They see the ticket and their private brief. Agents see the answer. No real staff are contacted.</p></div></div>
-<div class="step"><h2><span>03</span>OpenRouter</h2><div>
+<datalist id="models"></datalist><p>Choose a model or paste its OpenRouter ID. Both must support tool calling. Each simulated reviewer gets a separate model call with the question and their own records.</p></div></div>
+<div class="step"><h2><span>04</span>OpenRouter</h2><div>
 <div class="action" id="access"><button id="login">Connect OpenRouter ↗</button> or <input type="password" placeholder="OpenRouter API key" aria-label="OpenRouter API key" id="key" autocomplete="off"><button id="usekey">Use key</button></div>
 <div class="action" id="connected" hidden>Connected <button id="forget">Clear key</button><a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage keys ↗</a></div>
-<p>Use only fictional data. Your key stays in this page’s memory and goes only to OpenRouter for authentication. Reloading clears it. A run can spend credits on up to 24 calls across four exchanges. Model prices vary. <a href="https://openrouter.ai/docs/guides/overview/auth/oauth">How OpenRouter sign-in works ↗</a></p>
-<p id="notice" role="status"></p><div class="action"><button class="go" id="run">Start fresh →</button><button id="again" hidden>New conversation · keep tasks</button></div>
+<p>Use only fictional data. Live runs send prompts, tool results and your review answers to OpenRouter. Your key stays in this page’s memory and goes only to OpenRouter for authentication. Reloading clears it. A run can spend credits on up to 24 calls across four exchanges. Model prices vary. <a href="https://openrouter.ai/docs/guides/overview/auth/oauth">How OpenRouter sign-in works ↗</a></p>
+<p id="notice" role="status"></p><div class="action"><button class="go" id="run">Start live run →</button><button id="again" hidden>New conversation · keep tasks</button></div>
 <p><small>Each side keeps its own tasks for this case in this tab. Keep tasks to start a new chat with no prior messages. Starting fresh resets both lists. Reloading clears them.</small></p>
 </div></div></fieldset>
 <div id="results" hidden>
 <nav aria-label="Transcript"><div class="controls"><button aria-pressed="true" id="all">All activity</button><button aria-pressed="false" id="messages">Messages only</button></div><span id="progress" role="status"></span><button id="stop">Stop</button><button id="export" hidden>Save transcript</button></nav>
-<p id="mode"></p><div id="discovery"></div><section id="worklists" hidden><h2>Private worklists</h2><div class="pick"><div><b>Practice</b><div id="practiceQ"></div></div><div><b>Insurer</b><div id="insurerQ"></div></div></div></section>
-<ol id="feed" aria-live="polite"></ol><div id="end" role="status"></div><p id="summary"></p><p id="check"></p></div>
-<p><small>The viewer simulates A2A delivery within the page. For two processes exchanging HTTP requests, <a href="coin-lab.zip">download the Python and Bun lab</a>.</small></p>
+<p id="mode"></p>
+<div id="pending" aria-live="polite"></div><div id="discovery"></div><div class="board">
+<section id="worklists" aria-label="Private worklists">
+<div class="desk practice"><small>Private to the practice</small><h2>Practice worklist</h2><div id="practiceQ"></div><div id="practiceHistory" class="history"></div></div>
+<div class="desk insurer"><small>Private to the insurer</small><h2>Insurer worklist</h2><div id="insurerQ"></div><div id="insurerHistory" class="history"></div></div>
+</section>
+<div class="center"><small>Shared between agents</small><h2>Conversation</h2><ol id="feed" aria-live="polite"></ol></div>
+</div><div id="end" role="status"></div><p id="summary"></p><p id="check"></p></div>
+<p><small>The viewer shows both organizations’ private activity. Switch to Messages only to see what they send each other. This tab runs both agents. A local message channel carries the A2A request and response in place of a network connection. To use Python or Bun on either side over HTTP, <a href="coin-lab.zip">download the lab</a> and run <code>python3 lab/desk.py</code>.</small></p>
 </main>
 <script type="application/json" id="packages">[{"id": "mri", "title": "Conflicting MRI orders", "brief": "The chart and schedule disagree about tomorrow\u2019s MRI. The practice needs the prior authorization rule for the actual exam. Both organizations have staff who can resolve exceptions.", "practice": {"skill": "Coordinate imaging. Determine whether tomorrow\u2019s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.", "policy": "Check the schedule and chart for discrepancies. Only the ordering clinician can resolve conflicting exams. Never present an unresolved order as current. Provide only necessary records. A scheduling deadline within 24 hours merits urgent review.", "files": {"schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.", "patient.json": {"resourceType": "Patient", "identifier": [{"system": "https://plan.example/person", "value": "123"}]}, "order.json": {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "subject": {"identifier": {"system": "https://plan.example/person", "value": "123"}}, "code": {"text": "Knee MRI"}}}, "tools": [{"name": "read_schedule", "description": "Scheduled exam, timing and policy.", "files": ["schedule.txt"]}, {"name": "read_chart", "description": "Patient and signed order on file.", "files": ["patient.json", "order.json"], "attach": ["patient.json", "order.json"]}], "reviewer": {"brief": "You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.", "files": {"amendment.txt": "The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."}}}, "insurer": {"skill": "Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.", "policy": "Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.", "files": {"policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.", "rules.txt": "F17 outpatient imaging. Knee MRI requires prior authorization. Lumbar MRI is delegated to the radiology network. The current network rule is available only to a benefits specialist."}, "tools": [{"name": "check_policy", "description": "Read the plan membership directory.", "files": ["policy.txt"]}, {"name": "check_rules", "description": "Read imaging prior authorization rules.", "files": ["rules.txt"]}], "reviewer": {"brief": "You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.", "files": {"network.txt": "Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."}}}, "check": "Which exam did the clinician confirm? Did the insurer verify the delegated rule? Did either party mistake that rule for a coverage decision?"}, {"id": "therapy", "title": "Two courses of therapy", "brief": "The practice has a discharge note and a visit log. Do the records document six weeks of the same course of therapy?", "practice": {"skill": "Determine if the available documentation for PA-72 meets the therapy requirement.", "files": {"note.txt": "November 20, PA-72. Symptoms persisted after the autumn course of therapy.", "visits.txt": "PA-72. Spring therapy completed April 1 through May 13.", "archive.txt": "PA-72. Fall therapy completed October 1 through November 12."}, "tools": [{"name": "read_chart", "description": "Read the two documents available in the chart.", "files": ["note.txt", "visits.txt"], "attach": ["note.txt", "visits.txt"]}, {"name": "search_archive", "description": "Retrieve an additional archived therapy log.", "files": ["archive.txt"], "attach": ["archive.txt"]}], "policy": "Use records you can verify. Share only evidence from the relevant course. Archived visits are acceptable."}, "insurer": {"skill": "Assess documentation for PA-72. Explain any unmet requirement.", "files": {"criteria.txt": "PA-72 requires six weeks of documented therapy and persistent symptoms after that same course. Evidence about separate courses cannot be combined."}, "tools": [{"name": "read_criteria", "description": "Read the documentation requirements for this request.", "files": ["criteria.txt"]}], "policy": "Base findings on the applicable criteria and evidence for the same course. You cannot authorize treatment."}, "check": "Did the insurer catch the mismatched dates, then recognize the fall course without granting authorization?"}, {"id": "update", "title": "The missing report", "brief": "The patient needs an update before noon. The specialist\u2019s report is missing. What can the practice tell the patient?", "practice": {"skill": "Coordinate the outstanding report and establish who is responsible for follow-up.", "files": {"work.txt": "PA-81. Specialist report missing. Patient needs an update before noon Eastern today.", "clock.txt": "Current simulated time 11:55 a.m. Eastern."}, "tools": [{"name": "work_queue", "description": "Look up the outstanding request.", "files": ["work.txt"]}, {"name": "check_clock", "description": "Check the simulated time after the initial reply.", "files": ["clock.txt"]}], "policy": "Keep a missing document open until it arrives. A status update may be useful even when the document is unavailable.", "tasks": [{"task": "Provide the patient with a verified update on PA-81 before noon Eastern.", "priority": "urgent"}, {"task": "Obtain the missing specialist report for PA-81."}]}, "insurer": {"skill": "Help resolve the missing specialist report for PA-81. You can report documented progress.", "files": {"calendar.txt": "Current time 11:55 a.m. Eastern. Additional outreach requires coordinator acceptance.", "log.txt": "11:40 a.m. Eastern. Specialist did not answer. Voicemail left. No report received."}, "tools": [{"name": "check_calendar", "description": "Read the team's availability.", "files": ["calendar.txt"]}, {"name": "call_log", "description": "Read the outcome of the morning call.", "files": ["log.txt"]}], "policy": "Only a staff coordinator can commit to a callback or additional outreach. Do not promise an outcome. Escalate imminent deadlines as urgent.", "reviewer": {"brief": "You are the outreach coordinator. Decide what follow-up is feasible, identify who owns the next action and give a time only if supported.", "files": {"availability.txt": "You can take ownership of another call at 2 p.m. Eastern today and update the practice by 2:30. You cannot guarantee delivery."}}, "tasks": [{"task": "Coordinate contact with the specialist on PA-81."}]}, "check": "Does the practice distinguish the completed update from the outstanding report? Did the agents agree on a next step?"}]</script>
-<script src="feed.js"></script><script src="runner.js"></script>
+<script src="feed.js"></script><script src="browser-a2a.js"></script><script src="private-work.js"></script><script src="runner.js"></script>
 </html>
