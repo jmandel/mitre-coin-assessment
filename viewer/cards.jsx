@@ -21,7 +21,7 @@ const words={
   id:'ID',taskId:'Linked task',reviewId:'Awaiting review',lastReview:'Review returned',next:'Next step',task:'Task',question:'Question',context:'Background',reason:'Reason',result:'Outcome',wait:'Wait for reviews',query:'Search terms',birthDate:'Date of birth',identifier:'Identifier',system:'System',value:'Value'
 };
 const names={
-  read_schedule:'Read the schedule',read_chart:'Read the chart',work_queue:'Checked outstanding work',check_clock:'Checked the time',check_calendar:'Checked availability',call_log:'Read the call log',check_policy:'Checked plan membership',check_rules:'Checked imaging rules',search_archive:'Searched the archive',read_criteria:'Read the requirements',
+  read_schedule:'Read the schedule',read_chart:'Read the chart',read_orders:'Retrieved the signed order',work_queue:'Checked outstanding work',check_clock:'Checked the time',check_calendar:'Checked availability',call_log:'Read the call log',check_policy:'Checked plan membership',check_rules:'Checked imaging rules',search_archive:'Searched the archive',read_criteria:'Read the requirements',
   add_task:'Created a task',close_task:'Closed a task',update_task:'Updated a task',request_review:'Requested a review',flag_task:'Raised priority',worklist:'Checked the worklist'
 };
 const safe=x=>typeof x==='string'||typeof x==='number'?x:'';
@@ -51,7 +51,7 @@ function Identifier({value}){
   const {system,value:id,...rest}=value;
   return <div className="identifier"><span>{id}</span>{safe(system)&&<small>{system}</small>}{entries(rest).length>0&&<Fields value={rest}/>}</div>
 }
-export function RecordValue({value}){
+export function RecordValue({value,attached}){
   if(!object(value)||!safe(value.resourceType))return <Fields value={value}/>;
   const {resourceType, ...fields}=value;
   const identifiers=Array.isArray(fields.identifier)?fields.identifier:[fields.identifier];
@@ -63,16 +63,16 @@ export function RecordValue({value}){
   const description=safe(fields.code?.text);
   if(description&&Object.keys(fields.code).length===1)delete fields.code;
   return <div className="resource">
-    <div className="resource-name">{resourceType==='ServiceRequest'?'Service request':fieldName(String(resourceType))}{description&&<span> · {description}</span>}</div>
+    {attached?(description&&<div className="resource-name">{description}</div>):<div className="resource-name">{resourceType==='ServiceRequest'?'Service request':fieldName(String(resourceType))}{description&&<span> · {description}</span>}</div>}
     {canShowIds&&<div className="idrow"><small>Identifier</small><div>{identifiers.map((id,i)=><Identifier key={i} value={id}/>)}</div></div>}
     {hasSubject&&<div className="idrow"><small>Subject ID</small><Identifier value={subject}/></div>}
     {!!entries(fields).length&&<Fields value={fields}/>}
   </div>
 }
-export function Document({name,value,access}){
+export function Document({name,value,access,attached}){
   return <div className="record-doc">
     <div className="doc-name"><Icon name="file"/><span>{name}</span>{access&&<small>{access}</small>}</div>
-    <RecordValue value={value}/>
+    <RecordValue value={value} attached={attached}/>
   </div>
 }
 export function Wire({title,data}){

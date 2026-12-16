@@ -42,15 +42,23 @@ function PrivateSide({i,list,events}){
 }
 function Conversation({messages,partial}){
   const feed=useRef();
+  const records=messages.flatMap(m=>m.detail.parts.slice(1).filter(p=>p.mediaType==='application/fhir+json'&&p.data?.resourceType));
   useLayoutEffect(()=>{if(partial)feed.current.scrollTop=feed.current.scrollHeight},[messages.length,partial]);
   return <div className="center"><small>Shared between agents</small><h2>Conversation</h2>
+    {!!messages.length&&<div className="shared-records">
+      {records.length?<button onClick={()=>feed.current.querySelector('[data-fhir]').scrollIntoView({block:'center'})}>
+        {records.length} FHIR {records.length===1?'record':'records'} · {Array.from(new Set(records.map(p=>p.data.resourceType))).join(' + ')} ↓
+      </button>:messages.every(m=>m.detail.parts.length===1)?'Text only · no attachments':'No FHIR records shared'}
+    </div>}
     <ol id="feed" ref={feed} className={partial?'playing':''} aria-live="polite">
-      {messages.map(({who,text,detail,wire},index)=><li key={index} className={who.toLowerCase()}>
-        <div className="speaker">{who}</div>
+      {messages.map(({who,text,detail,wire},index)=><li key={index} id={'message-'+(index+1)} className={who.toLowerCase()}>
+        <div className="speaker">{who}<small>Message {index+1}{detail.parts.length===1&&!!records.length?" · Text only":""}</small></div>
         <div className="message">
           <p>{text}</p>
-          <div className="attachments">{detail.parts.slice(1).map((p,i)=>
-            <Document key={i} name={p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType}/>)}</div>
+          <div className="attachments">{detail.parts.slice(1).map((p,i)=>{
+            const fhir=p.mediaType==='application/fhir+json'&&p.data?.resourceType;
+            return <div key={i} data-fhir={fhir||undefined}><Document name={fhir?'FHIR '+fhir:p.filename||'Attached record'} value={p.data??p.text??p.url??p.mediaType} attached={!!fhir}/></div>
+          })}</div>
           <Wire title={wire?(wire.method?'A2A request':'A2A response'):'A2A message'} data={wire||detail}/>
         </div>
       </li>)}
@@ -110,6 +118,37 @@ function Viewer(){
 }
 const definition=$('definition')&&createRoot($('definition'));
 flushSync(()=>createRoot($('watch')).render(<Viewer/>));
+// Keep the one recording and its cursor mounted while inspecting the source.
+function showPanel(){
+  const target=location.hash.slice(1), search=$(target)?.closest('.trySearch');
+  const archive=!!$('archive'),busy=$('controls')?.disabled;
+  if(busy&&!target.startsWith('review-')&&target!=='results')history.replaceState(null,'','#results');
+  const ready=archive||!$('results').hidden;
+  const fromRun=target==='run-details'&&ready;
+  const details=!busy&&(target==='definition'||fromRun||search)&&$('definition').hasChildNodes();
+  const run=archive||busy||(ready&&(target==='results'||target.startsWith('review-')));
+  if(!archive)$('setup').hidden=!!(run||details);
+  $('session').hidden=!!details||!run;
+  $('definition').hidden=!details;
+  if((details||!run)&&state().playing)state().play();
+  if(details){
+    if(!archive)for(const el of $('definition').querySelectorAll('.back-link')){
+      el.href=fromRun?'#results':'#setup';
+      el.textContent=fromRun?'← Back to conversation':'← Back to setup';
+    }
+    $('definition').focus({preventScroll:true});
+    if(search){search.scrollIntoView({block:'center'});search.querySelector('input').focus({preventScroll:true})}
+    else window.scrollTo(0,0);
+  }else if(target==='setup'||target==='results'){
+    const el=run?$('session'):$('setup');
+    const title=el.querySelector('h1');
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+window.showPanel=showPanel;
+window.addEventListener('hashchange',showPanel);
 for(const id of ['all','messages','tools'])$(id).onclick=()=>state().select(id);
 window.renderPrivateRecord=(node,value)=>{
   const root=createRoot(node);
@@ -131,12 +170,10 @@ if($('archive')){
     current=data;
     $('problem').textContent='';
     $('recordTitle').textContent=file.scenario?.title||title;
-    $('description').textContent=file.scenario?.brief||description||'Earlier event log. Only the events captured in the original run are available.';
-    $('check').textContent=file.scenario?.check||'';
+    $('description').textContent=description||file.scenario?.brief||'Earlier event log. Only the events captured in the original run are available.';
     $('recordDate').textContent=file.run?[file.run.mode,new Date(file.createdAt).toLocaleString()].filter(v=>typeof v==='string').join(' · '):'Earlier recording';
     $('export').hidden=false;
     $('results').hidden=false;
-    $('definition').hidden=!file.scenario;
     $('snapshotLink').hidden=!file.scenario;
     definition.render(file.scenario?<Definition scenario={file.scenario} archive/>:null);
     state().reset();state().load(file.events);
@@ -162,6 +199,7 @@ if($('archive')){
   const requested=new URLSearchParams(location.search).get('recording')||$('archive').dataset.default;
   select.value=library.find(e=>e.id===requested)?.id||library[0].id;
   flushSync(()=>select.onchange());
+  showPanel();
   if(/^#activity-[0-9]+$/.test(location.hash)){
     const row=$(location.hash.slice(1));
     if(row){
@@ -169,5 +207,9 @@ if($('archive')){
       requestAnimationFrame(()=>row.scrollIntoView({block:'center'}));
     }
   }
-  if(new URLSearchParams(location.search).get('view')==='tools')state().select('tools');
+  const view=new URLSearchParams(location.search).get('view');
+  if(['tools','messages'].includes(view))flushSync(()=>state().select(view));
+  if(/^#message-[0-9]+$/.test(location.hash)){
+    requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView({block:'start'}));
+  }
 }

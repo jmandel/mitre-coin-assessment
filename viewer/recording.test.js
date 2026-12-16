@@ -57,3 +57,22 @@ test('same status with changed next step is meaningful, repeated snapshots are n
   expect(entries[0].diff).toEqual(['next']);
   expect(entries[0].before.next).toBe('Call at 11');
 });
+
+for(const id of ['mri','mri-live']){
+  test(id+' shares the confirmed order with its patient and keeps the stale order private',async()=>{
+    const file=parseRecording(await Bun.file(new URL('../recordings/'+id+'.coin.json',import.meta.url)).json());
+    const {messages}=project(file.events);
+    const {files}=file.scenario.practice;
+    const shared=messages.find(m=>m.detail.parts.some(p=>p.data?.resourceType==='ServiceRequest'));
+    const parts=shared.wire.body.message.parts;
+    expect(parts).toEqual(shared.detail.parts);
+    expect(parts.slice(1).map(p=>p.mediaType)).toEqual(['application/fhir+json','application/fhir+json']);
+    expect(parts.slice(1).map(p=>p.data)).toEqual([files['patient.json'],files['corrected.json']]);
+    expect(parts[2].data.subject.identifier).toEqual(parts[1].data.identifier[0]);
+    expect(messages.flatMap(m=>m.detail.parts.map(p=>p.data))).not.toContainEqual(files['order.json']);
+    if(id==='mri-live'){
+      expect(messages[0].detail.parts).toHaveLength(1);
+      expect(messages[2]).toBe(shared);
+    }
+  });
+}

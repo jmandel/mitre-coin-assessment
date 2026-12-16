@@ -81,7 +81,7 @@ function humanReply(side,brief,item,signal,choices){
    signal.addEventListener('abort',cancel,{once:true});
    let buttons;
    if(choices){
-     add('p','Choose the answer to send to your own agent.');
+     add('p','Choose a reply. Each option continues the exercise along a different scripted path.');
      buttons=add('div','','action');
      for(const choice of choices)add('button',choice,'go',buttons).onclick=()=>reply(choice);
    }else{
@@ -95,7 +95,7 @@ function humanReply(side,brief,item,signal,choices){
      input.oninput=()=>{submit.disabled=!input.value.trim()};
      submit.onclick=()=>{if(input.value.trim())reply(input.value.trim())}
    }
-   add('button','Simulate this review','',buttons).onclick=()=>reply(null);
+   if(!choices)add('button','Simulate this review','',buttons).onclick=()=>reply(null);
    if($('pending').firstElementChild===panel)panel.scrollIntoView({block:'start'});
  })
 }
@@ -103,45 +103,61 @@ function humanReply(side,brief,item,signal,choices){
 function selectedExercise(){
  return !imports.has(scenario)&&Object.hasOwn(exercises,scenario.id)?exercises[scenario.id]:null
 }
+function setMode(live){
+  $('guided').setAttribute('aria-pressed',String(!live));
+  $('live').setAttribute('aria-pressed',String(live));
+  $('practiceMode').hidden=live;
+  $('liveMode').hidden=!live;
+}
+$('guided').onclick=()=>setMode(false);
+$('live').onclick=()=>setMode(true);
 function choose(updateUrl=false){
-  $('results').hidden=true;
   scenario=scenarios[$('scenario').selectedIndex];
   current=cases.get(scenario);settings();
   $('again').hidden=!current;
-  if(current){
-    $('results').hidden=false; window.resetEvents(); $('summary').textContent='';
-    $('end').textContent='';$('mode').textContent='Worklists retained for this scenario.';$('progress').textContent='';
-    $('export').hidden=true; $('stop').hidden=true; window.showEvent({kind:'start',worklists:structuredClone(current.lists)});
-    window.showEvent({kind:'mode',text:'Worklists retained for this scenario.'});
+  recording=current?.file;
+  $('results').hidden=$('returnRun').hidden=!recording;
+  $('runTitle').textContent=scenario.title;
+  if(recording){
+    window.resetEvents();window.finishRecording(recording);
+    $('progress').textContent=recording.run.mode==='scripted'?'Guided exercise':recording.events.at(-1).calls+' OpenRouter calls requested';
   }
   $('brief').textContent=scenario.brief;
   const uploaded=imports.has(scenario),exercise=selectedExercise();
   const picker=$('exerciseRoles'),before=picker.value;
   const [p,i]=roles.map(r=>!!scenario[r].reviewer);
   picker.replaceChildren();
-  if(p&&i)picker.add(new Option('I’ll review for both','both'));
-  if(p)picker.add(new Option('I’ll review for the practice','practice'));
-  if(i)picker.add(new Option('I’ll review for the insurer','insurer'));
-  picker.add(new Option(p&&i?'Simulate both reviewers':p||i?'Simulate the reviewer':'No staff review','auto'));
+  if(p&&i)picker.add(new Option('Choose replies for both sides','both'));
+  if(p)picker.add(new Option('Choose practice replies','practice'));
+  if(i)picker.add(new Option('Choose insurer replies','insurer'));
+  picker.add(new Option('Watch the full script','auto'));
   if([...picker.options].some(opt=>opt.value===before))picker.value=before;
   $('rolePicker').hidden=!p&&!i;
-  $('desks').hidden=$('reviewInfo').hidden=$('reviewSetup').hidden=!p&&!i;
-  $('practiceMode').hidden=!exercise;
-  $('exerciseHint').textContent='Scripted agents · '+(p&&i?'two reviewers':p||i?'one reviewer':'no staff review')+' · runs offline';
+  $('typedReview').hidden=$('staffSetup').hidden=$('reviewSetup').hidden=$('simInfo').hidden=!p&&!i;
+  $('modeChoice').hidden=!exercise;
+  setMode(!exercise||$('live').getAttribute('aria-pressed')==='true');
+  $('exerciseHint').textContent=p||i?'Choose from prepared replies and see how each decision changes the script. No key or model calls. Switch to live agents to write your own reply.':'Watch the scripted exchange and inspect the records each side uses. This exercise has no staff decisions and needs no key.';
+  $('exampleLink').hidden=!exercise;
+  if(exercise){
+    $('exampleLink').href=scenario.id==='mri'?'recordings.html?recording=mri-live&view=messages#message-3':'recordings.html?recording='+scenario.id+'&view=messages';
+    $('exampleLink').textContent=scenario.id==='mri'?'See the FHIR patient and order in a recorded message →':'See a recorded conversation →';
+  }
   const searchable=roles.flatMap(r=>scenario[r].tools.filter(t=>t.kind==='search').map(t=>'#'+r+'-'+t.name));
   $('testLookup').hidden=!searchable.length;
   if(searchable.length)$('testLookup').href=searchable[0];
   $('github').hidden=uploaded;
   if(!uploaded)$('github').href='https://github.com/jmandel/mitre-coin-assessment/blob/main/scenarios/'+scenario.id+'.json';
-  if(updateUrl&&location.protocol!=='file:'){
+  if(updateUrl){
     const url=new URL(location.href);
-    if(uploaded)url.searchParams.delete('scenario');else url.searchParams.set('scenario',scenario.id);
+    if(location.protocol!=='file:'){
+      if(uploaded)url.searchParams.delete('scenario');else url.searchParams.set('scenario',scenario.id);
+    }
     url.hash='';
     history.replaceState(null,'',url)
   }
   window.describeScenario(scenario,{uploaded,exercise:!!exercise,common,reviewerGuide,tools:[...localTools,human].map(t=>t.function)});
-  $('check').textContent=scenario.check;
   $('imported').textContent=uploaded?'Local package. Review it before starting a live run. Offline scripts are available for bundled examples.':'';
+  window.showPanel();
 }
 function register(s){validate(s);$('scenario').add(new Option(s.title,s.id))}
 scenarios.forEach(register);
@@ -201,6 +217,7 @@ $('login').onclick=async()=>{
 async function callback(){
  const params=new URLSearchParams(location.search);
  if(!params.has('code')&&!params.has('error'))return;
+ setMode(true);
  history.replaceState(null,'',location.pathname);
  try{
    const saved=JSON.parse(sessionStorage.getItem(states)); sessionStorage.removeItem(states);
@@ -279,6 +296,7 @@ function worklist(side,brief,model,signal,items,manual,exercise){
      let status='answered',result,reviewedBy='simulated';
      try{
        const choices=exercise?exercise[side]:null;
+       if(exercise&&!choices?.length)throw Error('Missing scripted response.');
        if(manual)result=await humanReply(side,brief,item,signal,choices);
        if(result)reviewedBy='person';
        if(!result&&choices){result=choices[0];reviewedBy='script'}
@@ -463,11 +481,14 @@ async function begin(resume,exercise=null){
  window.resetEvents();
  record({kind:'start',worklists:current.lists});
  $('summary').textContent='';$('results').hidden=false;
+ $('runActions').hidden=true;
  $('controls').disabled=true;$('exerciseRoles').disabled=$('try').disabled=true;$('stop').hidden=false;$('export').hidden=true;
- $('progress').textContent='';note('');$('results').scrollIntoView({block:'start'});
+ $('progress').textContent='';note('');
+ if(location.hash!=='#results')history.pushState(null,'','#results');
+ window.showPanel();
  const link=desk?null:browserA2A(signal);
  const source=desk?desk.roles.join(' → ')+' · HTTP':'In this tab · A2A over MessageChannel';
- emit('Lab','mode',scenario.title+' · '+source+' · '+(exercise?'Scripted exercise · no model calls':'Conversation '+current.number+' · OpenRouter · Practice '+ids[0]+' · Insurer '+ids[1])+' · '+(exercise?$('exerciseRoles').selectedOptions[0].text:$('reviewHelp').textContent));
+ emit('Lab','mode',source+' · '+(exercise?'Scripted exercise · no model calls':'Conversation '+current.number+' · OpenRouter · Practice '+ids[0]+' · Insurer '+ids[1])+' · '+(exercise?$('exerciseRoles').selectedOptions[0].text:$('reviewHelp').textContent));
  try{
    const {card,wire}=desk?await local(0,'start',current.lists,signal):await link.discover();
    emit('Lab','discovery','Insurer advertises COIN',card,wire);
@@ -510,7 +531,9 @@ async function begin(resume,exercise=null){
      if(task.reviewId){delete task.reviewId;task.status='open';task.next='Follow up on interrupted review.'}
    }
    record({kind:'end',worklists:current.lists,summary:$('summary').textContent,calls:count});
+   current.file=recording;
    window.finishRecording(recording);
+   $('runActions').hidden=$('returnRun').hidden=false;
    $('again').hidden=false;
    active=null;$('controls').disabled=false;$('exerciseRoles').disabled=$('try').disabled=false;$('stop').hidden=true;$('export').hidden=false;$('progress').textContent=exercise?'Scripted exercise':count+' OpenRouter calls requested';
  }
@@ -518,5 +541,5 @@ async function begin(resume,exercise=null){
 const requested=new URLSearchParams(location.search).get('scenario');
 const index=scenarios.findIndex(s=>s.id===requested);
 if(index>=0)$('scenario').selectedIndex=index;
-choose();callback();
+choose();if(new URLSearchParams(location.search).get("mode")==="live")setMode(true);callback();
 })();

@@ -18,20 +18,29 @@ const exercises = {
         await practice.wait(order, 'Ordering clinician', 'Obtain an updated signed order.');
         return 'Order on hold. The practice has no confirmed exam to send to the insurer.';
       }
-      await practice.close(order, 'Clinician confirmed the signed correction.');
+      practice.read('read_orders');
+      await practice.close(order, 'Clinician confirmed the signed correction to a lumbar MRI.');
       await practice.wait(rule, 'Practice', 'Wait for the insurer’s answer.');
-      await practice.send('Does an outpatient lumbar MRI tomorrow require prior authorization for this member of plan F17?', ['patient.json']);
+      const message = await practice.send('Does this member of plan F17 need prior authorization for tomorrow’s outpatient MRI? I’ve attached the confirmed order.', ['patient.json', 'corrected.json']);
+      const patient = message.parts.find(p=>p.data?.resourceType==='Patient')?.data;
+      const exam = message.parts.find(p=>p.data?.resourceType==='ServiceRequest')?.data;
+      const subject = exam?.subject?.identifier;
+      if (!subject?.value || !patient?.identifier?.some(id=>id.system===subject.system && id.value===subject.value) || exam.code?.text!=='Lumbar MRI') {
+        await insurer.send('Please confirm the member and send the matching lumbar MRI order.');
+        await practice.wait(rule, 'Practice', 'Check the member and order before resubmitting.');
+        return 'The records did not match the confirmed exam. The question remains open.';
+      }
       insurer.read('check_policy');
-      insurer.read('check_rules', 'lumbar');
-      const check = await insurer.add('Verify the delegated imaging rule for member 123.');
+      insurer.read('check_rules', exam.code.text);
+      const check = await insurer.add('Verify the delegated imaging rule for member '+subject.value+'.');
       await insurer.flag(check, 'Exam scheduled for tomorrow.');
       const resolved = await insurer.review(check, 'Does this patient need prior authorization?',
-        'Plan F17, member 123. Outpatient lumbar MRI tomorrow. The radiology network sets the rule.');
+        'Plan F17, member '+subject.value+'. Outpatient '+exam.code.text+' tomorrow. The radiology network sets the rule.');
       if (resolved) {
         await insurer.close(check, 'Specialist verified the network exception.');
         await insurer.send('No prior authorization is required for tomorrow’s outpatient lumbar MRI. This addresses prior authorization only.');
         await practice.close(rule, 'Insurer confirmed no prior authorization is required for tomorrow’s lumbar MRI.');
-        return 'Both teams finished their work. Only the question, patient record and answer crossed between them.';
+        return 'Both teams finished their work. The insurer checked the lumbar order for member 123. The knee order stayed at the practice.';
       }
       await insurer.wait(check, 'Benefits specialist', 'Confirm the network rule before replying definitively.');
       await insurer.send('Our benefits specialist is still checking the network rule. We don’t have an answer yet.');

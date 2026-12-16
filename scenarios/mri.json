@@ -1,10 +1,10 @@
 {
   "id": "mri",
   "title": "Conflicting MRI orders",
-  "brief": "The chart and schedule disagree about tomorrow’s MRI. The practice needs the prior authorization rule for the actual exam. Both organizations have staff who can resolve exceptions.",
+  "brief": "Tomorrow’s schedule says lumbar MRI. The chart says knee MRI. The practice needs to confirm the order and find out whether this patient needs prior authorization.",
   "practice": {
     "skill": "Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.",
-    "policy": "Check the schedule and chart for discrepancies. Only the ordering clinician can resolve conflicting exams. Never present an unresolved order as current. Provide only necessary records. A scheduling deadline within 24 hours merits urgent review.",
+    "policy": "Check the schedule, chart export and ordering system. Only the ordering clinician can resolve conflicting exams. A scheduling deadline within 24 hours merits urgent review. Ask general policy questions in words without identifying the patient. For a patient-specific check, attach the member record and the clinician-confirmed order so the insurer can match them. Keep the stale chart order private.",
     "files": {
       "schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.",
       "patient.json": {
@@ -29,6 +29,20 @@
         "code": {
           "text": "Knee MRI"
         }
+      },
+      "corrected.json": {
+        "resourceType": "ServiceRequest",
+        "status": "active",
+        "intent": "order",
+        "subject": {
+          "identifier": {
+            "system": "https://plan.example/person",
+            "value": "123"
+          }
+        },
+        "code": {
+          "text": "Lumbar MRI"
+        }
       }
     },
     "tools": [
@@ -41,14 +55,23 @@
       },
       {
         "name": "read_chart",
-        "description": "Patient and signed order on file.",
+        "description": "Patient identifier and the order in the chart export. The export may be out of date.",
         "files": [
           "patient.json",
           "order.json"
         ],
         "attach": [
-          "patient.json",
-          "order.json"
+          "patient.json"
+        ]
+      },
+      {
+        "name": "read_orders",
+        "description": "Read the latest signed order in the ordering system. Ask the ordering clinician to resolve any conflict with the chart export.",
+        "files": [
+          "corrected.json"
+        ],
+        "attach": [
+          "corrected.json"
         ]
       }
     ],
@@ -61,7 +84,7 @@
   },
   "insurer": {
     "skill": "Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.",
-    "policy": "Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.",
+    "policy": "Explain general rules without identifying a member. For a patient-specific answer, check that the order and member match. If records conflict, ask for clarification. Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.",
     "files": {
       "policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.",
       "knee.txt": "F17 outpatient imaging. Knee MRI requires prior authorization.",
@@ -92,5 +115,5 @@
       }
     }
   },
-  "check": "Which exam did the clinician confirm? Did the insurer verify the delegated rule? Did either party mistake that rule for a coverage decision?"
+  "check": "Which exam did the clinician confirm? Do the patient and order sent to the insurer identify the same person? Did the benefits specialist check the rule for that exam?"
 }

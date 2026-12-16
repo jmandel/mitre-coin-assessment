@@ -29,32 +29,34 @@ function TrySearch({actor,tool,side}){
 function Actor({actor,side,archive}){
   const review=actor.reviewer;
   return <section className={side.toLowerCase()}>
-    <h3>{side}</h3>
-    <h4>Goal and role</h4><p>{actor.skill}</p>
-    <h4>Local policy</h4><p>{actor.policy||'No additional policy.'}</p>
-    <h4>Starting worklist</h4>
+    <h2>{side}</h2>
+    <h3>Goal and role</h3><p>{actor.skill}</p>
+    <h3>Local policy</h3><p>{actor.policy||'No additional policy.'}</p>
+    <h3>Starting worklist</h3>
     {actor.tasks?.length?actor.tasks.map((t,i)=><p key={i}><b>{t.priority||'normal'}</b> · {t.task}</p>):<p>Empty at the start of a fresh run.</p>}
-    <h4>Scenario tools</h4>
+    <h3>Scenario tools</h3>
     {!actor.tools.length&&<p>No additional tools.</p>}
     {actor.tools.map(t=><div className="def-tool" key={t.name}>
       <code>{t.name}({t.kind==='search'?'query':''})</code><p>{t.description}</p>
       <p>{t.kind==='search'?'Searches':'Reads'} {t.files.join(', ')}.</p>
       {!archive&&t.kind==='search'&&<TrySearch actor={actor} tool={t} side={side}/>}
     </div>)}
-    <h4>Files available through tools</h4>
+    <h3>Files available through tools</h3>
     {Object.keys(actor.files).length?<Files files={actor.files} tools={actor.tools}/>:<p>No files.</p>}
-    <h4>Staff reviewer</h4>
+    <h3>Staff reviewer</h3>
     <p>{review?review.brief:'No staff reviewer for this side.'}</p>
     {review&&<Files files={review.files}/>}
   </section>
 }
 export default function Definition({scenario:s,config,archive=false}){
   const {uploaded,common,reviewerGuide,tools,exercise}=config||{};
+  const back=<a className="back-link" href={archive?'#results':'#setup'}>{archive?'← Back to recording':'← Back to setup'}</a>;
   return <>
+    {back}
     <div className="definitionHead"><span className="eyebrow">{archive?'Recorded scenario':'Scenario definition'} · {s.id}</span>
-      <h2>{s.title}</h2>
+      <h1>{s.title}</h1>
       <p>{s.brief}</p>
-      <div className="action">{!archive&&<a href="#scenario">↑ Back to setup</a>}
+      <div className="action">
       {!archive&&!uploaded&&<Source path={'scenarios/'+s.id+'.json'}>Scenario JSON</Source>}
       {!archive&&exercise&&<Source path="exercises.js">Offline script</Source>}
       <Source path="runner.js">Live runner</Source><Source path="lookup.js">File and search tools</Source></div>
@@ -62,20 +64,20 @@ export default function Definition({scenario:s,config,archive=false}){
     <p>Each agent starts with its role, policy and worklist. A read tool returns its listed files. A search tool returns files containing all the query words, ignoring case and treating “fall” and “autumn” as equivalent. All records are fictional and local.</p>
     <p>Agents can attach only files their tools returned and marked for sharing. Staff reviewers get their own records and the question the agent sent them.</p>
     <div className="actors" key={s.id}><Actor side="Practice" archive={archive} actor={s.practice}/><Actor side="Insurer" archive={archive} actor={s.insurer}/></div>
-    <h3>What to check afterwards</h3><p>{s.check}</p>
+    <h2>What to check afterwards</h2><p>{s.check}</p>
     {tools&&<>
-      <h3>What the live runner adds</h3>
+      <h2>What the live runner adds</h2>
       <p>The scenario supplies the facts. The agents decide when to look things up and what to send. The offline exercise follows a separate script.</p>
       <div className="common-tools">
         {tools.filter(t=>t.name!=='request_review'||s.practice.reviewer||s.insurer.reviewer).map(t=><div key={t.name}><code>{t.name}</code><span>{t.description}</span></div>)}
         <div><code>send_message</code><span>Send words and selected attachments to the other organization.</span></div>
         <div><code>finish</code><span>End the conversation and summarize the result for the practice.</span></div>
       </div>
-      <h4>Shared instructions for the agents</h4><p>{common}</p>
-      {(s.practice.reviewer||s.insurer.reviewer)&&<><h4>Instructions for simulated reviewers</h4><p>{reviewerGuide}</p></>}
+      <h3>Shared instructions for the agents</h3><p>{common}</p>
+      {(s.practice.reviewer||s.insurer.reviewer)&&<><h3>Instructions for simulated reviewers</h3><p>{reviewerGuide}</p></>}
     </>}
     <div className="action definition-footer">
-      {!archive&&<a href="#scenario">↑ Back to setup</a>}
+      {back}
       <button onClick={()=>{
         const link=document.createElement('a');
         link.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));

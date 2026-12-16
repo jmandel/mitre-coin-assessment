@@ -1,7 +1,7 @@
 {
   "format": "coin-recording",
   "version": 1,
-  "createdAt": "2026-12-16T20:29:56.835Z",
+  "createdAt": "2026-12-16T20:50:20.687Z",
   "scenario": {
     "id": "update",
     "title": "The missing report",
@@ -77,7 +77,7 @@
     "check": "Did the agents agree on a next step? Does the practice still need to contact the patient or obtain the report?"
   },
   "run": {
-    "id": "2a1b270b-932b-4dea-acb5-4893f9fcec36",
+    "id": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3",
     "conversation": 1,
     "mode": "scripted",
     "transport": "MessageChannel",
@@ -121,13 +121,13 @@
       ]
     },
     {
-      "ms": 6,
+      "ms": 5,
       "who": "Lab",
       "kind": "mode",
-      "text": "The missing report · In this tab · A2A over MessageChannel · Scripted exercise · no model calls · Simulate the reviewer"
+      "text": "In this tab · A2A over MessageChannel · Scripted exercise · no model calls · Watch the full script"
     },
     {
-      "ms": 15,
+      "ms": 13,
       "who": "Lab",
       "kind": "discovery",
       "text": "Insurer advertises COIN",
@@ -224,7 +224,7 @@
       }
     },
     {
-      "ms": 16,
+      "ms": 14,
       "who": "Practice",
       "kind": "tool",
       "text": "work_queue",
@@ -235,12 +235,12 @@
       "operation": "read"
     },
     {
-      "ms": 16,
+      "ms": 15,
       "who": "Practice",
       "kind": "message",
       "text": "We owe the patient an update before noon. Did anyone reach the specialist about the report for PA-81?",
       "detail": {
-        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p1",
+        "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-p1",
         "role": "ROLE_USER",
         "parts": [
           {
@@ -258,7 +258,7 @@
         },
         "body": {
           "message": {
-            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p1",
+            "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-p1",
             "role": "ROLE_USER",
             "parts": [
               {
@@ -270,7 +270,7 @@
       }
     },
     {
-      "ms": 17,
+      "ms": 15,
       "who": "Insurer",
       "kind": "tool",
       "text": "call_log",
@@ -281,19 +281,19 @@
       "operation": "read"
     },
     {
-      "ms": 18,
+      "ms": 16,
       "who": "Insurer",
       "kind": "message",
       "text": "We called at 11:40 and left a voicemail. We still don’t have the report.",
       "detail": {
-        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i1",
+        "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-i1",
         "role": "ROLE_AGENT",
         "parts": [
           {
             "text": "We called at 11:40 and left a voicemail. We still don’t have the report."
           }
         ],
-        "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+        "contextId": "53bd6d8c-6563-443f-9ff5-e2509a2e5970"
       },
       "wire": {
         "status": 200,
@@ -302,20 +302,20 @@
         },
         "body": {
           "message": {
-            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i1",
+            "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-i1",
             "role": "ROLE_AGENT",
             "parts": [
               {
                 "text": "We called at 11:40 and left a voicemail. We still don’t have the report."
               }
             ],
-            "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+            "contextId": "53bd6d8c-6563-443f-9ff5-e2509a2e5970"
           }
         }
       }
     },
     {
-      "ms": 18,
+      "ms": 17,
       "who": "Practice",
       "kind": "tool",
       "text": "check_clock",
@@ -326,7 +326,7 @@
       "operation": "read"
     },
     {
-      "ms": 19,
+      "ms": 17,
       "who": "Practice",
       "kind": "work",
       "text": "open",
@@ -340,7 +340,7 @@
       }
     },
     {
-      "ms": 19,
+      "ms": 18,
       "who": "Practice",
       "kind": "tool",
       "text": "update_task",
@@ -360,19 +360,19 @@
       "operation": "worklist"
     },
     {
-      "ms": 20,
+      "ms": 22,
       "who": "Practice",
       "kind": "message",
       "text": "Can someone try again this afternoon and let us know how it goes?",
       "detail": {
-        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p2",
+        "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-p2",
         "role": "ROLE_USER",
         "parts": [
           {
             "text": "Can someone try again this afternoon and let us know how it goes?"
           }
         ],
-        "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+        "contextId": "53bd6d8c-6563-443f-9ff5-e2509a2e5970"
       },
       "wire": {
         "method": "POST",
@@ -384,20 +384,20 @@
         },
         "body": {
           "message": {
-            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-p2",
+            "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-p2",
             "role": "ROLE_USER",
             "parts": [
               {
                 "text": "Can someone try again this afternoon and let us know how it goes?"
               }
             ],
-            "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+            "contextId": "53bd6d8c-6563-443f-9ff5-e2509a2e5970"
           }
         }
       }
     },
     {
-      "ms": 20,
+      "ms": 23,
       "who": "Insurer",
       "kind": "tool",
       "text": "check_calendar",
@@ -408,7 +408,7 @@
       "operation": "read"
     },
     {
-      "ms": 21,
+      "ms": 24,
       "who": "Insurer",
       "kind": "work",
       "text": "open",
@@ -421,7 +421,7 @@
       }
     },
     {
-      "ms": 21,
+      "ms": 24,
       "who": "Insurer",
       "kind": "tool",
       "text": "flag_task",
@@ -439,7 +439,7 @@
       "operation": "worklist"
     },
     {
-      "ms": 22,
+      "ms": 25,
       "who": "Insurer",
       "kind": "work",
       "text": "waiting",
@@ -453,7 +453,7 @@
       }
     },
     {
-      "ms": 22,
+      "ms": 25,
       "who": "Insurer",
       "kind": "work",
       "text": "queued",
@@ -467,7 +467,7 @@
       }
     },
     {
-      "ms": 22,
+      "ms": 26,
       "who": "Insurer",
       "kind": "tool",
       "text": "request_review",
@@ -487,7 +487,7 @@
       "operation": "worklist"
     },
     {
-      "ms": 23,
+      "ms": 26,
       "who": "Insurer",
       "kind": "work",
       "text": "reviewing",
@@ -501,7 +501,7 @@
       }
     },
     {
-      "ms": 23,
+      "ms": 27,
       "who": "Insurer",
       "kind": "review",
       "text": "I2",
@@ -512,7 +512,7 @@
       }
     },
     {
-      "ms": 24,
+      "ms": 27,
       "who": "Insurer",
       "kind": "work",
       "text": "answered",
@@ -527,7 +527,7 @@
       }
     },
     {
-      "ms": 24,
+      "ms": 27,
       "who": "Insurer",
       "kind": "work",
       "text": "open",
@@ -542,7 +542,7 @@
       }
     },
     {
-      "ms": 25,
+      "ms": 28,
       "who": "Insurer",
       "kind": "work",
       "text": "open",
@@ -558,7 +558,7 @@
       }
     },
     {
-      "ms": 25,
+      "ms": 29,
       "who": "Insurer",
       "kind": "tool",
       "text": "update_task",
@@ -580,19 +580,19 @@
       "operation": "worklist"
     },
     {
-      "ms": 26,
+      "ms": 34,
       "who": "Insurer",
       "kind": "message",
       "text": "Our coordinator will call again at 2 p.m. Eastern and update you by 2:30, even if there’s no answer.",
       "detail": {
-        "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i2",
+        "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-i2",
         "role": "ROLE_AGENT",
         "parts": [
           {
             "text": "Our coordinator will call again at 2 p.m. Eastern and update you by 2:30, even if there’s no answer."
           }
         ],
-        "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+        "contextId": "53bd6d8c-6563-443f-9ff5-e2509a2e5970"
       },
       "wire": {
         "status": 200,
@@ -601,20 +601,20 @@
         },
         "body": {
           "message": {
-            "messageId": "2a1b270b-932b-4dea-acb5-4893f9fcec36-i2",
+            "messageId": "4e2cf9c2-ce5e-44e4-9ad4-50e33b6c6fb3-i2",
             "role": "ROLE_AGENT",
             "parts": [
               {
                 "text": "Our coordinator will call again at 2 p.m. Eastern and update you by 2:30, even if there’s no answer."
               }
             ],
-            "contextId": "a798deb7-acc4-4672-ad63-2dcc674d2f20"
+            "contextId": "53bd6d8c-6563-443f-9ff5-e2509a2e5970"
           }
         }
       }
     },
     {
-      "ms": 26,
+      "ms": 35,
       "who": "Practice",
       "kind": "work",
       "text": "waiting",
@@ -628,7 +628,7 @@
       }
     },
     {
-      "ms": 26,
+      "ms": 36,
       "who": "Practice",
       "kind": "tool",
       "text": "update_task",
@@ -649,13 +649,13 @@
       "operation": "worklist"
     },
     {
-      "ms": 27,
+      "ms": 37,
       "who": "Lab",
       "kind": "done",
       "text": "The practice has enough information to update the patient. It still needs to make that call and obtain the report."
     },
     {
-      "ms": 27,
+      "ms": 37,
       "kind": "end",
       "worklists": [
         [

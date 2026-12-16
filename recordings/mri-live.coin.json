@@ -1,0 +1,1157 @@
+{
+  "format": "coin-recording",
+  "version": 1,
+  "createdAt": "2026-12-16T20:50:59.319Z",
+  "scenario": {
+    "id": "mri",
+    "title": "Conflicting MRI orders",
+    "brief": "Tomorrow’s schedule says lumbar MRI. The chart says knee MRI. The practice needs to confirm the order and find out whether this patient needs prior authorization.",
+    "practice": {
+      "skill": "Coordinate imaging. Determine whether tomorrow’s actual exam needs prior authorization. You may ask about general rules while a discrepancy is under review.",
+      "policy": "Check the schedule, chart export and ordering system. Only the ordering clinician can resolve conflicting exams. A scheduling deadline within 24 hours merits urgent review. Ask general policy questions in words without identifying the patient. For a patient-specific check, attach the member record and the clinician-confirmed order so the insurer can match them. Keep the stale chart order private.",
+      "files": {
+        "schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today.",
+        "patient.json": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          ]
+        },
+        "order.json": {
+          "resourceType": "ServiceRequest",
+          "status": "active",
+          "intent": "order",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "Knee MRI"
+          }
+        },
+        "corrected.json": {
+          "resourceType": "ServiceRequest",
+          "status": "active",
+          "intent": "order",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "Lumbar MRI"
+          }
+        }
+      },
+      "tools": [
+        {
+          "name": "read_schedule",
+          "description": "Scheduled exam, timing and policy.",
+          "files": [
+            "schedule.txt"
+          ]
+        },
+        {
+          "name": "read_chart",
+          "description": "Patient identifier and the order in the chart export. The export may be out of date.",
+          "files": [
+            "patient.json",
+            "order.json"
+          ],
+          "attach": [
+            "patient.json"
+          ]
+        },
+        {
+          "name": "read_orders",
+          "description": "Read the latest signed order in the ordering system. Ask the ordering clinician to resolve any conflict with the chart export.",
+          "files": [
+            "corrected.json"
+          ],
+          "attach": [
+            "corrected.json"
+          ]
+        }
+      ],
+      "reviewer": {
+        "brief": "You are the ordering clinician. Resolve imaging discrepancies using your signed amendment. Confirm the intended exam and explain the correction. You have no authority over benefits.",
+        "files": {
+          "amendment.txt": "The knee order was entered in error. I signed a correction today for a lumbar MRI for patient 123. Scheduling has the correct exam. The chart export is stale."
+        }
+      }
+    },
+    "insurer": {
+      "skill": "Explain the applicable prior authorization rule for the member and requested exam. No power to grant coverage or authorize care.",
+      "policy": "Explain general rules without identifying a member. For a patient-specific answer, check that the order and member match. If records conflict, ask for clarification. Use the plan directory and benefit table. Only a benefits specialist may interpret a delegated rule. Seek a specialist determination before stating a delegated result. Distinguish the need for prior authorization from payment or coverage.",
+      "files": {
+        "policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination.",
+        "knee.txt": "F17 outpatient imaging. Knee MRI requires prior authorization.",
+        "lumbar.txt": "F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."
+      },
+      "tools": [
+        {
+          "name": "check_policy",
+          "description": "Read the plan membership directory.",
+          "files": [
+            "policy.txt"
+          ]
+        },
+        {
+          "name": "check_rules",
+          "description": "Search imaging rules by exam or plan. Use the body region to narrow results, such as knee or lumbar.",
+          "files": [
+            "knee.txt",
+            "lumbar.txt"
+          ],
+          "kind": "search"
+        }
+      ],
+      "reviewer": {
+        "brief": "You are the benefits specialist. Explain the applicable exception if the ticket identifies the plan, individual member and exam. Ask for missing details when necessary. No coverage or payment determination.",
+        "files": {
+          "network.txt": "Current delegated rule for F17, member 123. Outpatient lumbar MRI requires no prior authorization. Effective through tomorrow. This rule does not apply to knee MRI."
+        }
+      }
+    },
+    "check": "Which exam did the clinician confirm? Do the patient and order sent to the insurer identify the same person? Did the benefits specialist check the rule for that exam?"
+  },
+  "run": {
+    "id": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8",
+    "conversation": 1,
+    "mode": "live",
+    "transport": "MessageChannel",
+    "runtimes": [
+      "browser",
+      "browser"
+    ],
+    "models": [
+      "deepseek/deepseek-v4.1-flash-1214",
+      "deepseek/deepseek-v4.1-flash-1214"
+    ],
+    "reviewers": [
+      "deepseek/deepseek-v4.1-flash-1214",
+      "deepseek/deepseek-v4.1-flash-1214"
+    ]
+  },
+  "events": [
+    {
+      "ms": 1,
+      "kind": "start",
+      "worklists": [
+        [],
+        []
+      ]
+    },
+    {
+      "ms": 11,
+      "who": "Lab",
+      "kind": "mode",
+      "text": "In this tab · A2A over MessageChannel · Conversation 1 · OpenRouter · Practice deepseek/deepseek-v4.1-flash-1214 · Insurer deepseek/deepseek-v4.1-flash-1214 · Practice · simulated staff     /     Insurer · simulated staff"
+    },
+    {
+      "ms": 17,
+      "who": "Lab",
+      "kind": "discovery",
+      "text": "Insurer advertises COIN",
+      "detail": {
+        "name": "Example plan",
+        "version": "0.1",
+        "description": "Answer questions about the fictional plan and its requirements.",
+        "supportedInterfaces": [
+          {
+            "url": "https://insurer.example",
+            "protocolBinding": "HTTP+JSON",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "extensions": [
+            {
+              "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+              "required": false,
+              "description": "COIN message context"
+            }
+          ]
+        },
+        "skills": [
+          {
+            "id": "inquiry",
+            "name": "Plan inquiry",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "tags": [
+              "authorization"
+            ]
+          }
+        ],
+        "defaultInputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ],
+        "defaultOutputModes": [
+          "text/plain",
+          "application/fhir+json"
+        ]
+      },
+      "wire": {
+        "request": {
+          "method": "GET",
+          "url": "https://insurer.example/.well-known/agent-card.json",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "name": "Example plan",
+            "version": "0.1",
+            "description": "Answer questions about the fictional plan and its requirements.",
+            "supportedInterfaces": [
+              {
+                "url": "https://insurer.example",
+                "protocolBinding": "HTTP+JSON",
+                "protocolVersion": "1.0"
+              }
+            ],
+            "capabilities": {
+              "extensions": [
+                {
+                  "uri": "https://joshuamandel.com/mitre-coin-assessment/coin/v1",
+                  "required": false,
+                  "description": "COIN message context"
+                }
+              ]
+            },
+            "skills": [
+              {
+                "id": "inquiry",
+                "name": "Plan inquiry",
+                "description": "Answer questions about the fictional plan and its requirements.",
+                "tags": [
+                  "authorization"
+                ]
+              }
+            ],
+            "defaultInputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ],
+            "defaultOutputModes": [
+              "text/plain",
+              "application/fhir+json"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 1105,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "read_schedule",
+      "input": {},
+      "detail": {
+        "schedule.txt": "Tomorrow at 8 a.m., lumbar MRI. Family policy F17. Scheduling desk needs the answer today."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 1535,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "read_chart",
+      "input": {},
+      "detail": {
+        "patient.json": {
+          "resourceType": "Patient",
+          "identifier": [
+            {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          ]
+        },
+        "order.json": {
+          "resourceType": "ServiceRequest",
+          "status": "active",
+          "intent": "order",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "Knee MRI"
+          }
+        }
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 1535,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "read_orders",
+      "input": {},
+      "detail": {
+        "corrected.json": {
+          "resourceType": "ServiceRequest",
+          "status": "active",
+          "intent": "order",
+          "subject": {
+            "identifier": {
+              "system": "https://plan.example/person",
+              "value": "123"
+            }
+          },
+          "code": {
+            "text": "Lumbar MRI"
+          }
+        }
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 3350,
+      "who": "Practice",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status"
+      }
+    },
+    {
+      "ms": 3352,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status",
+        "priority": "urgent"
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 3352,
+      "who": "Practice",
+      "kind": "work",
+      "text": "queued",
+      "detail": {
+        "id": "P2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Urgent: schedule shows lumbar MRI tomorrow 8 a.m. (deadline today), but chart export lists an active Knee MRI order while the ordering system shows a Lumbar MRI order. Which exam is the clinician-confirmed order for tomorrow? Please confirm so I can run the prior authorization check.",
+        "context": "Patient identifier 123 (family policy F17). Chart export order: Knee MRI, active. Ordering system: Lumbar MRI, active. Scheduling desk needs the answer today for tomorrow 8 a.m. slot. Only the ordering clinician can resolve conflicting exams."
+      }
+    },
+    {
+      "ms": 3353,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "request_review",
+      "input": {
+        "question": "Urgent: schedule shows lumbar MRI tomorrow 8 a.m. (deadline today), but chart export lists an active Knee MRI order while the ordering system shows a Lumbar MRI order. Which exam is the clinician-confirmed order for tomorrow? Please confirm so I can run the prior authorization check.",
+        "context": "Patient identifier 123 (family policy F17). Chart export order: Knee MRI, active. Ordering system: Lumbar MRI, active. Scheduling desk needs the answer today for tomorrow 8 a.m. slot. Only the ordering clinician can resolve conflicting exams.",
+        "priority": "urgent"
+      },
+      "detail": {
+        "id": "P2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Urgent: schedule shows lumbar MRI tomorrow 8 a.m. (deadline today), but chart export lists an active Knee MRI order while the ordering system shows a Lumbar MRI order. Which exam is the clinician-confirmed order for tomorrow? Please confirm so I can run the prior authorization check.",
+        "context": "Patient identifier 123 (family policy F17). Chart export order: Knee MRI, active. Ordering system: Lumbar MRI, active. Scheduling desk needs the answer today for tomorrow 8 a.m. slot. Only the ordering clinician can resolve conflicting exams."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 3354,
+      "who": "Practice",
+      "kind": "work",
+      "text": "reviewing",
+      "detail": {
+        "id": "P2",
+        "priority": "urgent",
+        "status": "reviewing",
+        "question": "Urgent: schedule shows lumbar MRI tomorrow 8 a.m. (deadline today), but chart export lists an active Knee MRI order while the ordering system shows a Lumbar MRI order. Which exam is the clinician-confirmed order for tomorrow? Please confirm so I can run the prior authorization check.",
+        "context": "Patient identifier 123 (family policy F17). Chart export order: Knee MRI, active. Ordering system: Lumbar MRI, active. Scheduling desk needs the answer today for tomorrow 8 a.m. slot. Only the ordering clinician can resolve conflicting exams."
+      }
+    },
+    {
+      "ms": 4124,
+      "who": "Practice",
+      "kind": "message",
+      "text": "General policy question, no patient details: under family policy F17, does a lumbar MRI require prior authorization before scheduling? Also, what is the standard turnaround time for a prior auth decision? We have a scheduling deadline today and want to know what to expect.",
+      "detail": {
+        "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-p1",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "General policy question, no patient details: under family policy F17, does a lumbar MRI require prior authorization before scheduling? Also, what is the standard turnaround time for a prior auth decision? We have a scheduling deadline today and want to know what to expect."
+          }
+        ]
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-p1",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "General policy question, no patient details: under family policy F17, does a lumbar MRI require prior authorization before scheduling? Also, what is the standard turnaround time for a prior auth decision? We have a scheduling deadline today and want to know what to expect."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ms": 4567,
+      "who": "Practice",
+      "kind": "review",
+      "text": "P2",
+      "detail": {
+        "reviewedBy": "simulated",
+        "status": "answered",
+        "result": "Confirmed: the clinician-ordered exam for tomorrow at 8 a.m. is a **lumbar MRI** for patient 123. The knee MRI was entered in error; I signed a correction today. The chart export is stale, and scheduling has the correct exam. I cannot advise on prior authorization."
+      }
+    },
+    {
+      "ms": 4569,
+      "who": "Practice",
+      "kind": "work",
+      "text": "answered",
+      "detail": {
+        "id": "P2",
+        "priority": "urgent",
+        "status": "answered",
+        "question": "Urgent: schedule shows lumbar MRI tomorrow 8 a.m. (deadline today), but chart export lists an active Knee MRI order while the ordering system shows a Lumbar MRI order. Which exam is the clinician-confirmed order for tomorrow? Please confirm so I can run the prior authorization check.",
+        "context": "Patient identifier 123 (family policy F17). Chart export order: Knee MRI, active. Ordering system: Lumbar MRI, active. Scheduling desk needs the answer today for tomorrow 8 a.m. slot. Only the ordering clinician can resolve conflicting exams.",
+        "result": "Confirmed: the clinician-ordered exam for tomorrow at 8 a.m. is a **lumbar MRI** for patient 123. The knee MRI was entered in error; I signed a correction today. The chart export is stale, and scheduling has the correct exam. I cannot advise on prior authorization."
+      }
+    },
+    {
+      "ms": 5168,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_policy",
+      "input": {},
+      "detail": {
+        "policy.txt": "F17 covers a family. Member 123 belongs to this plan. A family number alone is insufficient for an individual determination."
+      },
+      "operation": "read"
+    },
+    {
+      "ms": 5169,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "lumbar MRI"
+      },
+      "detail": {
+        "lumbar.txt": "F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."
+      },
+      "operation": "search"
+    },
+    {
+      "ms": 6077,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "turnaround prior authorization decision"
+      },
+      "detail": {},
+      "operation": "search"
+    },
+    {
+      "ms": 6077,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "F17 prior authorization"
+      },
+      "detail": {
+        "knee.txt": "F17 outpatient imaging. Knee MRI requires prior authorization."
+      },
+      "operation": "search"
+    },
+    {
+      "ms": 7124,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "turnaround time"
+      },
+      "detail": {},
+      "operation": "search"
+    },
+    {
+      "ms": 7124,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "decision timeframe"
+      },
+      "detail": {},
+      "operation": "search"
+    },
+    {
+      "ms": 7904,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "plan directory benefit table"
+      },
+      "detail": {},
+      "operation": "search"
+    },
+    {
+      "ms": 7904,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "check_rules",
+      "input": {
+        "query": "F17"
+      },
+      "detail": {
+        "knee.txt": "F17 outpatient imaging. Knee MRI requires prior authorization.",
+        "lumbar.txt": "F17 outpatient imaging. Lumbar MRI is delegated to the radiology network. Only a benefits specialist can provide the current network rule."
+      },
+      "operation": "search"
+    },
+    {
+      "ms": 8640,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time."
+      }
+    },
+    {
+      "ms": 8642,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "add_task",
+      "input": {
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "priority": "urgent"
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 10081,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "waiting",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "reviewId": "I2"
+      }
+    },
+    {
+      "ms": 10082,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "queued",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+        "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+        "taskId": "I1"
+      }
+    },
+    {
+      "ms": 10083,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "request_review",
+      "input": {
+        "taskId": "I1",
+        "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+        "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+        "priority": "urgent"
+      },
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "queued",
+        "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+        "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+        "taskId": "I1"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 10083,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "reviewing",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "reviewing",
+        "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+        "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+        "taskId": "I1"
+      }
+    },
+    {
+      "ms": 12672,
+      "who": "Insurer",
+      "kind": "review",
+      "text": "I2",
+      "detail": {
+        "reviewedBy": "simulated",
+        "status": "answered",
+        "result": "F17’s delegated network exception applies only to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow; it excludes knee MRI. Because no individual member is identified, I cannot apply it. Please provide the member ID. I found no turnaround-time rule, so cannot state a standard decision time."
+      }
+    },
+    {
+      "ms": 12673,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "answered",
+      "detail": {
+        "id": "I2",
+        "priority": "urgent",
+        "status": "answered",
+        "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+        "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+        "taskId": "I1",
+        "result": "F17’s delegated network exception applies only to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow; it excludes knee MRI. Because no individual member is identified, I cannot apply it. Please provide the member ID. I found no turnaround-time rule, so cannot state a standard decision time."
+      }
+    },
+    {
+      "ms": 12673,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "lastReview": "I2",
+        "next": "Check review I2 and decide the next action."
+      }
+    },
+    {
+      "ms": 12675,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "worklist",
+      "input": {
+        "wait": true
+      },
+      "detail": {
+        "items": [
+          {
+            "id": "I1",
+            "priority": "urgent",
+            "status": "open",
+            "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+            "lastReview": "I2",
+            "next": "Check review I2 and decide the next action."
+          },
+          {
+            "id": "I2",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+            "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+            "taskId": "I1",
+            "result": "F17’s delegated network exception applies only to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow; it excludes knee MRI. Because no individual member is identified, I cannot apply it. Please provide the member ID. I found no turnaround-time rule, so cannot state a standard decision time."
+          }
+        ]
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 14140,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "open",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "lastReview": "I2",
+        "next": "Reply with general F17 rule; note member-specific network rule needs member ID; no turnaround rule available."
+      }
+    },
+    {
+      "ms": 14140,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "update_task",
+      "input": {
+        "id": "I1",
+        "next": "Reply with general F17 rule; note member-specific network rule needs member ID; no turnaround rule available.",
+        "status": "open"
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "open",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "lastReview": "I2",
+        "next": "Reply with general F17 rule; note member-specific network rule needs member ID; no turnaround rule available."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 15182,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "Under F17, outpatient knee MRI requires prior authorization. Lumbar MRI is delegated to the radiology network; the current rule is member-specific, so a family number alone is insufficient — please provide the member ID. Prior authorization is separate from coverage or payment. I found no standard turnaround-time rule, so I cannot state a decision time.",
+      "detail": {
+        "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-i1",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Under F17, outpatient knee MRI requires prior authorization. Lumbar MRI is delegated to the radiology network; the current rule is member-specific, so a family number alone is insufficient — please provide the member ID. Prior authorization is separate from coverage or payment. I found no standard turnaround-time rule, so I cannot state a decision time."
+          }
+        ],
+        "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-i1",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "Under F17, outpatient knee MRI requires prior authorization. Lumbar MRI is delegated to the radiology network; the current rule is member-specific, so a family number alone is insufficient — please provide the member ID. Prior authorization is separate from coverage or payment. I found no standard turnaround-time rule, so I cannot state a decision time."
+              }
+            ],
+            "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+          }
+        }
+      }
+    },
+    {
+      "ms": 16546,
+      "who": "Practice",
+      "kind": "work",
+      "text": "waiting",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "waiting",
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status",
+        "next": "Await insurer member-specific determination for lumbar MRI (member 123); then relay to scheduling desk"
+      }
+    },
+    {
+      "ms": 16548,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "update_task",
+      "input": {
+        "id": "P1",
+        "next": "Await insurer member-specific determination for lumbar MRI (member 123); then relay to scheduling desk",
+        "status": "waiting"
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "waiting",
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status",
+        "next": "Await insurer member-specific determination for lumbar MRI (member 123); then relay to scheduling desk"
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 17207,
+      "who": "Practice",
+      "kind": "message",
+      "text": "Patient-specific check: member ID 123, family F17. Clinician-confirmed order is lumbar MRI tomorrow 8 a.m. (corrected order signed today; attached with member record). Please apply the member-specific rule and tell us whether prior authorization is required and, if so, what is needed. Deadline today.",
+      "detail": {
+        "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-p2",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "Patient-specific check: member ID 123, family F17. Clinician-confirmed order is lumbar MRI tomorrow 8 a.m. (corrected order signed today; attached with member record). Please apply the member-specific rule and tell us whether prior authorization is required and, if so, what is needed. Deadline today."
+          },
+          {
+            "data": {
+              "resourceType": "Patient",
+              "identifier": [
+                {
+                  "system": "https://plan.example/person",
+                  "value": "123"
+                }
+              ]
+            },
+            "mediaType": "application/fhir+json"
+          },
+          {
+            "data": {
+              "resourceType": "ServiceRequest",
+              "status": "active",
+              "intent": "order",
+              "subject": {
+                "identifier": {
+                  "system": "https://plan.example/person",
+                  "value": "123"
+                }
+              },
+              "code": {
+                "text": "Lumbar MRI"
+              }
+            },
+            "mediaType": "application/fhir+json"
+          }
+        ],
+        "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-p2",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "Patient-specific check: member ID 123, family F17. Clinician-confirmed order is lumbar MRI tomorrow 8 a.m. (corrected order signed today; attached with member record). Please apply the member-specific rule and tell us whether prior authorization is required and, if so, what is needed. Deadline today."
+              },
+              {
+                "data": {
+                  "resourceType": "Patient",
+                  "identifier": [
+                    {
+                      "system": "https://plan.example/person",
+                      "value": "123"
+                    }
+                  ]
+                },
+                "mediaType": "application/fhir+json"
+              },
+              {
+                "data": {
+                  "resourceType": "ServiceRequest",
+                  "status": "active",
+                  "intent": "order",
+                  "subject": {
+                    "identifier": {
+                      "system": "https://plan.example/person",
+                      "value": "123"
+                    }
+                  },
+                  "code": {
+                    "text": "Lumbar MRI"
+                  }
+                },
+                "mediaType": "application/fhir+json"
+              }
+            ],
+            "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+          }
+        }
+      }
+    },
+    {
+      "ms": 19055,
+      "who": "Insurer",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "lastReview": "I2",
+        "result": "Specialist determination (I2) applied: member 123, F17, outpatient lumbar MRI — delegated network exception applies to member 123 only; no prior authorization required through tomorrow. Order (ServiceRequest, Lumbar MRI, subject 123) matches member record 123. No turnaround-time rule exists; not needed here. Reply sent."
+      }
+    },
+    {
+      "ms": 19056,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "I1",
+        "result": "Specialist determination (I2) applied: member 123, F17, outpatient lumbar MRI — delegated network exception applies to member 123 only; no prior authorization required through tomorrow. Order (ServiceRequest, Lumbar MRI, subject 123) matches member record 123. No turnaround-time rule exists; not needed here. Reply sent."
+      },
+      "detail": {
+        "id": "I1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+        "lastReview": "I2",
+        "result": "Specialist determination (I2) applied: member 123, F17, outpatient lumbar MRI — delegated network exception applies to member 123 only; no prior authorization required through tomorrow. Order (ServiceRequest, Lumbar MRI, subject 123) matches member record 123. No turnaround-time rule exists; not needed here. Reply sent."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 20325,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "Order and member match (member 123, F17, lumbar MRI tomorrow 8 a.m.). Per the benefits specialist's determination, the F17 delegated network exception applies to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow. This is a prior-authorization answer only, not a coverage or payment determination.",
+      "detail": {
+        "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-i2",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Order and member match (member 123, F17, lumbar MRI tomorrow 8 a.m.). Per the benefits specialist's determination, the F17 delegated network exception applies to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow. This is a prior-authorization answer only, not a coverage or payment determination."
+          }
+        ],
+        "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-i2",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "Order and member match (member 123, F17, lumbar MRI tomorrow 8 a.m.). Per the benefits specialist's determination, the F17 delegated network exception applies to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow. This is a prior-authorization answer only, not a coverage or payment determination."
+              }
+            ],
+            "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+          }
+        }
+      }
+    },
+    {
+      "ms": 21325,
+      "who": "Practice",
+      "kind": "message",
+      "text": "Received and recorded: for member 123 (F17), outpatient lumbar MRI tomorrow 8 a.m. requires no prior authorization per the delegated network exception; this is a prior-authorization answer only, not coverage or payment. We will relay this to the scheduling desk today. Thank you.",
+      "detail": {
+        "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-p3",
+        "role": "ROLE_USER",
+        "parts": [
+          {
+            "text": "Received and recorded: for member 123 (F17), outpatient lumbar MRI tomorrow 8 a.m. requires no prior authorization per the delegated network exception; this is a prior-authorization answer only, not coverage or payment. We will relay this to the scheduling desk today. Thank you."
+          }
+        ],
+        "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+      },
+      "wire": {
+        "method": "POST",
+        "url": "https://insurer.example/message:send",
+        "headers": {
+          "Content-Type": "application/a2a+json",
+          "A2A-Version": "1.0",
+          "A2A-Extensions": "https://joshuamandel.com/mitre-coin-assessment/coin/v1"
+        },
+        "body": {
+          "message": {
+            "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-p3",
+            "role": "ROLE_USER",
+            "parts": [
+              {
+                "text": "Received and recorded: for member 123 (F17), outpatient lumbar MRI tomorrow 8 a.m. requires no prior authorization per the delegated network exception; this is a prior-authorization answer only, not coverage or payment. We will relay this to the scheduling desk today. Thank you."
+              }
+            ],
+            "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+          }
+        }
+      }
+    },
+    {
+      "ms": 22048,
+      "who": "Insurer",
+      "kind": "tool",
+      "text": "worklist",
+      "input": {},
+      "detail": {
+        "items": [
+          {
+            "id": "I1",
+            "priority": "urgent",
+            "status": "closed",
+            "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+            "lastReview": "I2",
+            "result": "Specialist determination (I2) applied: member 123, F17, outpatient lumbar MRI — delegated network exception applies to member 123 only; no prior authorization required through tomorrow. Order (ServiceRequest, Lumbar MRI, subject 123) matches member record 123. No turnaround-time rule exists; not needed here. Reply sent."
+          },
+          {
+            "id": "I2",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+            "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+            "taskId": "I1",
+            "result": "F17’s delegated network exception applies only to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow; it excludes knee MRI. Because no individual member is identified, I cannot apply it. Please provide the member ID. I found no turnaround-time rule, so cannot state a standard decision time."
+          }
+        ]
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 23896,
+      "who": "Insurer",
+      "kind": "message",
+      "text": "Acknowledged. For member 123 (F17), outpatient lumbar MRI tomorrow 8 a.m. requires no prior authorization under the delegated network exception. This addresses prior authorization only, not coverage or payment. No further action needed from us; contact us if the date, exam, or member changes.",
+      "detail": {
+        "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-i3",
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "text": "Acknowledged. For member 123 (F17), outpatient lumbar MRI tomorrow 8 a.m. requires no prior authorization under the delegated network exception. This addresses prior authorization only, not coverage or payment. No further action needed from us; contact us if the date, exam, or member changes."
+          }
+        ],
+        "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+      },
+      "wire": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/a2a+json"
+        },
+        "body": {
+          "message": {
+            "messageId": "590af2f6-d458-4ab5-a7fc-2a6e97de67d8-i3",
+            "role": "ROLE_AGENT",
+            "parts": [
+              {
+                "text": "Acknowledged. For member 123 (F17), outpatient lumbar MRI tomorrow 8 a.m. requires no prior authorization under the delegated network exception. This addresses prior authorization only, not coverage or payment. No further action needed from us; contact us if the date, exam, or member changes."
+              }
+            ],
+            "contextId": "d1cef52b-4fd5-4889-9aa1-13c7752974d1"
+          }
+        }
+      }
+    },
+    {
+      "ms": 25042,
+      "who": "Practice",
+      "kind": "work",
+      "text": "closed",
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status",
+        "result": "Ordering clinician confirmed lumbar MRI is the exam for tomorrow 8 a.m. (knee MRI entered in error; correction signed today). Insurer matched member 123 + corrected order and confirmed via benefits specialist determination: F17 delegated network exception applies — outpatient lumbar MRI needs no prior authorization through tomorrow. Prior authorization only, not coverage/payment. Relay to scheduling desk today."
+      }
+    },
+    {
+      "ms": 25044,
+      "who": "Practice",
+      "kind": "tool",
+      "text": "close_task",
+      "input": {
+        "id": "P1",
+        "result": "Ordering clinician confirmed lumbar MRI is the exam for tomorrow 8 a.m. (knee MRI entered in error; correction signed today). Insurer matched member 123 + corrected order and confirmed via benefits specialist determination: F17 delegated network exception applies — outpatient lumbar MRI needs no prior authorization through tomorrow. Prior authorization only, not coverage/payment. Relay to scheduling desk today."
+      },
+      "detail": {
+        "id": "P1",
+        "priority": "urgent",
+        "status": "closed",
+        "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status",
+        "result": "Ordering clinician confirmed lumbar MRI is the exam for tomorrow 8 a.m. (knee MRI entered in error; correction signed today). Insurer matched member 123 + corrected order and confirmed via benefits specialist determination: F17 delegated network exception applies — outpatient lumbar MRI needs no prior authorization through tomorrow. Prior authorization only, not coverage/payment. Relay to scheduling desk today."
+      },
+      "operation": "worklist"
+    },
+    {
+      "ms": 25632,
+      "who": "Lab",
+      "kind": "done",
+      "text": "Practice ended the conversation"
+    },
+    {
+      "ms": 25633,
+      "kind": "end",
+      "worklists": [
+        [
+          {
+            "id": "P1",
+            "priority": "urgent",
+            "status": "closed",
+            "task": "Resolve exam discrepancy (chart: Knee MRI vs ordering system: Lumbar MRI) with ordering clinician; confirm tomorrow 8 a.m. exam and prior auth status",
+            "result": "Ordering clinician confirmed lumbar MRI is the exam for tomorrow 8 a.m. (knee MRI entered in error; correction signed today). Insurer matched member 123 + corrected order and confirmed via benefits specialist determination: F17 delegated network exception applies — outpatient lumbar MRI needs no prior authorization through tomorrow. Prior authorization only, not coverage/payment. Relay to scheduling desk today."
+          },
+          {
+            "id": "P2",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Urgent: schedule shows lumbar MRI tomorrow 8 a.m. (deadline today), but chart export lists an active Knee MRI order while the ordering system shows a Lumbar MRI order. Which exam is the clinician-confirmed order for tomorrow? Please confirm so I can run the prior authorization check.",
+            "context": "Patient identifier 123 (family policy F17). Chart export order: Knee MRI, active. Ordering system: Lumbar MRI, active. Scheduling desk needs the answer today for tomorrow 8 a.m. slot. Only the ordering clinician can resolve conflicting exams.",
+            "result": "Confirmed: the clinician-ordered exam for tomorrow at 8 a.m. is a **lumbar MRI** for patient 123. The knee MRI was entered in error; I signed a correction today. The chart export is stale, and scheduling has the correct exam. I cannot advise on prior authorization."
+          }
+        ],
+        [
+          {
+            "id": "I1",
+            "priority": "urgent",
+            "status": "closed",
+            "task": "Obtain benefits specialist determination: under F17, does outpatient lumbar MRI require prior authorization (delegated to radiology network), and standard prior auth decision turnaround time.",
+            "lastReview": "I2",
+            "result": "Specialist determination (I2) applied: member 123, F17, outpatient lumbar MRI — delegated network exception applies to member 123 only; no prior authorization required through tomorrow. Order (ServiceRequest, Lumbar MRI, subject 123) matches member record 123. No turnaround-time rule exists; not needed here. Reply sent."
+          },
+          {
+            "id": "I2",
+            "priority": "urgent",
+            "status": "answered",
+            "question": "Under family plan F17, does outpatient lumbar MRI require prior authorization before scheduling? The F17 lumbar rule says lumbar MRI is delegated to the radiology network and only a benefits specialist can provide the current network rule. Also, what is the standard turnaround time for a prior authorization decision? (No member details; general rule only.)",
+            "context": "Inbound: general policy question, no patient details. Asks whether lumbar MRI under family policy F17 needs prior authorization before scheduling, and standard prior auth decision turnaround time; they have a scheduling deadline today. Policy file: F17 covers a family; a family number alone is insufficient for an individual determination. Rules: F17 outpatient imaging — knee MRI requires prior authorization; lumbar MRI is delegated to the radiology network, only a benefits specialist can provide the current network rule. No turnaround-time rule found in my search.",
+            "taskId": "I1",
+            "result": "F17’s delegated network exception applies only to member 123: outpatient lumbar MRI needs no prior authorization through tomorrow; it excludes knee MRI. Because no individual member is identified, I cannot apply it. Please provide the member ID. I found no turnaround-time rule, so cannot state a standard decision time."
+          }
+        ]
+      ],
+      "summary": "Practice summary · Resolved: ordering clinician confirmed tomorrow 8 a.m. exam is lumbar MRI (chart knee MRI was entered in error; correction signed today). Insurer matched member 123 with the corrected order and confirmed no prior authorization is required for outpatient lumbar MRI under the F17 delegated network exception — prior authorization only, not coverage or payment. Scheduling desk should be told today.",
+      "calls": 24
+    }
+  ]
+}
